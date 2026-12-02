@@ -13,6 +13,7 @@ extension AppDelegate {
         switch moment {
         case .arrival: guard config.notchGlowArrivals else { return }
         case .snap: guard config.notchGlowSnaps else { return }
+        case .hourly: guard config.notchGlowHourly else { return }
         case .preview, .started, .ended, .timerFinished: break
         }
         // 노치 빛이라 노치가 있는 화면에서만(접힌 노치 빛과 같다).
@@ -22,6 +23,65 @@ extension AppDelegate {
         }
         NotchBeamFlash.show(
             palette: config.notchGlowPalette, moment: moment, around: notchLauncher.glowOutline())
+    }
+
+    // MARK: On the hour
+
+    /// 정각 빛을 설정에 맞춰 예약하거나 멈춘다. 다음 정각 하나만 벽시계 기준(`wallDeadline`) 타이머로 잡아,
+    /// 폴링 없이 잠자기·시계 변경을 건너도 정각에 맞춘다. 깨어나거나 시계·시간대가 바뀌면 다시 잡는다.
+    /// `asyncAfter`는 한 시간 뒤 예약에 최대 1분까지 늦출 수 있어, 여유 1초인 타이머(Keep Awake 만료와 같다)를 쓴다.
+    func refreshHourlyGlow() {
+        guard !isRunningTests else { return }
+        hourlyGlowTimer?.cancel()
+        hourlyGlowTimer = nil
+        let enabled =
+            config.notchGlowEnabled && config.notchGlowHourly && config.notchLauncherEnabled
+            && NotchLauncherController.notchScreen() != nil
+        guard enabled else {
+            stopHourlyGlowObservers()
+            return
+        }
+        startHourlyGlowObservers()
+        let now = Date()
+        let target = NotchGlowPolicy.nextHour(after: now)
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        // wallDeadline은 시스템이 잠든 시간도 센다. 깨어났을 때 이미 지났으면 곧바로 실행된다.
+        timer.schedule(
+            wallDeadline: .now() + max(0, target.timeIntervalSince(now)), leeway: .seconds(1))
+        timer.setEventHandler { [weak self] in
+            guard let self else { return }
+            // 잠든 사이 정각이 지나 깨어나자마자 불린 경우는 빛내지 않는다.
+            if NotchGlowPolicy.isOnTime(target: target, now: Date()) {
+                self.flashNotchGlow(.hourly)
+            }
+            self.refreshHourlyGlow()
+        }
+        timer.resume()
+        hourlyGlowTimer = timer
+    }
+
+    private func startHourlyGlowObservers() {
+        guard hourlyGlowObservers.isEmpty else { return }
+        let reschedule: (Notification) -> Void = { [weak self] _ in self?.refreshHourlyGlow() }
+        let center = NotificationCenter.default
+        hourlyGlowWakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main,
+            using: reschedule)
+        hourlyGlowObservers = [
+            center.addObserver(
+                forName: .NSSystemClockDidChange, object: nil, queue: .main, using: reschedule),
+            center.addObserver(
+                forName: .NSSystemTimeZoneDidChange, object: nil, queue: .main, using: reschedule),
+        ]
+    }
+
+    func stopHourlyGlowObservers() {
+        hourlyGlowObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        hourlyGlowObservers = []
+        if let hourlyGlowWakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(hourlyGlowWakeObserver)
+            self.hourlyGlowWakeObserver = nil
+        }
     }
 
     // MARK: Arrivals

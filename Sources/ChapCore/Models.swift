@@ -5,7 +5,7 @@ public enum Defaults {
     /// Info.plist / MARKETING_VERSION과 단일 소스로 유지된다.
     public static let appVersion: String =
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-        ?? "2.22.3"
+        ?? "2.23.0"
     public static let configPath = NSString(string: "~/.chap.json").expandingTildeInPath
     /// 새로 추가한 사이트의 기본 이름 겸 "아직 미완성" 판별용 센티넬.
     /// placeholder 폐기·필수필드 검증·자동 네이밍 로직이 이 값을 기준으로 동작한다.
@@ -364,7 +364,7 @@ public enum NotchGlassMaterial: String, Codable, CaseIterable {
 
 /// 노치 패널의 한 칸에 배치할 수 있는 위젯.
 public enum NotchWidget: String, Codable, CaseIterable {
-    /// 아이콘 칸: 앱 아이콘 격자(Apps)와 저장한 창 배치(Layouts)를 제목 줄 탭으로 바꿔 본다.
+    /// 아이콘 칸: 등록한 앱의 아이콘 격자(Apps).
     /// 둘 다 아이콘 타일이라 한 칸에 같은 모양으로 들어간다.
     case apps = "apps"
     /// 스크린샷 선반: 스크린샷 폴더의 최신 이미지를 모아 보여준다.
@@ -399,7 +399,7 @@ public enum NotchWidget: String, Codable, CaseIterable {
     public static let formerTimerRawValue = "timer"
     /// 따로 있던 Sites·Finder 칸의 저장 문자열(2.15). 이제 Launchers 칸의 탭이다.
     public static let formerListRawValues: Set<String> = ["sites", "folders"]
-    /// 따로 있던 Workspaces 칸(지금 이름 Layouts)의 저장 문자열(2.15). 이제 Apps 칸의 탭이다.
+    /// 따로 있던 Workspaces 칸(뒤에 Layouts, 2.23에서 없앰)의 저장 문자열(2.15). 읽으면 Apps 칸으로 옮긴다.
     public static let formerWorkspacesRawValue = "workspaces"
 
     /// 2.1에서 제거된 Scripts 위젯의 저장 문자열. 마이그레이션 판별에만 쓴다.
@@ -523,8 +523,10 @@ public struct Config: Codable {
     public var notchGlowPalette: NotchGlowPalette
     /// 노치에 놓인 선반에 새 스크린샷·다운로드가 들어오면 노치를 한 번 빛낼지(Chap Drop 제외). 누락 시 true.
     public var notchGlowArrivals: Bool
-    /// 런처 창이 제자리에 맞춰지거나 Layout 복원이 끝나면 노치를 짧게 빛낼지. 누락 시 true.
+    /// 런처 창이 제자리에 맞춰지면 노치를 짧게 빛낼지. 누락 시 true.
     public var notchGlowSnaps: Bool
+    /// 매시 정각에 노치를 한 번 빛낼지. 새로 생긴 동작이라 누락 시 false(켜는 사람만).
+    public var notchGlowHourly: Bool
     /// Quick Note 창을 여는 ⌥ 키(한 글자, 대문자). nil이면 끔. 키가 없던 설정은 기본 ⌥N.
     /// 디스크에는 끔을 ""로 적어 '키 없음(기본값)'과 구분한다.
     public var notchQuickNoteShortcut: String?
@@ -587,7 +589,7 @@ public struct Config: Codable {
         case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchMirrorEnabled
         case notchQuickNoteEnabled, notchQuickNoteShortcut, notchCollapsedWidgets
         case notchCoverScreensEnabled, coverScreensShortcut, coverScreensMessage
-        case notchGlowEnabled, notchGlowPalette, notchGlowArrivals, notchGlowSnaps
+        case notchGlowEnabled, notchGlowPalette, notchGlowArrivals, notchGlowSnaps, notchGlowHourly
         case sites
     }
 
@@ -615,6 +617,7 @@ public struct Config: Codable {
         notchGlowPalette: NotchGlowPalette = .colorful,
         notchGlowArrivals: Bool = true,
         notchGlowSnaps: Bool = true,
+        notchGlowHourly: Bool = false,
         notchQuickNoteShortcut: String? = QuickNoteShortcutPolicy.defaultKey,
         coverScreensShortcut: String? = CoverScreensPolicy.defaultShortcut,
         coverScreensMessage: String? = nil,
@@ -641,6 +644,7 @@ public struct Config: Codable {
         self.notchGlowPalette = notchGlowPalette
         self.notchGlowArrivals = notchGlowArrivals
         self.notchGlowSnaps = notchGlowSnaps
+        self.notchGlowHourly = notchGlowHourly
         self.notchQuickNoteShortcut = QuickNoteShortcutPolicy.normalized(notchQuickNoteShortcut)
         self.coverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
         self.coverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
@@ -715,6 +719,8 @@ public struct Config: Codable {
             (try? container.decodeIfPresent(Bool.self, forKey: .notchGlowArrivals)) ?? true
         notchGlowSnaps =
             (try? container.decodeIfPresent(Bool.self, forKey: .notchGlowSnaps)) ?? true
+        notchGlowHourly =
+            (try? container.decodeIfPresent(Bool.self, forKey: .notchGlowHourly)) ?? false
         // 키가 없으면(이전 버전 설정) 기본 ⌥N, ""이면 끔.
         if let stored = try? container.decodeIfPresent(String.self, forKey: .notchQuickNoteShortcut)
         {
@@ -790,6 +796,7 @@ public struct Config: Codable {
         try container.encode(notchGlowPalette.rawValue, forKey: .notchGlowPalette)
         try container.encode(notchGlowArrivals, forKey: .notchGlowArrivals)
         try container.encode(notchGlowSnaps, forKey: .notchGlowSnaps)
+        try container.encode(notchGlowHourly, forKey: .notchGlowHourly)
         try container.encode(notchQuickNoteShortcut ?? "", forKey: .notchQuickNoteShortcut)
         try container.encode(coverScreensShortcut ?? "", forKey: .coverScreensShortcut)
         try container.encodeIfPresent(coverScreensMessage, forKey: .coverScreensMessage)

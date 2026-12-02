@@ -25,6 +25,7 @@ public struct SettingsPayload {
     public var notchGlowPalette: NotchGlowPalette { config.notchGlowPalette }
     public var notchGlowArrivals: Bool { config.notchGlowArrivals }
     public var notchGlowSnaps: Bool { config.notchGlowSnaps }
+    public var notchGlowHourly: Bool { config.notchGlowHourly }
     public var notchQuickNoteShortcut: String? { config.notchQuickNoteShortcut }
     public var coverScreensShortcut: String? { config.coverScreensShortcut }
     public var coverScreensMessage: String? { config.coverScreensMessage }
@@ -51,6 +52,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var notchGlowPalette: NotchGlowPalette
     @Published public var notchGlowArrivals: Bool
     @Published public var notchGlowSnaps: Bool
+    @Published public var notchGlowHourly: Bool
     @Published public var notchQuickNoteShortcut: String?
     @Published public var coverScreensShortcut: String?
     @Published public var coverScreensMessage: String?
@@ -75,6 +77,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalNotchGlowPalette: NotchGlowPalette
     @Published public var originalNotchGlowArrivals: Bool
     @Published public var originalNotchGlowSnaps: Bool
+    @Published public var originalNotchGlowHourly: Bool
     @Published public var originalNotchQuickNoteShortcut: String?
     @Published public var originalCoverScreensShortcut: String?
     @Published public var originalCoverScreensMessage: String?
@@ -104,6 +107,7 @@ public final class SettingsViewModel: ObservableObject {
             || notchGlowPalette != originalNotchGlowPalette
             || notchGlowArrivals != originalNotchGlowArrivals
             || notchGlowSnaps != originalNotchGlowSnaps
+            || notchGlowHourly != originalNotchGlowHourly
             || notchQuickNoteShortcut != originalNotchQuickNoteShortcut
             || coverScreensShortcut != originalCoverScreensShortcut
             || coverScreensMessage != originalCoverScreensMessage
@@ -130,6 +134,7 @@ public final class SettingsViewModel: ObservableObject {
         notchGlowPalette = config.notchGlowPalette
         notchGlowArrivals = config.notchGlowArrivals
         notchGlowSnaps = config.notchGlowSnaps
+        notchGlowHourly = config.notchGlowHourly
         notchQuickNoteShortcut = config.notchQuickNoteShortcut
         coverScreensShortcut = config.coverScreensShortcut
         coverScreensMessage = config.coverScreensMessage
@@ -165,6 +170,7 @@ public final class SettingsViewModel: ObservableObject {
         originalNotchGlowPalette = notchGlowPalette
         originalNotchGlowArrivals = notchGlowArrivals
         originalNotchGlowSnaps = notchGlowSnaps
+        originalNotchGlowHourly = notchGlowHourly
         originalNotchQuickNoteShortcut = notchQuickNoteShortcut
         originalCoverScreensShortcut = coverScreensShortcut
         originalCoverScreensMessage = coverScreensMessage
@@ -218,6 +224,7 @@ public final class SettingsViewModel: ObservableObject {
             notchGlowPalette: notchGlowPalette,
             notchGlowArrivals: notchGlowArrivals,
             notchGlowSnaps: notchGlowSnaps,
+            notchGlowHourly: notchGlowHourly,
             notchQuickNoteShortcut: notchQuickNoteShortcut,
             coverScreensShortcut: coverScreensShortcut,
             coverScreensMessage: coverScreensMessage,
@@ -255,6 +262,7 @@ public final class SettingsViewModel: ObservableObject {
             notchGlowPalette: config.notchGlowPalette,
             notchGlowArrivals: config.notchGlowArrivals,
             notchGlowSnaps: config.notchGlowSnaps,
+            notchGlowHourly: config.notchGlowHourly,
             notchQuickNoteShortcut: config.notchQuickNoteShortcut,
             coverScreensShortcut: config.coverScreensShortcut,
             coverScreensMessage: config.coverScreensMessage,
@@ -281,6 +289,7 @@ public final class SettingsViewModel: ObservableObject {
         notchGlowPalette: NotchGlowPalette = .colorful,
         notchGlowArrivals: Bool = true,
         notchGlowSnaps: Bool = true,
+        notchGlowHourly: Bool = false,
         notchQuickNoteShortcut: String? = QuickNoteShortcutPolicy.defaultKey,
         coverScreensShortcut: String? = CoverScreensPolicy.defaultShortcut,
         coverScreensMessage: String? = nil,
@@ -306,6 +315,7 @@ public final class SettingsViewModel: ObservableObject {
         self.notchGlowPalette = notchGlowPalette
         self.notchGlowArrivals = notchGlowArrivals
         self.notchGlowSnaps = notchGlowSnaps
+        self.notchGlowHourly = notchGlowHourly
         self.notchQuickNoteShortcut = QuickNoteShortcutPolicy.normalized(notchQuickNoteShortcut)
         self.coverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
         self.coverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
@@ -329,6 +339,7 @@ public final class SettingsViewModel: ObservableObject {
         self.originalNotchGlowPalette = notchGlowPalette
         self.originalNotchGlowArrivals = notchGlowArrivals
         self.originalNotchGlowSnaps = notchGlowSnaps
+        self.originalNotchGlowHourly = notchGlowHourly
         self.originalNotchQuickNoteShortcut = QuickNoteShortcutPolicy.normalized(
             notchQuickNoteShortcut)
         self.originalCoverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)

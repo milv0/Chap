@@ -196,13 +196,13 @@ Glass Clear에는 창 배경색 28% 베일을 얹어 뒤 화면이 복잡해도 
 | Keep Awake | 104pt 다이얼과 제목 줄("⚡ Keep Awake" + 타이머 탭 25pt) 중 넓은 쪽, 최소 116pt(지금 약 127pt, `focusColumnWidth`). Keep Awake·Timer 모드 공용 |
 | To-do | 140–240pt (가장 긴 항목·추가 줄·제목 줄 중 넓은 쪽, `TodoColumnPolicy`). 도커를 열 때 정하고 열려 있는 동안은 고정 |
 | Launchers | 112–170pt (Sites·Finder 중 가장 넓은 목록, 제목 + 탭 아이콘은 늘 들어감) |
-| Apps | 112–170pt (Apps 격자(2열 80pt·3열 122pt)와 Layouts 2열 타일 108pt 중 넓은 쪽, 제목 + 탭 아이콘은 늘 들어감) |
+| Apps | 112–170pt (앱 아이콘 격자(2열 80pt·3열 122pt), 제목은 늘 들어감) |
 
 글자 폭은 `NotchTextMetrics`가 실제 글꼴(13pt 본문, 11pt semibold)로 재고 SwiftUI 렌더링 여유를 더한다. 놓을 수 있는 위젯
 (Screenshots·Downloads·Launchers·Apps·Keep Awake·To-do) 여섯이 모두 한 번에 들어가는 수라서 페이지를 두지 않는다. 2.1의 12칸 설정은 뒤쪽 위젯을 앞쪽 빈 칸으로
 당겨 6칸에 옮기고, 2.0의 4칸 설정은 순서 그대로 앞 4칸이 된다.
 2.16에서 없앤 위젯은 자리를 지킨 채 바뀐다(`NotchWidget.migratedSlots`): 첫 Sites·Finder 칸은 Launchers, 그다음은 빈 칸.
-Workspaces 칸(지금 이름 Layouts)은 Apps(이미 Apps가 있으면 빈 칸). 칸을 지워 당기지 않아 나머지 배치가 그대로다.
+Workspaces 칸(뒤에 Layouts, 2.23에서 없앰)은 Apps(이미 Apps가 있으면 빈 칸). 칸을 지워 당기지 않아 나머지 배치가 그대로다.
 
 **선반 칸 고정**: 앞 두 칸은 선반 자리로 주인이 정해져 있다. 1번 칸 Screenshots, 2번 칸 Downloads
 (`NotchWidget.shelfSlots`, `fits(slot:)`). 다른 위젯은 3~6번 칸에만 놓인다. 선반은 접으면 검정 띠 **왼쪽** 아이콘이
@@ -213,14 +213,13 @@ Notch Icons 행(설명 왼쪽, Mirror·Quick Note·Cover Screens 64×34 아이�
 Downloads 칸이 기본으로 놓이므로 노치 런처를 켜고 처음 열 때 macOS가 다운로드 폴더 접근을 한 번 묻는다.
 두 선반은 처음에 접힌 채 시작한다(`Config.defaultCollapsedWidgets`, 띠 왼쪽 아이콘). 최근 다운로드가 있으면 Downloads는 저절로 펼쳐진다.
 
-## Apps 칸: 아이콘 격자 + Layouts 탭
+## Apps 칸: 아이콘 격자
 
-Apps 칸(`NotchWidget.apps`, `NotchAppsSlot`)은 Apps(앱 아이콘)와 Layouts(창 배치 타일) 두 탭이다. 둘 다 아이콘 타일이라
-탭을 바꿔도 칸 모양이 같다. 제목 줄은 Launchers와 같은 `NotchTabHeader`(`■ Apps  ▤`)다. Layouts는 Capture 타일이 늘 있어
-항상 탭이고, Apps 탭은 앱이 있을 때만 있다(`AppsSlotTab.available`). 마지막 탭은 UserDefaults `ChapAppsTab`에 기억한다.
-고른 탭 이름 뒤 ›를 누르면 Apps는 설정의 Apps 섹션, Layouts는 Layouts 섹션을 연다(이름은 누를 수 없다).
+Apps 칸(`NotchWidget.apps`, `NotchAppsSlot`)은 앱 아이콘 격자 하나다. 탭·스와이프가 없다(2.23에서 Layouts 탭을 없앴다).
+제목 줄은 Launchers와 같은 `NotchTabHeader`에 탭 하나를 준 것이라 제목 "Apps"만 남는다. 제목 이름은 누를 수 없고,
+뒤의 ›를 누르면 설정창 Launchers의 App 항목을 연다. 등록한 앱이 없으면 빈 Launchers 칸처럼 칸을 그리지 않는다.
 
-Apps 탭은 앱 아이콘 격자다(`LauncherListPolicy.appIconColumns(forCount:)`). 4개까지는 2열(4개면 2 × 2)로 덩어리지게, 5~6개는 3열 × 2줄로 둔다. 어느 쪽이든 최대 2줄이고, 필요한 줄만 써서 위에서부터 채우며 칸 가운데에 놓는다. 아이콘 32pt, 타일 34pt 정사각(고정 폭 열), 가로 간격 8pt, 세로 간격 12pt(키캡 배지가 아래 줄과 붙지 않게). 3열 격자 폭 122pt는 Layouts 2열 타일(108pt)보다 조금 넓다. 2열 격자(80pt)는 칸 가운데에 모여 양옆이 조금 빈다. 본문은 목록 칸 4줄 높이(113pt)에 고정한다.
+Apps 칸은 앱 아이콘 격자다(`LauncherListPolicy.appIconColumns(forCount:)`). 4개까지는 2열(4개면 2 × 2)로 덩어리지게, 5~6개는 3열 × 2줄로 둔다. 어느 쪽이든 최대 2줄이고, 필요한 줄만 써서 위에서부터 채우며 칸 가운데에 놓는다. 아이콘 32pt, 타일 34pt 정사각(고정 폭 열), 가로 간격 8pt, 세로 간격 12pt(키캡 배지가 아래 줄과 붙지 않게). 2열 격자(80pt)는 칸 가운데에 모여 양옆이 조금 빈다. 본문은 목록 칸 4줄 높이(113pt)에 고정한다.
 단축키가 있으면 아이콘 오른쪽 아래에 키 글자만(`S`) 10pt semibold 키캡으로 붙인다. 호버 시 앱 이름
 툴팁과 `rowHoverBackground`, VoiceOver는 "Launch Slack, Option S". 아이콘은 `AppIconLoader`가
 utility queue에서 `NSWorkspace.icon(forFile:)`로 읽고 경로별로 캐시한다.
@@ -302,7 +301,9 @@ Keep Awake 칸이 이미 있으면 빈 칸이라 다른 칸 자리는 그대로)
   노치 런처가 꺼져 있거나 가림막이 있으면 띄우지 않는다. 동작 줄이기면 생략한다.
 - **그 밖에 한 번 빛나는 순간**(Also Glow When, 도커가 펼쳐져 있으면 검정 띠 테두리):
   노치에 놓인 선반에 새 스크린샷·다운로드가 들어올 때(1.6초, New Files; Chap Drop은 끌어오는 동안 도커가 이미 빛나 따로 빛내지 않는다),
-  런처 창이 제자리에 맞춰지거나 Layout 복원이 끝날 때(1.1초, Windows). 새 파일은 노치에 놓인 선반의 폴더만 커널 이벤트로
+  런처 창이 제자리에 맞춰질 때(1.1초, Windows),
+  매시 정각(1.4초, On the Hour, 기본 꺼짐; 벽시계 타이머로 다음 정각만 예약, 깨어남·시계·시간대 변경 때 다시 잡고
+  5초보다 늦으면 건너뛴다). 새 파일은 노치에 놓인 선반의 폴더만 커널 이벤트로
   지켜보고(놓이지 않은 폴더는 열지 않아 macOS 폴더 허락을 새로 묻지 않는다), 받는 중인 파일은 선반 규칙대로 빼고, 2분보다
   오래된 파일이 옮겨져 들어온 것은 빛나지 않는다. 창 맞춤은 읽어 확인한 성공(I2)에만 빛난다.
 
@@ -395,7 +396,7 @@ Keep Awake와 같은 12칸이라 5분 × 12 = 1시간이 끝이다(`TimerPolicy.
 위젯 칸(3~6번)에 놓는 Sites·Finder 목록 묶음(`NotchWidget.launchers`, `NotchLaunchersTabSlot`). 따로 두던 Sites·Finder 위젯은 2.16에서 없앴다. 폭은 112–170pt 안에서
 모든 탭의 가장 넓은 내용과 제목 + 탭 아이콘 중 큰 쪽(`LauncherListPolicy.launcherTabsColumnWidth`, 가장 긴 제목이 골라졌을 때의 제목 줄 기준). 둘 다 이름 + 키캡 목록이라 어느 탭이든
 칸이 같은 모양으로 찬다. Apps는 아이콘 격자라 넣지 않는다: 탭을 바꿀 때 목록 폭에 격자가 들어가
-양옆이 비었다(2.15.0–2.15.2). Apps는 Layouts와 함께 Apps 칸에 둔다(`LauncherListPolicy.launcherTabTypes`).
+양옆이 비었다(2.15.0–2.15.2). Apps는 아이콘 격자라 Apps 칸에 둔다(`LauncherListPolicy.launcherTabTypes`).
 
 - 제목 줄이 곧 탭이다(`▢ Sites  ▤`, launch type 순서 고정). 고른 탭만 아이콘 + 이름
   (`NotchTabTitle`, 다른 칸 제목과 같은 모양)이고, 나머지는 흐린 아이콘(22pt)만 둔다. 면·밑줄은 없다.
@@ -405,32 +406,19 @@ Keep Awake와 같은 12칸이라 5분 × 12 = 1시간이 끝이다(`TimerPolicy.
   같은 아이콘을 제목과 탭에 두 번 그리지 않아 제목 줄이 짧다. 타입이 하나뿐이면 제목만 남는다.
 - 제목 줄 오른쪽 빈 자리 전체가 옆 탭 버튼이다(`TabStepPolicy.neighbor`, 두 탭이면 늘 다른 쪽). 22pt 아이콘을 겨냥하지
   않아도 되고, 마우스를 올리면 갈 탭 아이콘이 진해진다. 보이는 것은 없어 칸 모양은 그대로다.
-- 트랙패드 두 손가락 가로 스와이프로도 넘긴다(Launchers·Apps 칸, Keep Awake 칸의 Keep Awake ↔ Timer 공통, `tabSwipe`, `TabSwipeTracker`). 왼쪽으로 밀면 다음
+- 트랙패드 두 손가락 가로 스와이프로도 넘긴다(Launchers 칸, Keep Awake 칸의 Keep Awake ↔ Timer 공통, `tabSwipe`, `TabSwipeTracker`). 왼쪽으로 밀면 다음
   탭, 오른쪽이면 이전 탭(손가락 기준, 자연스러운 스크롤 설정과 무관). 제스처 하나에 한 칸만, 문턱 24pt, 관성은 무시한다.
   가로가 세로의 1.5배를 넘을 때만 반응하고 그때만 이벤트를 삼켜 선반의 세로 스크롤과 섞이지 않는다. 칸 위에 마우스가 있는
   동안만 `NSEvent` 로컬 모니터(공개 API)를 건다. 정밀 스크롤(트랙패드·Magic Mouse)만 다루고 일반 휠은 그대로 둔다.
   끝에서 더 밀면 본문이 그 방향으로 6pt 튕기기만 한다.
 - 탭을 바꾸면(클릭·빈 자리·스와이프 모두) 넘기는 방향으로 본문이 14pt 밀려 나가고 들어오며 페이드한다(`NotchTabMotion`).
 - 본문은 이름 + 키캡 목록이다. 목록 칸 4줄 높이에 고정하고 폭을 모든 탭 기준으로 잡아, 탭을 바꿔도 바닥선과 폭이 그대로다.
-- 탭 칸(Launchers·Apps)은 제목 줄 아래를 6pt 더 띄운다(`NotchAppIconTile.tabBodyTopGap`). To-do 칸(제목 줄 21pt + 4pt)과
+- `NotchTabHeader`를 쓰는 칸(Launchers·Apps)은 제목 줄 아래를 6pt 더 띄운다(`NotchAppIconTile.tabBodyTopGap`). To-do 칸(제목 줄 21pt + 4pt)과
   본문 시작이 같아(16 + 3 + 6 = 25pt), 목록 줄(26pt, 간격 3pt)이 To-do 줄과 같은 높이에 놓이고 4줄이 위아래 같은 여백으로 찬다.
-  목록 줄은 To-do·Downloads처럼 26pt로 고정한다(글자 높이에 맡기면 25pt 안팎이라 아래가 남았다). Layouts 타일은 줄 간격을
-  0으로 둬(타일 위아래 여백 2pt씩) 두 줄이 다른 칸 바닥선 안에 든다.
+  목록 줄은 To-do·Downloads처럼 26pt로 고정한다(글자 높이에 맡기면 25pt 안팎이라 아래가 남았다).
 - 마지막 탭은 UserDefaults `ChapLauncherTab`에 기억하고, 그 타입이 비면 첫 타입(`LauncherListPolicy.selectedTab`).
   탭을 바꿀 때 햅틱(`.alignment`).
 - 항목이 하나도 없으면 칸을 그리지 않는다(빈 런처 칸과 같은 규칙).
-
-## Layouts 탭
-
-Apps 칸의 두 번째 탭으로 보는 로컬 창 배치 격자(`NotchLayoutsView`, 폭 108pt, 타일 48pt: 묶음 사이를 Apps 탭처럼 촘촘하게 두고 긴 이름은 끝을 줄인다, 툴팁에 전체 이름). 2.16 전에는 따로 놓는 Workspaces 위젯이었다(2.17 다음 릴리스에서 이름을 Layouts로 바꿨다). 2열 타일이며, 최대 4개라 2×2에 맞는다. 타일은 그 Layout 앱 아이콘을 앞에서부터 넷까지 모은 32pt 묶음(`LayoutIconCluster`, Apps 탭 앱 아이콘과 같은 크기, 줄 간격 8pt, 폴더 아이콘처럼 둘씩 줄지어, 하나면 크게 하나)과 아래 10pt 이름이다. 같은 앱 조합이 겹칠 수 있어 이름은 늘 보인다. 마우스를 올리면 이름과 앱 목록 툴팁, 열리는 중에는 묶음 위에 진행 표시가 돈다. 줄을 누르면 도커를 접고 `LayoutRestoreService`가 뒤쪽 창부터 앱을 열어 저장된 배치를 적용한다. 가능하면 마지막에 캡처 당시 앞쪽 앱이 활성화된다.
-
-4개 미만이면 빈 자리에 점선 `+` Capture 타일이 보이며, 누르면 도커를 접고 `Capture Layout` 창을 연다. Layout은 `~/Library/Application Support/Chap/Layouts.json`에만 저장되고 config Import/Export에는 포함하지 않는다. 앱 이름·창 제목·디스플레이 UUID·visibleFrame 상대 프레임을 저장한다. 연결했던 화면이 없으면 커서 화면에 같은 상대 프레임을 맞춘다.
-
-캡처 대상은 위치·크기 변경이 가능한 표준, 비최소화, 비전체화면 앱 창이다. 앱당 focused 표준 창 또는 유일한 표준 창 하나만 제안하며 여러 창 중 하나를 증명할 수 없으면 제외한다. 복원은 저장한 제목과 정확히 하나가 맞는 창, 없으면 표준 창이 하나일 때 그 창, 그것도 없으면 포커스된 표준 창에 적용한다(최소화된 창은 Dock에서 꺼내서). 앱의 최소 크기보다 작게 저장된 창은 그 크기로 키우되 화면 안에 둔다(`LayoutGeometry.bounds(minimumSize:)`). 앱마다 12초 상한이라 한 앱이 멈춰도 다음 앱은 열리고, 끝나면 자리를 못 잡은 앱 이름을 알려 준다. 열리는 동안 `LayoutLibrary.busyID`가 설정 버튼과 노치 줄을 진행 표시로 바꾸고 한 번에 하나만 돈다. 최대 Layout 4개·Layout당 창 6개다.
-
-고른 Layouts 탭 이름 뒤 ›를 누르면 도커를 접고 설정창 Launchers의 Layouts 섹션을 연다. 저장된 Layout이 있으면 첫 번째를, 없으면 섹션만 고른다(`AppDelegate.showLayoutsInSettings`). 줄을 우클릭하면 Open / Edit… / Remove…가 있다. Edit…은 설정창 Launchers 탭의 Layouts 섹션에서 그 Layout을 연다(`SettingsView.focusLayout`). 그곳에서 이름·창별 디스플레이·창 빼기를 바로 저장하고(`LayoutStore.replacing`, 자리·id 유지), Update Positions로 지금 창 위치를 다시 읽는다(`ChapLayout.updatingPositions`, 같은 앱만 갱신). Remove…는 도커를 접은 뒤 확인 창을 띄운다(설정의 Remove와 같은 경로). VoiceOver는 줄의 Edit·Remove 동작을 쓴다.
-
-캡처 창에서는 모니터가 둘 이상이면 줄마다 디스플레이 캡슐(`LayoutDisplayMenuButton`)이 보이고, 누르면 연결된 디스플레이와 Follow Cursor 중에서 고른다. 바꿔도 창의 상대 위치·크기는 그대로다(`LayoutWindow.assigned(to:)`). 같은 이름의 모니터는 `LayoutDisplay.menuLabels`가 번호를 붙여 구분한다. Follow Cursor는 디스플레이를 비워 저장하고 열 때 커서 화면에 맞춘다. 모니터가 하나면 캡슐 없이 둘째 줄에 디스플레이 이름만 보인다. 미니맵의 창 사각형은 틀 안쪽 3pt 여백 안에만 그려 화면 끝에 붙은 창도 테두리가 겹치지 않는다. 설정의 Layout Preview는 190–240pt adaptive grid(최대 2열)로 줄바꿈해 디스플레이가 세 개 이상이어도 압축하지 않는다.
 
 ## To-do 칸
 
@@ -531,7 +519,5 @@ Import는 launchable·일반·hidden menu 설정을 적용하지만, 노치 설�
 - `Sources/Chap/Views/NotchStripToolsView.swift`, `NotchQuickNoteView.swift`, `Sources/Chap/MirrorCamera.swift` — 띠 도구(거울·메모·Cover Screens)
 - `Sources/Chap/Views/NotchFocusView.swift`(칸·모드 탭·Keep Awake 모드), `NotchFocusTimerBody.swift`(Timer 모드), `NotchFocusDial.swift`(다이얼), `NotchMascotView.swift`, `NotchWidgetViews.swift` — Keep Awake 칸·물범·위젯 공용
 - `Sources/Chap/Views/NotchLauncherPanelView.swift`, `NotchDockShapes.swift`, `NotchSlotModel.swift`, `NotchLauncherRows.swift`, `NotchDropFileRow.swift` — 메인 패널·도커 실루엣 셰이프·칸 모델·런처 줄·하단 Drop 파일 행
-- `Sources/Chap/Views/NotchLayoutsView.swift`, `LayoutCaptureView.swift` — Layout 노치 탭 격자·캡처 확인 창
-- `Sources/Chap/Layouts/`, `Sources/ChapCore/Layout*.swift` — AX 캡처·복원, 정규화 좌표·로컬 저장
 - `Sources/Chap/Views/NotchDropViews.swift` — Drop 도커·드롭 존·배지
 - `Sources/Chap/NotchLauncherController.swift`, `NotchWindowTypes.swift`, `NotchAuxiliaryWindow.swift` — 창 배치·표시 orchestration, hover/drop 추적 뷰, 배지 창 shell
