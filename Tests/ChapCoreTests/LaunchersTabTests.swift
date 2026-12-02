@@ -83,7 +83,7 @@ struct LaunchersTabTests {
     }
 }
 
-@Suite("Apps slot with Layouts")
+@Suite("Apps slot")
 struct AppsSlotTests {
     private func app(_ name: String) -> Site {
         Site(
@@ -91,33 +91,19 @@ struct AppsSlotTests {
             appPath: "/Applications/\(name).app")
     }
 
-    @Test("the Apps slot carries the apps and the layouts together")
-    func slotCarriesBoth() {
-        let slots = NotchSlotContent.slots(
-            widgets: [.none, .none, .apps], sites: [app("Slack")],
-            layouts: [ChapLayout(name: "Deep Work", windows: [])])
-        guard case .apps(let apps, let layouts) = slots.first else {
+    @Test("the Apps slot carries the apps")
+    func slotCarriesApps() {
+        let slots = NotchSlotContent.slots(widgets: [.none, .none, .apps], sites: [app("Slack")])
+        guard case .apps(let apps) = slots.first else {
             Issue.record("expected an Apps slot")
             return
         }
-        #expect(apps?.entries.map(\.site.name) == ["Slack"])
-        #expect(layouts.map(\.name) == ["Deep Work"])
+        #expect(apps.entries.map(\.site.name) == ["Slack"])
     }
 
-    @Test("Layouts is always a tab; Apps only when there are apps")
-    func availableTabs() {
-        #expect(AppsSlotTab.available(hasApps: true) == [.apps, .layouts])
-        #expect(AppsSlotTab.available(hasApps: false) == [.layouts])
-    }
-
-    @Test("the tab remembers the last one, falling back to the first available")
-    func selectedTab() {
-        #expect(AppsSlotTab.selected(stored: "layouts", hasApps: true) == .layouts)
-        #expect(AppsSlotTab.selected(stored: "apps", hasApps: false) == .layouts)
-        #expect(AppsSlotTab.selected(stored: nil, hasApps: true) == .apps)
-        #expect(AppsSlotTab.selected(stored: "nope", hasApps: true) == .apps)
-        // 2.17까지 저장한 "workspaces"는 Layouts 탭으로 읽는다.
-        #expect(AppsSlotTab.selected(stored: "workspaces", hasApps: true) == .layouts)
+    @Test("with no apps the Apps slot is left out, like an empty Launchers slot")
+    func noAppsNoSlot() {
+        #expect(NotchSlotContent.slots(widgets: [.apps], sites: []).isEmpty)
     }
 
     @Test("with Launchers and Apps, every widget fits in the six slots")
@@ -154,7 +140,9 @@ struct MergedSlotMigrationTests {
                 == [.screenshots, .none, .none, .launchers, .none, .none])
     }
 
-    @Test("a Layouts slot becomes the Apps slot, or empty when Apps is already placed")
+    @Test(
+        "a saved Layouts slot from 2.17 or earlier becomes the Apps slot, or empty when Apps is already placed"
+    )
     func layoutsBecomesApps() throws {
         #expect(
             try widgets(#"["screenshots", "none", "workspaces", "todo", "none", "none"]"#)

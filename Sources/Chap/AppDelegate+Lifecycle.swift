@@ -15,8 +15,6 @@ extension AppDelegate {
         copyDefaultConfigIfNeeded()
         loadConfig()
         stripLegacyConfigFields()
-        layoutLibrary.load()
-        layoutLibrary.onChange = { [weak self] in self?.buildMenu() }
         applyLoginItem(enabled: config.launchAtLogin)
         NSApp.setActivationPolicy(.accessory)
 
@@ -122,6 +120,9 @@ extension AppDelegate {
         }
         focusObservers.forEach { NotificationCenter.default.removeObserver($0) }
         focusObservers = []
+        hourlyGlowTimer?.cancel()
+        hourlyGlowTimer = nil
+        stopHourlyGlowObservers()
         notchLauncher.tearDown()
     }
 
@@ -224,6 +225,7 @@ extension AppDelegate {
             let previousNotchGlowPalette = self.config.notchGlowPalette
             let previousNotchGlowArrivals = self.config.notchGlowArrivals
             let previousNotchGlowSnaps = self.config.notchGlowSnaps
+            let previousNotchGlowHourly = self.config.notchGlowHourly
             let previousHotKeys = globalHotKeyRegistrations(
                 for: self.config.sites,
                 optionShortcutsEnabled: self.config.optionShortcutsEnabled,
@@ -282,6 +284,7 @@ extension AppDelegate {
                 || previousNotchGlowPalette != newConfig.notchGlowPalette
                 || previousNotchGlowArrivals != newConfig.notchGlowArrivals
                 || previousNotchGlowSnaps != newConfig.notchGlowSnaps
+                || previousNotchGlowHourly != newConfig.notchGlowHourly
             DispatchQueue.main.async {
                 if menuChanged { self.buildMenu() }
                 if hotKeysChanged { self.configureGlobalHotKeys() }
@@ -293,12 +296,6 @@ extension AppDelegate {
         let settingsView = SettingsView(
             vm: vm,
             updateController: updateController,
-            layoutLibrary: layoutLibrary,
-            layoutActions: LayoutSettingsActions(
-                open: { [weak self] id in self?.openLayout(id: id) },
-                capture: { [weak self] in self?.captureLayout() },
-                updatePositions: { [weak self] id in self?.updateLayoutPositions(id: id) },
-                remove: { [weak self] id in self?.confirmRemoveLayout(id: id) }),
             navigation: navigation
         )
         let window = makeManagedWindow(
@@ -366,9 +363,6 @@ extension AppDelegate {
             qaWindow = nil
         } else if window == welcomeWindow {
             welcomeWindow = nil
-        } else if window == layoutCaptureWindow {
-            layoutCaptureViewModel = nil
-            layoutCaptureWindow = nil
         }
         // 모든 관리 창이 닫히면 accessory로 복원
         restoreAccessoryIfNeeded()
@@ -381,7 +375,6 @@ extension AppDelegate {
             (settingsWindow?.isVisible ?? false)
             || (qaWindow?.isVisible ?? false)
             || (welcomeWindow?.isVisible ?? false)
-            || (layoutCaptureWindow?.isVisible ?? false)
         if !hasVisibleWindow {
             NSApp.setActivationPolicy(.accessory)
         }
@@ -456,20 +449,17 @@ extension AppDelegate {
                 // 앱이 휴지통으로 옮겨진 뒤에만 로그인 항목, 권한, 설정을 정리한다.
                 self.applyLoginItem(enabled: false)
                 self.resetAppleEventsPermission()
-                // 옮기지 못하고 남은 예전 파일(그때 이름 Workspaces.json)은 따로 지운다. 실패해도 나머지 정리는 이어 간다.
-                let legacyLayouts = self.layoutStore.fileURL.deletingLastPathComponent()
-                    .appendingPathComponent(LayoutStore.legacyFileName)
-                if FileManager.default.fileExists(atPath: legacyLayouts.path) {
-                    try? FileManager.default.removeItem(at: legacyLayouts)
+                // 2.22.3까지 Layouts 기능이 남긴 파일(예전 이름 Workspaces.json 포함)도 지운다.
+                // 실패해도 나머지 정리는 이어 가고, 남은 파일은 안내에 적는다.
+                let leftoverLayouts = Self.retiredLayoutFiles.filter {
+                    FileManager.default.fileExists(atPath: $0.path)
                 }
-                let leftoverLegacy =
-                    FileManager.default.fileExists(atPath: legacyLayouts.path)
-                    ? "\n\(legacyLayouts.path)" : ""
+                leftoverLayouts.forEach { try? FileManager.default.removeItem(at: $0) }
+                let leftoverList = leftoverLayouts.filter {
+                    FileManager.default.fileExists(atPath: $0.path)
+                }.map { "\n\($0.path)" }.joined()
                 do {
                     try AppLifecycleSupport.removeConfigurationFiles(configPath: self.configPath)
-                    if FileManager.default.fileExists(atPath: self.layoutStore.fileURL.path) {
-                        try FileManager.default.removeItem(at: self.layoutStore.fileURL)
-                    }
                 } catch {
                     Log.config.error(
                         "Failed to remove config during uninstall: \(error.localizedDescription, privacy: .public)"
@@ -477,7 +467,7 @@ extension AppDelegate {
                     let cleanupAlert = NSAlert()
                     cleanupAlert.messageText = "Chap moved to Trash"
                     cleanupAlert.informativeText =
-                        "Some settings could not be removed. Delete these files manually:\n\(self.configPath)\n\(self.configPath).bak\n\(self.layoutStore.fileURL.path)\(leftoverLegacy)\n\nError: \(error.localizedDescription)"
+                        "Some settings could not be removed. Delete these files manually:\n\(self.configPath)\n\(self.configPath).bak\(leftoverList)\n\nError: \(error.localizedDescription)"
                     cleanupAlert.alertStyle = .warning
                     cleanupAlert.addButton(withTitle: "OK")
                     cleanupAlert.runModal()
@@ -485,6 +475,17 @@ extension AppDelegate {
                 NSApp.terminate(nil)
             }
         }
+    }
+
+    /// 2.23에서 없앤 Layouts가 남겼을 수 있는 파일. 업그레이드한 Mac에만 있고, 삭제(Uninstall) 때만 지운다.
+    private static var retiredLayoutFiles: [URL] {
+        guard
+            let support = FileManager.default.urls(
+                for: .applicationSupportDirectory, in: .userDomainMask
+            ).first
+        else { return [] }
+        let folder = support.appendingPathComponent("Chap", isDirectory: true)
+        return ["Layouts.json", "Workspaces.json"].map { folder.appendingPathComponent($0) }
     }
 
     private func resetAppleEventsPermission() {

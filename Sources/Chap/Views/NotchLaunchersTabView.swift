@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 탭 칸(Launchers·Apps)이 함께 쓰는 제목 줄. 제목 줄이 곧 탭이다: 고른 탭만 아이콘 + 이름,
+/// 탭 칸(Launchers)과 Apps 칸이 함께 쓰는 제목 줄. 제목 줄이 곧 탭이다: 고른 탭만 아이콘 + 이름,
 /// 나머지는 흐린 아이콘만(`▢ Sites  ▤`). 아이콘을 누르면 그 탭으로 바꾼다. 제목 줄 오른쪽 빈 자리도
 /// 누르면 옆 탭으로 바뀐다(작은 아이콘을 겨냥하지 않아도 된다, 마우스를 올리면 그 탭 아이콘이 진해진다).
 /// 고른 탭의 이름은 누를 수 없고, 마우스를 올리면 보이는 ›만 그 탭의 설정을 연다. 탭 순서는 늘 같다.
@@ -168,60 +168,30 @@ struct NotchLaunchersTabSlot<Content: View>: View {
     }
 }
 
-/// Apps(앱 아이콘 격자)와 Layouts(창 배치 타일)를 한 칸에 두는 Apps 칸. 둘 다 아이콘 타일이라
-/// 탭을 바꿔도 칸 모양이 같다. 앱이 없으면 Layouts만 보인다(Capture 타일이 늘 있다).
-struct NotchAppsSlot<AppsContent: View, LayoutsContent: View>: View {
-    let hasApps: Bool
+/// 앱 아이콘 격자 칸. 탭이 하나뿐인 탭 칸과 같은 제목 줄(아이콘 + "Apps", 마우스를 올리면 ›)이라
+/// Launchers 칸과 제목·본문 높이가 맞는다. ›는 설정창 Launchers의 App 항목을 연다.
+struct NotchAppsSlot<Content: View>: View {
     let palette: NotchWidgetPalette
-    let onOpenAppSettings: () -> Void
-    let onOpenLayoutSettings: () -> Void
-    @ViewBuilder let apps: () -> AppsContent
-    @ViewBuilder let layouts: () -> LayoutsContent
-
-    @AppStorage(AppsSlotTab.storageKey) private var storedTab = ""
-    @State private var motion = NotchTabMotion()
-
-    private var selected: AppsSlotTab {
-        AppsSlotTab.selected(
-            stored: NotchLaunchersTabPreview.appsTab?.rawValue ?? storedTab, hasApps: hasApps)
-    }
-
-    private var ids: [String] { AppsSlotTab.available(hasApps: hasApps).map(\.rawValue) }
+    let onOpenSettings: () -> Void
+    @ViewBuilder let content: () -> Content
 
     var body: some View {
-        let current = selected.rawValue
         VStack(alignment: .leading, spacing: 3) {
             NotchTabHeader(
-                tabs: AppsSlotTab.available(hasApps: hasApps).map {
-                    .init(id: $0.rawValue, symbol: $0.symbol, title: $0.title)
-                },
-                selectedID: current,
+                tabs: [
+                    .init(
+                        id: LaunchType.app.rawValue,
+                        symbol: LauncherListPolicy.symbolName(for: .app),
+                        title: LauncherListPolicy.title(for: .app))
+                ],
+                selectedID: LaunchType.app.rawValue,
                 palette: palette,
-                onSelect: { id in
-                    NotchTabMotion.select(id, from: current, ids: ids, motion: $motion) {
-                        storedTab = $0
-                    }
-                },
-                onOpenSelected: {
-                    selected == .apps ? onOpenAppSettings() : onOpenLayoutSettings()
-                })
-            Group {
-                switch selected {
-                case .apps: apps()
-                case .layouts: layouts()
-                }
-            }
-            .id(selected)
-            .transition(motion.transition)
-            .offset(x: motion.nudge)
-            .frame(maxWidth: .infinity)
-            .frame(height: NotchAppIconTile.listBodyHeight, alignment: .top)
-            .padding(.top, NotchAppIconTile.tabBodyTopGap)
-        }
-        .tabSwipe(enabled: ids.count > 1) { step in
-            NotchTabMotion.step(step, current: current, ids: ids, motion: $motion) {
-                storedTab = $0
-            }
+                onSelect: { _ in },
+                onOpenSelected: onOpenSettings)
+            content()
+                .frame(maxWidth: .infinity)
+                .frame(height: NotchAppIconTile.listBodyHeight, alignment: .top)
+                .padding(.top, NotchAppIconTile.tabBodyTopGap)
         }
     }
 }
@@ -309,7 +279,6 @@ extension View {
 /// 렌더 도구가 고르는 탭. 제네릭 뷰는 정적 저장 프로퍼티를 가질 수 없어 따로 둔다. 앱 실행 중에는 nil이다.
 enum NotchLaunchersTabPreview {
     static var tab: LaunchType?
-    static var appsTab: AppsSlotTab?
     /// 제목에 마우스를 올린 것처럼 ›를 그린다.
     static var titleHovered = false
 }

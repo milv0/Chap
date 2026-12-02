@@ -400,17 +400,20 @@ extension NotchSettingsView {
             title: "Also Glow When",
             subtitle: "Once, for a moment. A timer ending always glows.",
             help: "New Files: a screenshot or download lands in a shelf on the notch. "
-                + "Windows: a launcher or layout puts a window in place."
+                + "Windows: a launcher puts a window in place. "
+                + "On the Hour: at the top of every hour."
         ) {
             HStack(spacing: 6) {
                 GlowMomentChip(title: "New Files", isOn: $vm.notchGlowArrivals)
                 GlowMomentChip(title: "Windows", isOn: $vm.notchGlowSnaps)
+                GlowMomentChip(title: "On the Hour", isOn: $vm.notchGlowHourly)
             }
             .disabled(!vm.notchGlowEnabled)
             .opacity(vm.notchGlowEnabled ? 1 : 0.45)
         }
         .onChange(of: vm.notchGlowArrivals) { _, _ in onSave() }
         .onChange(of: vm.notchGlowSnaps) { _, _ in onSave() }
+        .onChange(of: vm.notchGlowHourly) { _, _ in onSave() }
     }
 
     private func previewGlow() {

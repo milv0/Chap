@@ -3,7 +3,7 @@ Chap Project Structure
 
 ## 앱 소개
 
-Chap — 웹사이트·앱·폴더를 원하는 화면과 크기로 열고, 실제 앱 창 배치를 Layout으로 기억하는 macOS 메뉴바 런처.
+Chap — 웹사이트·앱·폴더를 원하는 화면과 크기로 여는 macOS 메뉴바 런처.
 
 
 ## 프로젝트 구조
@@ -13,7 +13,6 @@ Sources/
 │   ├── AppDelegate.swift          ← AppDelegate 코어 클래스·상태·관리 창 생성
 │   ├── AppDelegate+Lifecycle.swift ← 라이프사이클·관리 창·종료·재실행·제거·Login Item
 │   ├── AppDelegate+Menu.swift     ← 메뉴 구성·추적 중 rebuild 지연, 핫키·상태바 아이콘·Keep Awake 액션·노치 동기화
-│   ├── AppDelegate+Layouts.swift ← Layout 메뉴·캡처 창·저장·복원 orchestration
 │   ├── AppDelegate+Config.swift   ← config 마이그레이션·로드·레거시 필드 정리
 │   ├── AccessibilityPermission.swift ← Accessibility 권한 확인·시스템 프롬프트 단일 진입점
 │   ├── AccessibilityStateController.swift ← 접근성 권한 상태머신 (프롬프트 1회·부여 대기 폴링·안내 알림·아이콘 콜백)
@@ -36,7 +35,7 @@ Sources/
 │   ├── ThumbnailLoader.swift      ← 노치 파일 썸네일 다운샘플·캐시 공용 로더 + AppIconLoader(Apps 아이콘 캐시) (utility queue)
 │   ├── ProcessRunner.swift        ← 외부 프로세스 timeout·출력 상한·파이프 동시 drain 실행기
 │   ├── AppLifecycleSupport.swift  ← 재실행 인자·config 파일 제거 순수 헬퍼
-│   ├── AppDelegate+Glow.swift     ← Notch Glow 한 번 빛나기(flashNotchGlow: Keep Awake·Timer 시작과 끝·Timer 다 됨·새 파일·창 맞춤, 도커가 펼쳐져 있으면 도커 검정 띠 테두리), 새 파일 폴더 감시
+│   ├── AppDelegate+Glow.swift     ← Notch Glow 한 번 빛나기(flashNotchGlow: Keep Awake·Timer 시작과 끝·Timer 다 됨·새 파일·창 맞춤·정각, 도커가 펼쳐져 있으면 도커 검정 띠 테두리), 새 파일 폴더 감시, 정각 빛 예약(refreshHourlyGlow)
 │   ├── FolderChangeWatcher.swift  ← 폴더 vnode 이벤트(DispatchSource) 감시, 1초 조용해지면 한 번 알림. 놓인 선반 폴더만
 │   ├── NotchBeamFlash.swift       ← 하드웨어 노치 둘레(옆 배지 본체 포함)가 한 번 빛나는 창(show(moment:around:)). 계속 켜 두지 않음
 │   ├── SettingsToolbar.swift      ← Settings 표준 설정 툴바(.preference): 탭(SettingsTab)·탭 선택 공유(SettingsNavigation)·창 제목
@@ -57,12 +56,6 @@ Sources/
 │   │   ├── AXWindowIntrospection.swift ← AX 요소 메타데이터·settable 검사·창 상태 스냅샷·public CGWindowID 매칭
 │   │   ├── ResizeLogger.swift     ← CSV 성능 로그 (DEBUG 전용, 14일 초과분 자동 정리)
 │   │   └── GuideWindow.swift      ← 리사이즈 위치 가이드 윈도우
-│   ├── Layouts/                ← 실제 앱 창 배치 캡처·복원
-│   │   ├── LayoutWindowAccess.swift ← 표준·이동 가능 AX 창 판별과 추측 없는 대표/일치 창 선택
-│   │   ├── LayoutCaptureService.swift ← 실행 앱 대표 창·디스플레이·프레임 캡처 (userInitiated 직렬 큐)
-│   │   ├── LayoutRestoreService.swift ← 앱 재열기·창 대기·검증된 AX bounds 순차 복원
-│   │   ├── LayoutCaptureViewModel.swift ← Capture 창 후보 선택·이름·저장 가능 상태
-│   │   └── LayoutLibrary.swift ← 저장된 Layout 단일 출처(ObservableObject, busyID 진행 상태)·LayoutAlert(앞으로 가져와 띄우는 알림)·connected() 디스플레이
 │   └── Views/                     ← UI
 │       ├── DesignSystem.swift     ← 색상, 폰트, 컴포넌트 스타일
 │       ├── IntelligenceGlow.swift ← Apple Intelligence(Siri)식 테두리 빛(GlowLayerView, Core Animation): 띠 4겹 흐림은 한 번 그린 알파 마스크, 색은 가로 CAGradientLayer를 미는 반복 애니메이션(Chap CPU 약 1%). SwiftUI용 IntelligenceGlow는 그 래퍼, snapshot은 렌더 도구용(각도 그라데이션은 납작한 노치 아랫변 가운데에 색이 몰려 끊겨 보여 쓰지 않음, 타이머 없음). 노치 둘레(한 번)·Drop 도커(파일을 끌어오는 동안 계속)에 쓰고, 색은 NotchGlowPalette
@@ -84,12 +77,7 @@ Sources/
 │       ├── NotchDownloadsShelfView.swift ← 다운로드 위젯 (패널 snapshot 렌더, 아이콘·파일명·짧은 시각, 우클릭 공유)
 │       ├── NotchScreenshotShelfView.swift ← 스크린샷 위젯 (패널 snapshot 렌더, 제목 클릭 → 저장 폴더를 Finder로)
 │       ├── NotchTodoView.swift    ← 노치 To-do 칸 (남은 수, 추가·체크·수정·삭제, 칸 밖 클릭 시 확정, 열 때 정하는 가변 폭)
-│       ├── NotchLaunchersTabView.swift ← 탭 칸 공용 머리(NotchTabHeader)·Launchers 칸(Sites|Finder 목록)·Apps 칸(Apps 격자: 4개까지 2열·5~6개 3열|Layouts 탭), 마지막 탭 기억, 고른 탭은 이름 대신 ›만 설정을 연다(NotchTabTitle), 제목 줄 빈 자리 클릭·두 손가락 스와이프로 탭 전환(tabSwipe, NotchTabMotion)
-│       ├── NotchLayoutsView.swift ← Apps 칸 Layouts 탭 본문: 2열 타일 격자(앱 아이콘 묶음 + 이름)·점선 Capture 타일
-│       ├── LayoutCaptureView.swift ← 캡처 후보 선택·창별 디스플레이 선택(모니터 2대 이상)·프레임 미니맵·이름 입력 창
-│       ├── LayoutViewComponents.swift ← 창 미니맵·디스플레이 캡슐 메뉴·디스플레이별 Preview (캡처 창·설정 공용)
-│       ├── LayoutDetailView.swift ← Launchers 탭 Layout 편집 화면 (busy 중 같은 Layout 이름·화면·창 목록 잠금)
-│       ├── SettingsLayoutsSection.swift ← 설정 사이드바 Layouts 섹션 (n/4, + 대상, 검색 필터)
+│       ├── NotchLaunchersTabView.swift ← 탭 칸 공용 머리(NotchTabHeader)·Launchers 칸(Sites|Finder 목록)·Apps 칸(NotchAppsSlot: 탭 없이 제목 하나 + 아이콘 격자, 4개까지 2열·5~6개 3열), Launchers 마지막 탭 기억, 고른 탭은 이름 대신 ›만 설정을 연다(NotchTabTitle), 제목 줄 빈 자리 클릭·두 손가락 스와이프로 탭 전환(tabSwipe, NotchTabMotion)
 │       ├── NotchWidgetViews.swift ← 위젯 공용(팔레트·제목·칸 높이), 선반 스크롤 목록·접기 버튼·띠 선반 아이콘
 │       ├── NotchFocusView.swift   ← Keep Awake 칸·탭(Keep Awake/Timer 전환)·Keep Awake 모드 본문
 │       ├── NotchFocusTimerBody.swift ← Keep Awake 칸 Timer 모드 본문(5~60분 다이얼)
@@ -105,7 +93,7 @@ Sources/
 │       └── WelcomeView.swift      ← 첫 실행 온보딩
 ├── ChapCore/                      ← 코어 로직 (테스트 대상)
 │   ├── Models.swift               ← Site, Config, LaunchType, Defaults
-│   ├── NotchGlowPolicy.swift     ← Notch Glow 한 번 빛나는 순간(시작·끝·Timer 다 됨·새 파일·창 맞춤)별 길이/굵기·새 파일 판정 (순수 로직)
+│   ├── NotchGlowPolicy.swift     ← Notch Glow 한 번 빛나는 순간(시작·끝·Timer 다 됨·새 파일·창 맞춤·정각)별 길이/굵기·새 파일 판정·정각(nextHour·isOnTime) (순수 로직)
 │   ├── ConfigStore.swift          ← config 파일 읽기/쓰기/백업/레거시 정리·파일 마이그레이션
 │   ├── ConfigImportProcessor.swift ← JSON decode + 안전 import normalization 순수 처리기
 │   ├── ShellRemovalNotice.swift   ← Shell 제거 안내 문구 (마이그레이션·import 거부)
@@ -114,9 +102,6 @@ Sources/
 │   ├── SaveDebouncer.swift        ← 자동 저장 요청 debounce·즉시 flush
 │   ├── Validation.swift           ← 도메인 검증, 단축키 정규화(sanitizedShortcuts)
 │   ├── WindowGeometry.swift       ← 크기 fitting·화면별 override·centeredBounds·좌표 변환 (순수 코어+NSScreen 래퍼)
-│   ├── LayoutModels.swift      ← Layout·앱 창·visibleFrame 상대 프레임 Codable 모델, 디스플레이 선택(LayoutDisplay·메뉴 이름 구분)
-│   ├── LayoutGeometry.swift    ← AX bounds ↔ 디스플레이 상대 프레임 순수 변환·클램프
-│   ├── LayoutStore.swift       ← Layouts.json 로컬 저장·상한·손상 파일 보존·2.17 Workspaces.json 이름 옮기기
 │   ├── DisplayMatching.swift      ← 커서/내장 화면 결정·명시 디스플레이 판정·UUID 우선 매칭(resolvedDisplayIndex)
 │   ├── ConfigValidation.swift     ← 전체 sites 필수값·HTTP(S) URL·크기·중복·Tools 키 충돌 검증
 │   ├── ConfigFormatReference.swift ← Import 안내용 예제 JSON·필수 필드 설명 (self-contained)
@@ -191,7 +176,6 @@ Tests/ChapCoreTests/               ← 유닛 테스트
     ├── NotchToolWidgetTests.swift
     ├── AppMainMenuTests.swift
     ├── TodoStoreTests.swift
-    ├── LayoutTests.swift
     ├── QuickNoteShortcutTests.swift
     ├── ChapMascotTests.swift
     ├── ShelfFolderLaunchTests.swift
@@ -203,7 +187,7 @@ Tests/ChapCoreTests/               ← 유닛 테스트
     ├── ShelfScanCoordinatorTests.swift
     ├── NotchRenderTool.swift     ← (개발용) 노치 도커 오프스크린 PNG 렌더, TEST_RUNNER_CHAP_NOTCH_RENDER_DIR 설정(xcodebuild 전달 후 CHAP_NOTCH_RENDER_DIR로 읽음) 시만 실행
     ├── NotchLauncherSettingTests.swift
-    ├── NotchGlowSettingTests.swift ← Notch Glow 설정 기본값·왕복, 한 번 빛나는 순간(시작·끝·다 됨·새 파일·창 맞춤)·새 파일 판정
+    ├── NotchGlowSettingTests.swift ← Notch Glow 설정 기본값·왕복, 한 번 빛나는 순간(시작·끝·다 됨·새 파일·창 맞춤·정각)·새 파일 판정·다음 정각·정각 허용 오차
     ├── NotchContrastPolicyTests.swift
     ├── StatusBarSymbolImageTests.swift
     └── ShellRemovalMigrationTests.swift
@@ -299,14 +283,15 @@ Config 모델 필드:
   - notchGlowEnabled: Bool      Notch Glow(Keep Awake·Timer 시작과 끝에 노치 둘레 한 번, Drop 중 도커 테두리 빛) 여부. 누락 시 true
   - notchGlowPalette: String    Notch Glow 색 "colorful"(여러 색) | "chap"(Chap 파랑). 누락·알 수 없으면 colorful
   - notchGlowArrivals: Bool     노치에 놓인 선반에 새 스크린샷·다운로드가 들어오면 노치를 한 번 빛낼지(Chap Drop 제외). 누락 시 true
-  - notchGlowSnaps: Bool        런처 창이 제자리에 맞춰지거나 Layout 복원이 끝나면 노치를 짧게 빛낼지. 누락 시 true
+  - notchGlowSnaps: Bool        런처 창이 제자리에 맞춰지면 노치를 짧게 빛낼지. 누락 시 true
+  - notchGlowHourly: Bool       매시 정각에 노치를 한 번 빛낼지. 누락 시 false
   - notchQuickNoteShortcut: String?  Quick Note ⌥ 키(한 글자 대문자). 누락 시 "N", ""는 끔
   - coverScreensShortcut: String?  Cover Screens를 켜는 ⌥ 키. 누락 시 "L", ""는 끔
   - coverScreensMessage: String?  가림막 시계 아래 문구. 한 줄·80자, 없으면 키를 쓰지 않는다
   ※ 2.10.1까지의 lightsOutShortcut·notchLightsOutEnabled는 읽을 때 cover… 이름으로 옮기고,
     lightsOutUnlockKey는 버린다(걷는 법이 ⌥ 탭으로 고정)
   - notchWidgets: [NotchWidget]  노치 패널 6칸 위젯 배치 (screenshots | downloads | launchers(Sites|Finder 탭) |
-                                 apps(Apps|Layouts 탭) | awake(Keep Awake) | todo | none; drop은 읽히지만 빈 칸으로 그린다). 1·2번 칸은 Screenshots·Downloads
+                                 apps(앱 아이콘 격자) | awake(Keep Awake) | todo | none; drop은 읽히지만 빈 칸으로 그린다). 1·2번 칸은 Screenshots·Downloads
                                  선반 고정, 3~6번은 나머지 위젯. 누락 시 [screenshots, downloads, apps, todo, awake, launchers]. 2.7 이전 자유 배치는 선반만 앞으로 옮기고 나머지 순서를 지키며,
                                  2.1의 12칸 설정은 뒤 위젯을 앞 빈 칸으로 당겨 6칸에 옮긴다.
                                  2.16에서 없앤 sites·folders는 첫 칸만 launchers, 그다음은 none, workspaces는
@@ -339,7 +324,7 @@ Config 모델 필드:
   - URL·Finder는 최대 4개, App은 최대 6개(노치 아이콘 격자: 4개까지 2열, 5~6개 3열 × 2줄). 추가 UI·저장·Import에서 동일하게 차단
 - Settings 툴바: macOS 설정 창 표준 툴바(NSToolbar, toolbarStyle .preference)에 Launchers·General·Notch·Tools 아이콘과 이름만 둔다.
   창 제목은 고른 탭 이름이다. User Guide·Q&A·More(가져오기·내보내기·Report Bug·Restart·Uninstall)는 General 아래 버전 옆에 있다.
-  Launchers만 210pt 사이드바(URL/App/Finder/Layouts 검색·추가·재정렬)를 보이고, 오른쪽 상세도 다른 탭과 같은 grouped Form을 쓴다. General·Notch·Tools는 560pt Form을
+  Launchers만 210pt 사이드바(URL/App/Finder 검색·추가·재정렬)를 보이고, 오른쪽 상세도 다른 탭과 같은 grouped Form을 쓴다. General·Notch·Tools는 560pt Form을
   전체 폭 가운데에 둔다. 모든 launcher 필드는 live edit + debounce 자동 저장이고 별도 read-only/Editing 상태는 없다.
   네 탭이 같은 줄 모양(SettingsRow: 제목·한 줄 설명 | 컨트롤)과 섹션 머리(SettingsSectionHeader: 아이콘·이름·한 줄 메모)를 쓴다.
   Launchers는 실행 항목 편집, General은 App(로그인 실행·업데이트 확인)·Launching(Option 토글·가이드 창)·Menu Bar(상태바 아이콘·메뉴 섹션),
@@ -348,7 +333,7 @@ Config 모델 필드:
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
   노치에서만 쓰는 Mirror는 Notch → Notch Icons 행 오른쪽에 Status Bar Icon과 같은 64×34 선택 버튼으로 표시 여부를 정한다. 세 버튼은 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
-  Notch는 노치 런처 on/off, Layout(잠금 표시한 고정 선반 2칸 + 위젯 4칸을 실제 순서의 단일 6칸 rail로 표시), Notch Icons(Mirror·Quick Note·Cover Screens 아이콘 표시 여부만),
+  Notch는 노치 런처 on/off, Slots(잠금 표시한 고정 선반 2칸 + 위젯 4칸을 실제 순서의 단일 6칸 rail로 표시), Notch Icons(Mirror·Quick Note·Cover Screens 아이콘 표시 여부만),
   Notch Style(Custom/Glass 스타일, Glass 재질·appearance, Notch Glow 켜기·색) 설정을
   제공한다. Glass appearance(System/Light/Dark)와 재질(Clear/Regular)은 서로 독립적으로
   고르며, 재질 picker는 appearance와 무관하게 항상 표시된다. 재질·appearance 변경 시 메인
@@ -434,11 +419,6 @@ Config 모델 필드:
   **잠금이 아니다**: 암호를 묻지 않고 Chap이 끝나면 걷힌다(문서·설정·Q&A에 명시)
 - 노치 Keep Awake 칸: 240° 다이얼을 끌어 1~12시간(1시간 단위, 마지막 값은 UserDefaults
   `ChapFocusPresetDuration`에 기억)을 고르고 안쪽 원을 눌러 시작/중지. 메뉴의 Keep Awake와 같은 세션
-- Layouts 데모: 메뉴의 Capture Layout에서 현재 실행 앱의 표준·이동 가능 대표 창을 최대 6개 골라 이름을 붙이고,
-  디스플레이 UUID와 visibleFrame 상대 위치·크기를 `~/Library/Application Support/Chap/Layouts.json`에 저장한다.
-  최대 4개이며 config Export/Import·동기화에 넣지 않는다. 노치 Layouts 칸이나 메뉴에서 열면 앱을 뒤에서부터
-  재열고 기존 `LauncherUtils.axApplyBounds`의 size→position→size·readback 검증으로 순차 복원한다. 연결 화면이 없으면
-  커서 화면에 같은 상대 프레임을 맞추며, 여러 창 중 저장 제목과 유일하게 맞거나 표준 창이 하나일 때만 움직인다.
 - 노치 To-do 칸: 3~6번 칸에 놓는 최대 4개 체크리스트. 추가·체크(자리 유지)·더블클릭 수정·×/우클릭 삭제,
   완료 항목 Clear(일부만 비우면 4초 Undo), 모두 끝나면 "All done."(Back/Clear). 체크 시 햅틱 + 물범 꼬리.
   `~/Library/Application Support/Chap/Todos.json`에만 저장 (권한·동기화·Export 없음)
@@ -454,8 +434,6 @@ Config 모델 필드:
 
   [사이트들 — 타입마다 구분선 + 머리글(Sites·Apps·Finder, NSMenuItem.sectionHeader). 줄 아이콘은
    App 줄의 실제 앱 아이콘만(AppIconLoader, 16pt 사본). hiddenMenuLaunchTypes에 있는 타입은 제외]
-  ────────
-  Layouts ▸  (저장한 배치 열기, Capture Layout…, Edit Layouts… = 설정창 Launchers의 Layouts 섹션)
   ────────
   Keep Awake ▸  (활성 시 남은 시간 표시, Turn Off + 30m/1h/4h/8h/12h)
   Timer ▸  (돌면 "Timer — 12:34 left", Stop Timer + 5·10·15·25·30·45분·1시간)
@@ -478,7 +456,7 @@ Config 모델 필드:
   Report Bug…  (GitHub 이슈 페이지)
   Restart App
   ────────
-  Uninstall…  (확인 후 Login Item 해제 → tccutil 권한 리셋 → config/.bak·Layouts.json 삭제 → 앱 휴지통 이동)
+  Uninstall…  (확인 후 Login Item 해제 → tccutil 권한 리셋 → config/.bak 삭제(이전 버전의 Layouts.json·Workspaces.json이 남아 있으면 함께) → 앱 휴지통 이동)
 
 
 ## 단축키
@@ -655,6 +633,40 @@ App 윈도우 감지 방식 (AXObserver):
 
 ### Config 파일 마이그레이션
   - ~/.quickaccess.json → ~/.chap.json (앱 이름 변경)
+
+
+## 2.23 Layouts 제거·Notch Glow On the Hour 이력 (2.23.0 예정)
+
+### Layouts 제거
+  - 실제 앱 창 배치를 캡처·복원하던 Layouts(예전 이름 Workspaces)를 없앴다. 상태바 메뉴
+    Layouts ▸(Capture Layout…·Edit Layouts…), Capture Layout 창, 설정 Launchers 사이드바의
+    Layouts 섹션과 Layout 편집 화면, 노치 Apps 칸의 Layouts 탭, Layouts.json 저장을 모두 뺐다.
+  - 삭제한 파일: `Chap/AppDelegate+Layouts.swift`, `Chap/Layouts/*`,
+    `ChapCore/LayoutGeometry.swift`·`LayoutModels.swift`·`LayoutStore.swift`,
+    `Views/LayoutCaptureView.swift`·`LayoutDetailView.swift`·`LayoutViewComponents.swift`·
+    `NotchLayoutsView.swift`·`SettingsLayoutsSection.swift`, `Tests/ChapCoreTests/LayoutTests.swift`,
+    `AppsSlotTab` enum.
+  - Apps 칸은 탭·스와이프 없이 제목 "Apps" 하나와 앱 아이콘 격자만 둔다. 등록한 앱이 없으면
+    빈 Launchers 칸처럼 칸을 보이지 않는다. Launchers 칸(Sites|Finder 탭)은 그대로다.
+  - 저장된 노치 칸 "workspaces"는 계속 apps(이미 있으면 빈 칸)로 옮긴다.
+  - Chap은 이전 버전이 남긴 `~/Library/Application Support/Chap/Layouts.json`·`Workspaces.json`을
+    지우지 않고, Uninstall만 남아 있으면 함께 지운다.
+  - Notch Glow "Windows" 순간(창 맞춤)은 이제 런처가 창을 제자리에 맞췄을 때만 빛난다.
+  - 접근성 권한은 URL/App 창 리사이즈에만 쓴다.
+
+### Notch Glow On the Hour 추가
+  - Settings → Notch → Notch Style → Also Glow When에 세 번째 칩 On the Hour를 더했다
+    (New Files·Windows·On the Hour). 켜면 매시 정각(로컬 시계 :00)에 노치가 한 번 빛난다
+    (1.4초·4pt, 시작 빛과 같음).
+  - config 키 `notchGlowHourly`(Bool). 누락 시 false라 새 동작은 사용자가 켤 때만 쓴다.
+  - `AppDelegate+Glow.swift`의 `refreshHourlyGlow()`(refreshNotchLauncher에서 호출)가 다음 정각
+    하나만 벽시계 `DispatchSourceTimer`(leeway 1초)로 예약하고, 깨어남·시스템 시계 변경·시간대
+    변경 때 다시 잡는다. 타이머가 정각에서 5초보다 벗어나 울리면(예: 3:27에 깨어남) 건너뛴다.
+  - Notch Glow와 노치 런처가 켜져 있고 노치 화면이 있을 때만 빛나며, Cover Screens 중이나
+    동작 줄이기(Reduce Motion)에서는 빛나지 않는다.
+  - 순수 판정: `NotchGlowPolicy.nextHour(after:calendar:)`,
+    `isOnTime(target:now:tolerance:)`(`hourlyTolerance = 5`), `NotchGlowMoment.hourly`.
+    테스트는 `Tests/ChapCoreTests/NotchGlowSettingTests.swift`의 "Notch glow on the hour" suite.
 
 
 ## Keep Awake 벽시계 만료 개선 이력 (2.0.1 예정)

@@ -20,15 +20,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
     /// Notch Glow: 새 스크린샷·다운로드를 지켜보는 폴더.
     var screenshotFolderWatcher: FolderChangeWatcher?
     var downloadsFolderWatcher: FolderChangeWatcher?
+    /// Notch Glow 정각 빛: 다음 정각 타이머와, 시계·시간대 변경·깨어남 관찰.
+    var hourlyGlowTimer: DispatchSourceTimer?
+    var hourlyGlowObservers: [NSObjectProtocol] = []
+    var hourlyGlowWakeObserver: NSObjectProtocol?
     /// Settings 창 툴바(탭·도구). 창이 닫히면 함께 놓는다.
     var settingsToolbar: SettingsToolbarController?
     var qaWindow: NSWindow?
     var welcomeWindow: NSWindow?
-    var layoutCaptureWindow: NSWindow?
-    var layoutCaptureViewModel: LayoutCaptureViewModel?
-    /// 저장된 Layout. 메뉴·노치·설정창이 함께 본다.
-    let layoutLibrary = LayoutLibrary()
-    var layoutStore: LayoutStore { layoutLibrary.store }
     var settingsVM: SettingsViewModel?
     let globalHotKeyManager = GlobalHotKeyManager()
     /// Cover Screens 가림막. 상태는 메모리에만 있고 Keep Awake와 독립이다.

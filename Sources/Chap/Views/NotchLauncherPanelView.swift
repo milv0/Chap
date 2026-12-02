@@ -34,18 +34,6 @@ struct NotchLauncherPanelView: View {
     /// 상단 검정 띠에 Cover Screens 아이콘을 둘지. Quick Note 오른쪽에 둔다.
     var showsCoverScreens = false
     let onLaunch: (Int) -> Void
-    /// 저장된 Layout을 연다.
-    var onOpenLayout: (UUID) -> Void = { _ in }
-    /// 현재 앱 창 배치를 새 Layout으로 캡처한다.
-    var onCaptureLayout: () -> Void = {}
-    /// 저장된 Layout을 지운다(확인 창을 거친다).
-    var onRemoveLayout: (UUID) -> Void = { _ in }
-    /// 저장된 Layout을 고치는 창을 연다.
-    var onEditLayout: (UUID) -> Void = { _ in }
-    /// Layouts 칸 제목 클릭.
-    var onOpenLayoutSettings: () -> Void = {}
-    /// 지금 열리는 중인 Layout을 알려 주는 공급자(열릴 때마다 읽는다).
-    var busyLayoutIDProvider: () -> UUID? = { nil }
     /// 도커를 열 때 돌고 있는 타이머가 끝나는 시각. 이후 변화는 Keep Awake 칸이 알림으로 받는다.
     var timerEndProvider: () -> Date? = { nil }
     /// 실제 레이아웃이 끝난 도커 크기(그림자 여백 포함). 칸을 접는 등 내용이 바뀌면
@@ -142,16 +130,12 @@ struct NotchLauncherPanelView: View {
                         sections.map { Self.sectionTitle($0.launchType) }),
                     contentWidth: Double(sections.map(Self.launcherRowsWidth).max() ?? 0),
                     tabCount: sections.count))
-        case .apps(let apps, _):
-            let tabs = AppsSlotTab.available(hasApps: apps != nil)
+        case .apps(let apps):
             return CGFloat(
                 LauncherListPolicy.launcherTabsColumnWidth(
-                    titleWidth: NotchTabHeader.widestTitleWidth(tabs.map(\.title)),
-                    contentWidth: Double(
-                        max(
-                            Self.appGridColumnWidth(appCount: apps?.entries.count ?? 0),
-                            NotchLayoutsView.columnWidth)),
-                    tabCount: tabs.count))
+                    titleWidth: NotchTabHeader.widestTitleWidth([Self.sectionTitle(.app)]),
+                    contentWidth: Double(Self.appGridColumnWidth(appCount: apps.entries.count)),
+                    tabCount: 1))
         case .awake:
             return Self.focusColumnWidth
         case .todo:
@@ -803,21 +787,10 @@ struct NotchLauncherPanelView: View {
                 // 처음 읽었을 때만 맞춘다. 그 뒤의 추가·수정·삭제는 다음에 열 때 반영된다.
                 if todoWidth == nil { todoWidth = NotchTodoView.columnWidth(titles: titles) }
             }
-        case .apps(let apps, let layouts):
+        case .apps(let apps):
             NotchAppsSlot(
-                hasApps: apps != nil, palette: widgetPalette,
-                onOpenAppSettings: { onOpenSettings(.app) },
-                onOpenLayoutSettings: onOpenLayoutSettings,
-                apps: {
-                    if let apps { appIconGrid(apps) }
-                },
-                layouts: {
-                    NotchLayoutsView(
-                        layouts: layouts, busyID: busyLayoutIDProvider(),
-                        palette: widgetPalette,
-                        onOpen: onOpenLayout, onCapture: onCaptureLayout,
-                        onEdit: onEditLayout, onRemove: onRemoveLayout)
-                })
+                palette: widgetPalette, onOpenSettings: { onOpenSettings(.app) },
+                content: { appIconGrid(apps) })
         }
     }
 
@@ -838,7 +811,7 @@ struct NotchLauncherPanelView: View {
         launcherRows(section)
     }
 
-    /// Apps 칸 Apps 탭: 앱 아이콘 격자(4개까지 2열, 5~6개 3열, 최대 2줄). 단축키가 있으면 아이콘 모서리에 배지를 붙인다.
+    /// Apps 칸: 앱 아이콘 격자(4개까지 2열, 5~6개 3열, 최대 2줄). 단축키가 있으면 아이콘 모서리에 배지를 붙인다.
     private func appIconGrid(_ section: LauncherListSection) -> some View {
         // 고정 폭 열: flexible 열은 칸 폭(160pt)을 나눠 가져 아이콘 사이가 벌어진다.
         LazyVGrid(

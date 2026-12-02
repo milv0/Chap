@@ -40,12 +40,11 @@ with `Scripts/release.sh` (see "Release flow" below).
   Split across `AppDelegate+Config.swift` (config migration/load/strip),
   `AppDelegate+Lifecycle.swift` (launch/terminate, windows, login item),
   `AppDelegate+Menu.swift` (menu build, hotkeys, status icon, Keep Awake events),
-  `AppDelegate+Timer.swift` (Timer menu/events), `AppDelegate+Layouts.swift`
-  (Layout capture/restore), and `AppDelegate+Glow.swift` (Notch Glow moments, arrival watchers).
+  `AppDelegate+Timer.swift` (Timer menu/events), and `AppDelegate+Glow.swift`
+  (Notch Glow moments, arrival watchers).
 - `Sources/Chap/NotchLauncherController.swift`: notch hotzone/panel/badge orchestration.
 - `Sources/Chap/ChapDrop.swift`, `ScreenshotShelf.swift`, `DownloadsShelf.swift`,
   `ThumbnailLoader.swift`: Chap Drop store, Screenshot/Downloads shelf sources, and async thumbnails.
-- `Sources/Chap/Layouts/`, `Sources/ChapCore/Layout*.swift`: local standard-window capture, normalized display frames, storage, and verified restore.
 - `Sources/Chap/KeepAwakeController.swift`, `KeepAwakeHUD.swift`: Keep Awake session and HUD.
 - `Sources/Chap/UpdateController.swift`: Sparkle updater (fail-closed).
 - `Sources/Chap/Launchers/`: Chrome, app, Finder launchers.
@@ -85,7 +84,7 @@ Other surfaces:
 
 - Notch Launcher (optional, off by default): `NotchLauncherController` shows a
   `.nonactivatingPanel` under the hardware notch that expands on hover and holds
-  six slots (Screenshots, Downloads, Launchers (Sites/Finder list tabs), Apps (app icons/Layouts tabs), Keep Awake (display-awake session or Timer on one dial), or To-do; Mirror, Quick Note, and Cover Screens are icons in the black top strip beside the Drop badge). On a screen
+  six slots (Screenshots, Downloads, Launchers (Sites/Finder list tabs), Apps (app icons), Keep Awake (display-awake session or Timer on one dial), or To-do; Mirror, Quick Note, and Cover Screens are icons in the black top strip beside the Drop badge). On a screen
   without a notch it draws no window at the top: a 150ms pointer poll over the
   top-center `hoverZone` opens the same dock, and the Drop badge is suppressed, because a
   transparent window over the menu bar swallows the clicks that belong to it. It is additive —
