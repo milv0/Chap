@@ -67,7 +67,7 @@ struct ToolsSettingsView: View {
 
                 SettingsRow(
                     title: "Backups",
-                    subtitle: "The last ten versions, kept before each overwrite.",
+                    subtitle: "The last ten versions of each page, kept before each overwrite.",
                     help: "Opens the folder in Finder."
                 ) {
                     Button("Show in Finder") { reveal(QuickNoteStore().backupDirectoryURL) }
@@ -76,7 +76,7 @@ struct ToolsSettingsView: View {
             } header: {
                 SettingsSectionHeader(
                     title: "Quick Note", systemImage: "note.text",
-                    note: "Saved as you type at ~/Library/Application Support/Chap/QuickNote.txt.")
+                    note: "Seven pages, saved as you type in ~/Library/Application Support/Chap.")
             }
 
             Section {

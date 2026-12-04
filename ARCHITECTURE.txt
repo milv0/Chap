@@ -84,7 +84,7 @@ Sources/
 │       ├── NotchFocusDial.swift   ← Keep Awake·Timer 공용 240° 다이얼·가운데 버튼 모양
 │       ├── NotchTimerBadgeView.swift ← 접힌 노치 왼쪽 타이머 배지
 │       ├── NotchStripToolsView.swift ← 띠 오른쪽 도구: Mirror(좌우 반전 미리보기)·Quick Note·Cover Screens 아이콘
-│       ├── NotchQuickNoteView.swift ← Quick Note 편집기(자동 저장·백업 버튼·읽기 실패 안내, 로드 재저장 방지·최신 편집 세대 표시)
+│       ├── NotchQuickNoteView.swift ← Quick Note 편집기(빨주노초파남보 페이지 점·⌘1–⌘7 전환, 자동 저장·백업 버튼·읽기 실패 안내, 로드 재저장 방지·최신 편집 세대 표시)
 │       ├── NotchMascotView.swift  ← 마스코트(물범) 뷰: 깜빡임·꼬리·다이빙·z, 잉크 색은 ChapMascot.rgb
 │       ├── SiteConfigView.swift   ← 사이트별 설정
 │       ├── SiteLaunchFields.swift ← launch type별 입력 필드
@@ -125,7 +125,7 @@ Sources/
 │   ├── ChapMascot.swift       ← 마스코트(아기 물범) 24×12 픽셀 스프라이트 격자·잉크 색(RGB 단일 출처)·동작 타이밍
 │   ├── MirrorPolicy.swift     ← 카메라 권한 → 거울 표시 상태, 캡처 허용 판정
 │   ├── TodoStore.swift        ← 노치 할 일 목록 저장소·규칙 (Application Support/Chap/Todos.json, 최대 4개)
-│   ├── QuickNoteStore.swift   ← 빠른 메모 평문 저장소 (Application Support/Chap/QuickNote.txt, 2만 자)·백업 정책·읽기 실패 보존
+│   ├── QuickNoteStore.swift   ← 빠른 메모 평문 저장소: 색 점 페이지 7장(1번 QuickNote.txt, 2–7번 "QuickNote N.txt", 각 2만 자)·페이지별 백업 정책·읽기 실패 보존
 │   ├── QuickNoteShortcutPolicy.swift ← Quick Note ⌥ 키 정규화·사이트/예약키·런처 Tools 키 충돌 정책 (순수 로직)
 │   ├── QuickNotePlacement.swift ← Quick Note 창 첫 자리: 노치 아랫변에 붙여 가운데 정렬 (순수 로직)
 │   ├── NotchContrastPolicy.swift ← HIG 대비·semantic foreground 정책
@@ -423,7 +423,8 @@ Config 모델 필드:
   완료 항목 Clear(일부만 비우면 4초 Undo), 모두 끝나면 "All done."(Back/Clear). 체크 시 햅틱 + 물범 꼬리.
   `~/Library/Application Support/Chap/Todos.json`에만 저장 (권한·동기화·Export 없음)
 - 노치 Quick Note: 띠 아이콘 → 도커를 접고 노치 바로 아래에 붙은 floating 창을 연다(도커 안 메모 모드 없음).
-  덮어쓰기 전 이전 내용을 `Application Support/Chap/QuickNote Backups/`에 백업(10분 간격, 크게 줄면 즉시, 최신 10개),
+  빨주노초파남보 색 점 페이지 7장(헤더 점·⌘1–⌘7, 추가·삭제 없음), 마지막 페이지를 기억해 다시 연다(UserDefaults `ChapQuickNotePage`).
+  덮어쓰기 전 이전 내용을 `Application Support/Chap/QuickNote Backups/`에 백업(10분 간격, 크게 줄면 즉시, 페이지마다 최신 10개),
   읽지 못한 파일은 `QuickNote.unreadable-<시각>.txt`로 옮겨 보존하고 옮기지도 못하면 편집을 막는다
 - 노치 Downloads 칸: ~/Downloads 최근 파일(4개 보임, 스크롤로 최대 12개)·짧은 시각, 클릭 열기·드래그·우클릭 공유
 - 노치 마스코트(Chap the Seal): 검정 띠 왼쪽 24×12 픽셀 물범. 노치 열 때 꼬리 까딱, Keep Awake 시작 시 다이빙,
@@ -475,6 +476,10 @@ Config 모델 필드:
   ⌘S     저장
   ⌘F     검색으로 포커스 이동
   ⌘/     가이드
+
+Quick Note 창 내:
+  ⌘1~7   페이지 전환 (빨주노초파남보 색 점 페이지 7장, 마지막 페이지 기억)
+  Esc    창 닫기 (닫기 전 저장)
 
 
 ## 런처 타입별 동작

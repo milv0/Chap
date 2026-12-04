@@ -469,7 +469,13 @@ Keep Awake와 같은 12칸이라 5분 × 12 = 1시간이 끝이다(`TimerPolicy.
 - ⌥N도 같은 동작이다. 키는 Settings → Tools → Quick Note에서 바꾸거나 비워서 끈다. 노치 런처·띠 아이콘 상태와
   무관하게 등록되고, 같은 키를 사이트가 쓰면 사이트가 우선하며 설정창에 빨간 안내가 뜬다.
 - 창이 열려 있을 때 아이콘을 다시 누르면 그 창을 앞으로 가져온다(편집기는 하나).
-- 도구 줄: 제목·글자 수·복사·Show Backups(백업 폴더를 Finder로).
+- 도구 줄: 메모 아이콘·페이지 색 점 7개(빨주노초파남보)·복사·Show Backups(백업 폴더를 Finder로)·닫기. 글자 수는 보이지 않는다(2만 자에서 멈춘다).
+- **페이지**: 색 점으로 고르는 일곱 장이 늘 있다(추가·삭제·이름 없음, 자리가 당겨지지 않는다). 점이나 ⌘1–⌘7(창의 local
+  key monitor, ⌘ 하나만 눌렀을 때)로 바꾼다. 점은 8pt(누르는 자리 16×20pt), 시스템 색 red·orange·yellow·green·blue·indigo·purple.
+  색이나 흐림이 아니라 모양으로 가른다: 글이 있는 페이지는 꽉 찬 점, 빈 페이지는 테두리(1.5pt)만 있는 점(마우스를 올리면 옅게 찬다).
+  고른 페이지는 14pt 고리(45%)를 두른다. 툴팁·VoiceOver는 "Red page", 값은 "Has text"/"Empty". 바꿀 때는 지금 페이지의 남은 입력을 먼저 저장하고, 세대를 올려 옛 페이지의 늦은 저장 결과가
+  새 페이지 표시를 바꾸지 못하게 한 뒤 새 페이지를 읽는다. 마지막으로 본 페이지는 UserDefaults `ChapQuickNotePage`에
+  두고 ⌥N·아이콘·메뉴가 그 페이지를 연다.
 - ⌘Z로 입력을 되돌리고 ⇧⌘Z로 다시 한다. 앱의 숨은 Edit 메뉴(`AppMainMenu`)가 단축키를 메모 상자로 보낸다.
 - **Esc로 닫는다**(`QuickNoteWindow.handleKeyDown`, local key monitor). 메모 상자에서 타이핑 중이어도 TextEditor보다
   먼저 받아 삼킨다. 닫힘 경로가 하나(`willClose`)라 Esc로 닫아도 마지막 입력이 flush되어 저장된다.
@@ -483,11 +489,13 @@ Keep Awake와 같은 12칸이라 5분 × 12 = 1시간이 끝이다(`TimerPolicy.
 - 상자 오른쪽 아래 10pt 표시: 입력 중 아직 안 쓰였으면 "Editing", 저장되면 "Saved · 6:12 PM"(오늘) /
   "Saved · Oct 4, 6:12 PM"(올해) / "Saved · Oct 4, 2025, 6:12 PM"(`QuickNoteStore.savedLabel`). 빈 메모는 표시 없음.
   저장이 실패하면 "Couldn't save"(입력은 화면에 남는다).
-- 백업(`QuickNoteBackupPolicy`): 덮어쓰기 직전 이전 내용을 `QuickNote Backups/QuickNote-yyyyMMdd-HHmmss.txt`로 남긴다.
-  평소엔 10분에 한 번, 40자 이상 메모가 절반 넘게 줄면 바로. 빈 메모·같은 내용은 남기지 않고, 최신 10개만 둔다.
+- 파일: 1번(빨강) 페이지는 예전 그대로 `QuickNote.txt`, 2–7번은 옆의 `QuickNote 2.txt` … `QuickNote 7.txt`(`QuickNoteStore(page:)`).
+- 백업(`QuickNoteBackupPolicy`): 덮어쓰기 직전 이전 내용을 `QuickNote Backups/QuickNote-yyyyMMdd-HHmmss.txt`(2번이면
+  `QuickNote 2-…`)로 남긴다. 평소엔 10분에 한 번, 40자 이상 메모가 절반 넘게 줄면 바로. 빈 메모·같은 내용은 남기지 않고,
+  페이지마다 최신 10개만 둔다(이름 앞부분으로 페이지를 가른다).
   백업 실패는 저장을 막지 않는다.
 - 읽기 실패(`QuickNoteStore.loadResult`): 파일이 있는데 UTF-8이 아니면 원본을 백업 폴더의
-  `QuickNote.unreadable-<시각>.txt`로 옮기고(개수 정리 대상 아님) 빈 메모로 시작하며 안내를 띄운다. 파일을 열지도
+  `QuickNote.unreadable-<시각>.txt`(2번이면 `QuickNote 2.unreadable-…`)로 옮기고(개수 정리 대상 아님) 빈 메모로 시작하며 안내를 띄운다. 파일을 열지도
   옮기지도 못하면 편집을 막아 원본을 덮어쓰지 않고, 다음에 열 때 다시 읽는다.
 
 ## 모션 기준

@@ -233,17 +233,28 @@ struct NotchRenderTool {
         .enabled(if: NotchRenderTool.outputDirectory != nil))
     func renderQuickNoteWindowChrome() throws {
         let directory = URL(fileURLWithPath: try #require(Self.outputDirectory), isDirectory: true)
-        for (name, scheme, backdrop) in [
-            ("quick-note-window-light", ColorScheme.light, Color(white: 0.92)),
-            ("quick-note-window-dark", ColorScheme.dark, Color(white: 0.16)),
+        // 빨강 페이지에 글이 있고 주황·초록에도 글이 있다. "-empty"는 비어 있는 노랑 페이지를 고른 모습이다.
+        NotchQuickNoteView.previewFilledPages = [1, 2, 4]
+        defer {
+            NotchQuickNoteView.previewPage = nil
+            NotchQuickNoteView.previewFilledPages = nil
+        }
+        for (name, scheme, backdrop, page, text) in [
+            (
+                "quick-note-window-light", ColorScheme.light, Color(white: 0.92), 1,
+                "Draft the launch notes before the stand-up."
+            ),
+            (
+                "quick-note-window-dark", .dark, Color(white: 0.16), 1,
+                "Draft the launch notes before the stand-up."
+            ),
+            ("quick-note-window-light-empty", .light, Color(white: 0.92), 3, ""),
         ] {
-            let view = QuickNoteWindowContent(
-                previewText: "Draft the launch notes before the stand-up.",
-                onClose: {}
-            )
-            .frame(width: 420, height: 320)
-            .background(backdrop)
-            .environment(\.colorScheme, scheme)
+            NotchQuickNoteView.previewPage = page
+            let view = QuickNoteWindowContent(previewText: text, onClose: {})
+                .frame(width: 420, height: 320)
+                .background(backdrop)
+                .environment(\.colorScheme, scheme)
             try Self.renderPNG(view).write(
                 to: directory.appendingPathComponent("\(name).png"))
         }

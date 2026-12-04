@@ -137,15 +137,6 @@ struct QuickNoteStoreTests {
         #expect(abs(date.timeIntervalSinceNow) < 60)
     }
 
-    @Test("the character count reads naturally and shows the limit near the cap")
-    func characterCount() {
-        #expect(QuickNoteStore.characterCountLabel(0) == "0 chars")
-        #expect(QuickNoteStore.characterCountLabel(1) == "1 char")
-        #expect(QuickNoteStore.characterCountLabel(1234) == "1,234 chars")
-        #expect(QuickNoteStore.characterCountLabel(17_999) == "17,999 chars")
-        #expect(QuickNoteStore.characterCountLabel(18_000) == "18,000 / 20,000 chars")
-    }
-
     @Test("a note that isn't text is moved to Backups instead of being treated as empty")
     func unreadableNoteIsPreserved() throws {
         let (store, directory) = makeStore()
@@ -257,6 +248,88 @@ struct QuickNoteStoreTests {
     func defaultLocation() {
         let path = QuickNoteStore.defaultFileURL.path
         #expect(path.hasSuffix("Application Support/Chap/QuickNote.txt"))
+    }
+}
+
+@Suite("Quick Note pages")
+struct QuickNotePageTests {
+    private func folder() -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent("ChapQuickNotePages-\(UUID().uuidString)", isDirectory: true)
+    }
+
+    @Test("page 1 is the old single note file; pages 2–7 sit beside it")
+    func pageFiles() {
+        #expect(QuickNoteStore.fileName(page: 1) == "QuickNote.txt")
+        #expect(QuickNoteStore.fileName(page: 2) == "QuickNote 2.txt")
+        #expect(QuickNoteStore.fileName(page: 7) == "QuickNote 7.txt")
+        #expect(QuickNoteStore(page: 1).fileURL == QuickNoteStore.defaultFileURL)
+    }
+
+    @Test("a stored page number outside 1–7 opens the nearest page")
+    func pagesClamp() {
+        #expect(QuickNoteStore.clampedPage(0) == 1)
+        #expect(QuickNoteStore.clampedPage(3) == 3)
+        #expect(QuickNoteStore.clampedPage(9) == 7)
+        #expect(QuickNoteStore.fileName(page: 9) == "QuickNote 7.txt")
+    }
+
+    @Test("pages keep their own text and their own ten backups")
+    func pagesAreSeparate() throws {
+        let folder = folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = QuickNoteStore(page: 1, folder: folder)
+        let second = QuickNoteStore(page: 2, folder: folder)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+        try first.save("groceries", now: now)
+        try second.save("meeting", now: now)
+        try first.save("groceries, milk", now: now.addingTimeInterval(1))
+
+        #expect(first.load() == "groceries, milk")
+        #expect(second.load() == "meeting")
+        #expect(first.backupDirectoryURL == second.backupDirectoryURL)
+        #expect(
+            first.backupURLs().map(\.lastPathComponent).allSatisfy { $0.hasPrefix("QuickNote-") })
+        #expect(first.backupURLs().count == 1)
+        #expect(second.backupURLs().isEmpty)
+
+        for index in 0...12 {
+            try second.save(
+                "page two \(index)",
+                now: now.addingTimeInterval(Double(index + 1) * QuickNoteBackupPolicy.interval))
+        }
+        #expect(second.backupURLs().count == QuickNoteBackupPolicy.maxBackups)
+        // 다른 페이지의 백업 정리가 1번 페이지 백업을 지우지 않는다.
+        #expect(first.backupURLs().count == 1)
+    }
+
+    @Test("an unreadable page is kept under its own name")
+    func unreadablePageKeepsItsName() throws {
+        let folder = folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let third = QuickNoteStore(page: 3, folder: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data([0xFF, 0xFE, 0x00]).write(to: third.fileURL)
+
+        guard case .preserved(let url) = third.loadResult() else {
+            Issue.record("expected the unreadable page to be preserved")
+            return
+        }
+        #expect(url.lastPathComponent.hasPrefix("QuickNote 3.unreadable-"))
+        #expect(third.backupURLs().isEmpty)
+    }
+
+    @Test("a page with text is told apart from an empty or missing one")
+    func hasText() throws {
+        let folder = folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let fourth = QuickNoteStore(page: 4, folder: folder)
+        #expect(!fourth.hasText())
+        try fourth.save("idea")
+        #expect(fourth.hasText())
+        try fourth.save("")
+        #expect(!fourth.hasText())
     }
 }
 

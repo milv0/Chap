@@ -561,7 +561,9 @@ Settings → Notch Launcher on
   → Quick Note 아이콘 또는 ⌥N(GlobalHotKeyAction.openQuickNote): requestClose로 도커 닫기 → QuickNoteWindow.show()
     ⌥ 키는 QuickNoteShortcutPolicy.registeredKey: 사이트/예약키와 안 겹칠 때 등록 (노치 상태와 무관, Tools 탭에서 설정)
     새 창이면 autosave 크기 복원 → QuickNotePlacement.origin으로 노치 바로 아래 가운데 배치. 열려 있으면 앞으로만.
-    메모 로드: saveQueue에서 QuickNoteStore.loadResult — text / preserved(원본을 Backups로 옮김, 빈 메모로 시작) /
+    페이지: UserDefaults ChapQuickNotePage(1–7)의 페이지를 연다. 색 점·⌘1–⌘7(handleKeyDown → selectPageRequest)로 바꾸면
+    지금 페이지를 flush → 세대 증가·상태 비움 → 새 페이지 로드(늦게 온 옛 로드 결과는 페이지가 다르면 버림).
+    메모 로드: saveQueue에서 QuickNoteStore(page:).loadResult — text / preserved(원본을 Backups로 옮김, 빈 메모로 시작) /
     locked(편집 금지, 원본 보존). 저장: saveQueue에서 이전 내용 백업(QuickNoteBackupPolicy) → atomic write.
     창 닫기(Esc 또는 닫기 버튼) 시 willClose → flushRequest, 종료 시 flushRequest + drainPendingSaves로
     마지막 입력을 파일에 쓴다. Esc는 QuickNoteWindow.handleKeyDown(local key monitor)이 TextEditor보다 먼저 받아 삼킨다

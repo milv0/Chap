@@ -1,11 +1,16 @@
 import Foundation
 
-/// 노치 빠른 메모의 저장소. 평문 한 파일을 원자적으로 읽고 쓴다.
-/// 위치: `~/Library/Application Support/Chap/QuickNote.txt`. 설정 파일과 분리해
-/// 설정 Export/Import에 메모 내용이 섞이지 않게 한다.
+/// Quick Note 한 페이지의 저장소. 평문 한 파일을 원자적으로 읽고 쓴다.
+/// 페이지는 빨주노초파남보 색 점으로 고르는 일곱 장(1–7)이고 늘 있다(추가·삭제·이름 없음, 자리가 당겨지지 않는다).
+/// 1번은 예전 한 장짜리 메모 그대로 `~/Library/Application Support/Chap/QuickNote.txt`라 옮길 것이 없고,
+/// 2–7번은 옆의 `QuickNote 2.txt` … `QuickNote 7.txt`다. 설정 파일과 분리해 Export/Import에 섞이지 않는다.
 public struct QuickNoteStore: Sendable {
     /// 메모 최대 길이(문자). 노치 한 칸에 맞는 메모장이라 넉넉하되 한정한다.
     public static let maxLength = 20_000
+    /// 페이지 수. 헤더의 색 점(빨주노초파남보)과 ⌘1–⌘7이 이 수에 맞는다.
+    public static let pageCount = 7
+    /// 마지막으로 본 페이지를 기억하는 UserDefaults 키. ⌥N은 그 페이지를 연다.
+    public static let lastPageKey = "ChapQuickNotePage"
 
     public let fileURL: URL
 
@@ -13,13 +18,42 @@ public struct QuickNoteStore: Sendable {
         self.fileURL = fileURL
     }
 
-    public static var defaultFileURL: URL {
+    /// `page`번 페이지(1–7, 범위를 벗어나면 가까운 끝). `folder`는 테스트가 바꾼다.
+    public init(page: Int, folder: URL = QuickNoteStore.defaultFolderURL) {
+        self.fileURL = folder.appendingPathComponent(Self.fileName(page: page))
+    }
+
+    public static var defaultFolderURL: URL {
         let base =
             FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support", isDirectory: true)
         return base.appendingPathComponent("Chap", isDirectory: true)
-            .appendingPathComponent("QuickNote.txt")
+    }
+
+    public static var defaultFileURL: URL {
+        defaultFolderURL.appendingPathComponent(fileName(page: 1))
+    }
+
+    /// 페이지 번호를 1–7 안으로 맞춘다(저장된 값이 깨졌어도 열 수 있게).
+    public static func clampedPage(_ page: Int) -> Int {
+        min(max(page, 1), pageCount)
+    }
+
+    /// 페이지 파일 이름. 1번은 예전 이름 그대로다.
+    public static func fileName(page: Int) -> String {
+        let page = clampedPage(page)
+        return page == 1 ? "QuickNote.txt" : "QuickNote \(page).txt"
+    }
+
+    /// 파일 이름에서 확장자를 뺀 이름("QuickNote", "QuickNote 2"). 백업·보존 파일 이름이 페이지별로 갈린다.
+    var baseName: String { fileURL.deletingPathExtension().lastPathComponent }
+
+    /// 글자가 들어 있는 페이지인지(파일이 있고 비어 있지 않다). 헤더 색 점을 채워 그리는 데만 쓴다.
+    /// URL의 resourceValues는 값을 기억해 두므로, 저장 직후에도 맞도록 파일 속성을 매번 새로 읽는다.
+    public func hasText() -> Bool {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
+        return ((attributes?[.size] as? NSNumber)?.intValue ?? 0) > 0
     }
 
     /// 메모 파일을 읽은 결과.
@@ -39,7 +73,7 @@ public struct QuickNoteStore: Sendable {
         guard let data = try? Data(contentsOf: fileURL) else { return .locked }
         if let text = String(data: data, encoding: .utf8) { return .text(text) }
         let preserved = backupDirectoryURL.appendingPathComponent(
-            "QuickNote.unreadable-\(Self.stamp(now)).txt")
+            "\(baseName).unreadable-\(Self.stamp(now)).txt")
         do {
             try FileManager.default.createDirectory(
                 at: backupDirectoryURL, withIntermediateDirectories: true)
@@ -103,30 +137,33 @@ public struct QuickNoteStore: Sendable {
 
     // MARK: - 백업
 
-    /// 이전 메모를 모아 두는 폴더: 메모 옆 `QuickNote Backups/`.
+    /// 이전 메모를 모아 두는 폴더: 메모 옆 `QuickNote Backups/`. 일곱 페이지가 같은 폴더를 쓰고,
+    /// 이름 앞부분(`QuickNote-`, `QuickNote 2-` …)으로 페이지를 가른다.
     public var backupDirectoryURL: URL {
         fileURL.deletingLastPathComponent()
             .appendingPathComponent("QuickNote Backups", isDirectory: true)
     }
 
-    /// 백업 파일 이름 앞부분. 뒤에 `yyyyMMdd-HHmmss.txt`가 붙어 이름순이 곧 시간순이다.
-    static let backupPrefix = "QuickNote-"
+    /// 이 페이지의 백업 파일 이름 앞부분. 뒤에 `yyyyMMdd-HHmmss.txt`가 붙어 이름순이 곧 시간순이다.
+    /// 1번은 예전과 같은 `QuickNote-`라 지난 백업도 1번 페이지 것으로 이어서 센다.
+    var backupPrefix: String { baseName + "-" }
 
-    /// 백업 폴더의 메모 백업, 오래된 것부터. 읽지 못해 옮겨 둔 원본(`unreadable`)은 세지 않고 지우지도 않는다.
+    /// 이 페이지의 백업, 오래된 것부터. 다른 페이지 백업과 읽지 못해 옮겨 둔 원본(`unreadable`)은
+    /// 세지 않고 지우지도 않는다. 페이지마다 최신 10개씩 남는다.
     public func backupURLs() -> [URL] {
         let names =
             (try? FileManager.default.contentsOfDirectory(atPath: backupDirectoryURL.path)) ?? []
-        return names.filter { Self.backupDate(fromName: $0) != nil }.sorted()
+        return names.filter { backupDate(fromName: $0) != nil }.sorted()
             .map { backupDirectoryURL.appendingPathComponent($0) }
     }
 
     func latestBackupDate() -> Date? {
-        backupURLs().last.flatMap { Self.backupDate(fromName: $0.lastPathComponent) }
+        backupURLs().last.flatMap { backupDate(fromName: $0.lastPathComponent) }
     }
 
     private func backUp(_ text: String, now: Date) {
         let url = backupDirectoryURL.appendingPathComponent(
-            Self.backupPrefix + Self.stamp(now) + ".txt")
+            backupPrefix + Self.stamp(now) + ".txt")
         do {
             try FileManager.default.createDirectory(
                 at: backupDirectoryURL, withIntermediateDirectories: true)
@@ -139,10 +176,11 @@ public struct QuickNoteStore: Sendable {
         }
     }
 
-    static func backupDate(fromName name: String) -> Date? {
+    /// 이 페이지 백업 이름이면 그 시각. "QuickNote-…"는 "QuickNote 2-…"와 앞부분이 달라 섞이지 않는다.
+    func backupDate(fromName name: String) -> Date? {
         guard name.hasPrefix(backupPrefix), name.hasSuffix(".txt") else { return nil }
         let stamp = name.dropFirst(backupPrefix.count).dropLast(4)
-        return stampFormatter().date(from: String(stamp))
+        return Self.stampFormatter().date(from: String(stamp))
     }
 
     static func stamp(_ date: Date) -> String { stampFormatter().string(from: date) }
@@ -153,19 +191,6 @@ public struct QuickNoteStore: Sendable {
         formatter.timeZone = .current
         formatter.dateFormat = "yyyyMMdd-HHmmss"
         return formatter
-    }
-
-    /// 메모 도구 줄의 글자 수 표시. 상한의 90%를 넘으면 남은 여유가 보이도록 상한도 함께 적는다.
-    public static func characterCountLabel(_ count: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.numberStyle = .decimal
-        let value = formatter.string(from: NSNumber(value: count)) ?? "\(count)"
-        if count * 10 >= maxLength * 9 {
-            let limit = formatter.string(from: NSNumber(value: maxLength)) ?? "\(maxLength)"
-            return "\(value) / \(limit) chars"
-        }
-        return count == 1 ? "1 char" : "\(value) chars"
     }
 
     public static func clamped(_ text: String) -> String {

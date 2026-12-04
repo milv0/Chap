@@ -185,11 +185,11 @@ struct QAView: View {
                 ),
                 (
                     "Quick Note는 언제 저장되나요?",
-                    "입력하는 동안 자동으로 저장되고, 메모 밖 다른 곳을 누르거나 다른 앱으로 가면 커서가 풀리면서 바로 저장됩니다. 메모 오른쪽 아래에 \"Saved · 6:12 PM\"처럼 마지막 저장 시각(오늘이 아니면 날짜)이 작게 보입니다. 메모 아이콘을 누르거나 ⌥N을 누르면 노치 바로 아래에 메모 창이 붙어서 열립니다(단축키는 Settings → Tools에서 바꾸거나 끌 수 있습니다). 그다음 원하는 곳으로 옮길 수 있습니다. Esc를 누르면 창이 닫히고, 그때까지 쓴 내용은 먼저 저장됩니다."
+                    "입력하는 동안 자동으로 저장되고, 메모 밖 다른 곳을 누르거나 다른 앱으로 가면 커서가 풀리면서 바로 저장됩니다. 메모 오른쪽 아래에 \"Saved · 6:12 PM\"처럼 마지막 저장 시각(오늘이 아니면 날짜)이 작게 보입니다. 메모 아이콘을 누르거나 ⌥N을 누르면 노치 바로 아래에 메모 창이 붙어서 열립니다(단축키는 Settings → Tools에서 바꾸거나 끌 수 있습니다). 그다음 원하는 곳으로 옮길 수 있습니다. Esc를 누르면 창이 닫히고, 그때까지 쓴 내용은 먼저 저장됩니다. 메모는 일곱 페이지라 위쪽 빨주노초파남보 점을 누르거나 ⌘1–⌘7로 바꿔 따로 쓸 수 있고, 다음에 열면 마지막 페이지가 열립니다. 글이 있는 페이지는 꽉 찬 점, 빈 페이지는 테두리만 있는 점으로 보입니다."
                 ),
                 (
                     "Quick Note를 실수로 지웠어요.",
-                    "Chap은 메모를 덮어쓰기 전에 이전 내용을 백업합니다(최대 10분에 한 번, 긴 메모가 절반 넘게 줄면 바로). 메모 창 도구 줄의 시계 아이콘(Show Backups)을 누르면 백업 폴더가 열리고, 최근 10개가 시각 이름으로 남아 있습니다. 메모 파일을 읽을 수 없게 되면 Chap은 그 파일을 빈 메모로 덮어쓰지 않고 같은 폴더에 따로 옮겨 둡니다."
+                    "Chap은 메모를 덮어쓰기 전에 이전 내용을 백업합니다(최대 10분에 한 번, 긴 메모가 절반 넘게 줄면 바로). 메모 창 도구 줄의 시계 아이콘(Show Backups)을 누르면 백업 폴더가 열리고, 페이지마다 최근 10개가 시각 이름으로 남아 있습니다(2번 페이지는 QuickNote 2-로 시작합니다). 메모 파일을 읽을 수 없게 되면 Chap은 그 파일을 빈 메모로 덮어쓰지 않고 같은 폴더에 따로 옮겨 둡니다."
                 ),
                 (
                     "노치의 숫자·글자 키캡은 무엇인가요?",
@@ -446,11 +446,11 @@ struct QAView: View {
                 ),
                 (
                     "When does Quick Note save?",
-                    "It saves as you type, and right away when you click anywhere outside the note or switch apps. The bottom-right corner shows the last save, such as \"Saved · 6:12 PM\" (with the date if it was not today). Clicking the note icon or pressing ⌥N opens the note window attached just below the notch (change or turn off the shortcut in Settings → Tools). Drag it anywhere after that. Press Esc to close it; whatever you typed is saved first."
+                    "It saves as you type, and right away when you click anywhere outside the note or switch apps. The bottom-right corner shows the last save, such as \"Saved · 6:12 PM\" (with the date if it was not today). Clicking the note icon or pressing ⌥N opens the note window attached just below the notch (change or turn off the shortcut in Settings → Tools). Drag it anywhere after that. Press Esc to close it; whatever you typed is saved first. The note has seven pages: click a rainbow dot at the top or press ⌘1–⌘7 to keep things apart, and Chap reopens the last page you used. A solid dot means its page has text; an empty page shows just an outline."
                 ),
                 (
                     "I deleted my Quick Note by accident.",
-                    "Before overwriting the note, Chap keeps the previous version (at most every 10 minutes, and right away when a long note loses more than half its text). Click the clock icon (Show Backups) in the note window's toolbar to open the backup folder; the newest ten are kept, named by time. If the note file ever can't be read, Chap moves it to the same folder instead of overwriting it with an empty note."
+                    "Before overwriting the note, Chap keeps the previous version (at most every 10 minutes, and right away when a long note loses more than half its text). Click the clock icon (Show Backups) in the note window's toolbar to open the backup folder; the newest ten of each page are kept, named by time (page 2 starts with QuickNote 2-). If the note file ever can't be read, Chap moves it to the same folder instead of overwriting it with an empty note."
                 ),
                 (
                     "What do the number and letter keycaps in the notch mean?",
