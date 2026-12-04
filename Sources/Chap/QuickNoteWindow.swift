@@ -10,6 +10,7 @@ enum QuickNoteWindow {
     private static var escapeMonitor: Any?
 
     static let defaultSize = NSSize(width: 420, height: 320)
+    /// 가장 좁아도 헤더의 페이지 색 점 일곱 개와 도구 버튼이 한 줄에 들어간다.
     static let minimumSize = NSSize(width: 280, height: 180)
     private static let autosaveName = "ChapQuickNoteWindow"
 
@@ -74,13 +75,31 @@ enum QuickNoteWindow {
         DispatchQueue.main.async { window.invalidateShadow() }
     }
 
-    /// Esc로 창을 닫는다. 메모 상자에서 타이핑 중이어도(TextEditor가 Esc를 먹기 전에) 받는다.
+    /// Esc로 창을 닫고, ⌘1–⌘7로 페이지를 바꾼다. 메모 상자에서 타이핑 중이어도(TextEditor가 먹기 전에) 받는다.
     /// 닫힘 경로가 하나라 `willClose`의 flush가 마지막 입력을 그대로 저장한다.
     /// - Returns: 삼켰으면 nil, 아니면 그대로 흘려보낼 이벤트.
     static func handleKeyDown(_ event: NSEvent) -> NSEvent? {
-        guard event.keyCode == 53, let open = window, event.window === open else { return event }
-        open.close()
-        return nil
+        guard let open = window, event.window === open else { return event }
+        if event.keyCode == 53 {
+            open.close()
+            return nil
+        }
+        if let page = pageShortcut(event) {
+            NotificationCenter.default.post(
+                name: NotchQuickNoteView.selectPageRequest, object: page)
+            return nil
+        }
+        return event
+    }
+
+    /// ⌘ 하나만 누른 채 1–7이면 그 페이지 번호. 다른 수식키가 섞이면(⌘⇧1 등) 흘려보낸다.
+    static func pageShortcut(_ event: NSEvent) -> Int? {
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            .subtracting([.capsLock, .numericPad, .function])
+        guard modifiers == .command, let characters = event.charactersIgnoringModifiers,
+            let page = Int(characters), (1...QuickNoteStore.pageCount).contains(page)
+        else { return nil }
+        return page
     }
 
     /// 창 윗변을 노치 아랫변에 붙이고 노치 가운데에 맞춘다. 노치 화면이 없으면 커서 화면 가운데.

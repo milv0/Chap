@@ -151,4 +151,38 @@ struct QuickNoteWindowTests {
         #expect(QuickNoteWindow.handleKeyDown(elsewhere) === elsewhere)
         #expect(QuickNoteWindow.isOpen)
     }
+
+    @Test("⌘1–⌘7 switch pages; other numbers and modifiers pass through")
+    func pageShortcuts() throws {
+        QuickNoteWindow.show(previewText: "", frameAutosaveName: nil)
+        // 앞선 테스트가 닫은 창도 NSApp.windows에 남아 있으니 지금 떠 있는 창을 고른다.
+        let window = try #require(
+            NSApp.windows.first { $0 is QuickNoteNSWindow && $0.isVisible })
+        defer { if QuickNoteWindow.isOpen { window.close() } }
+
+        func key(_ character: String, _ modifiers: NSEvent.ModifierFlags) throws -> NSEvent {
+            try #require(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, characters: character,
+                    charactersIgnoringModifiers: character, isARepeat: false, keyCode: 19))
+        }
+        var requested: [Int] = []
+        let observer = NotificationCenter.default.addObserver(
+            forName: NotchQuickNoteView.selectPageRequest, object: nil, queue: nil
+        ) { note in if let page = note.object as? Int { requested.append(page) } }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        #expect(QuickNoteWindow.handleKeyDown(try key("2", .command)) == nil)
+        #expect(QuickNoteWindow.handleKeyDown(try key("7", .command)) == nil)
+        #expect(requested == [2, 7])
+        // 8쪽은 없고, ⌘⇧2와 그냥 2는 편집기로 간다.
+        let eight = try key("8", .command)
+        #expect(QuickNoteWindow.handleKeyDown(eight) === eight)
+        let shifted = try key("2", [.command, .shift])
+        #expect(QuickNoteWindow.handleKeyDown(shifted) === shifted)
+        let plain = try key("2", [])
+        #expect(QuickNoteWindow.handleKeyDown(plain) === plain)
+        #expect(requested == [2, 7])
+    }
 }

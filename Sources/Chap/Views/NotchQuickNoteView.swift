@@ -2,11 +2,17 @@ import SwiftUI
 
 // MARK: - Quick Note
 
-/// Quick Note 창(`QuickNoteWindow`)의 한 장짜리 메모. 입력은 잠시 멈추면 저장되고,
-/// 커서가 풀리거나 창이 닫힐 때 남은 변경을 즉시 저장한다. 덮어쓰기 전 백업은 `QuickNoteStore`가 맡는다.
+/// Quick Note 창(`QuickNoteWindow`)의 메모. 빨주노초파남보 색 점 일곱 페이지(1–7)를 헤더 점이나 ⌘1–⌘7로 바꿔 쓴다.
+/// 입력은 잠시 멈추면 저장되고, 커서가 풀리거나 창이 닫히거나 페이지를 바꿀 때 남은 변경을 즉시 저장한다.
+/// 덮어쓰기 전 백업은 `QuickNoteStore`가 페이지마다 맡는다.
 struct NotchQuickNoteView: View {
     /// 대기 중인 저장을 즉시 쓰라는 요청 (메모 창 닫힘, 앱 종료).
     static let flushRequest = Notification.Name("ChapQuickNoteFlush")
+    /// 페이지를 바꾸라는 요청(⌘1–⌘7). object는 페이지 번호(Int).
+    static let selectPageRequest = Notification.Name("ChapQuickNoteSelectPage")
+    /// 렌더 도구만 쓰는 고정 상태: 보여 줄 페이지와 글이 있는 페이지. 실제 앱에서는 nil이다.
+    static var previewPage: Int?
+    static var previewFilledPages: Set<Int>?
 
     /// 대기 중인 저장이 파일에 다 쓰일 때까지 기다린다 (앱 종료 직전).
     static func drainPendingSaves() {
@@ -46,7 +52,12 @@ struct NotchQuickNoteView: View {
     /// 메모 상자의 화면 위치(창 콘텐츠 좌표). 상자 밖 클릭이면 커서를 풀고 바로 저장한다.
     @State private var editorFrame: CGRect = .zero
     @FocusState private var isFocused: Bool
-    private let store = QuickNoteStore()
+    /// 지금 쓰는 페이지(1–7). 마지막으로 본 페이지를 기억해 ⌥N이 그 페이지를 연다.
+    @AppStorage(QuickNoteStore.lastPageKey) private var storedPage = 1
+    /// 글자가 들어 있는 페이지. 빈 페이지 점은 흐리게 그린다.
+    @State private var filledPages: Set<Int> = []
+    private var page: Int { QuickNoteStore.clampedPage(Self.previewPage ?? storedPage) }
+    private var store: QuickNoteStore { QuickNoteStore(page: page) }
     /// @State로 보관해 뷰 구조체가 다시 만들어져도 대기 중인 저장이 취소되지 않는다.
     @State private var debouncer = SaveDebouncer(delay: 0.5)
     /// 저장 순서를 보장하는 직렬 큐. 늦게 끝난 옛 저장이 새 내용을 덮지 않는다.
@@ -118,6 +129,7 @@ struct NotchQuickNoteView: View {
         .onAppear {
             if let previewText {
                 text = previewText
+                filledPages = Self.previewFilledPages ?? []
                 didLoad = true
             } else {
                 load()
@@ -142,7 +154,12 @@ struct NotchQuickNoteView: View {
             let generation = editGeneration
             hasPendingEdit = true
             loadNotice = nil
-            debouncer.schedule { save(clamped, generation: generation) }
+            // 저장할 페이지를 지금 정해 둔다. 페이지를 바꾸기 전에는 늘 flush하지만, 늦게 불려도 다른 페이지에 쓰지 않는다.
+            let target = store
+            let targetPage = page
+            debouncer.schedule {
+                save(clamped, to: target, page: targetPage, generation: generation)
+            }
         }
         // 커서가 풀리면(다른 곳 클릭, 다른 앱, Esc) 기다리지 않고 바로 저장한다.
         .onChange(of: isFocused) { _, focused in
@@ -177,6 +194,29 @@ struct NotchQuickNoteView: View {
         .onReceive(NotificationCenter.default.publisher(for: Self.flushRequest)) { _ in
             debouncer.flush()
         }
+        .onReceive(NotificationCenter.default.publisher(for: Self.selectPageRequest)) { note in
+            guard let number = note.object as? Int else { return }
+            selectPage(number)
+        }
+    }
+
+    /// 페이지를 바꾼다: 지금 페이지의 남은 입력을 먼저 저장하고, 화면 상태를 비운 뒤 새 페이지를 읽는다.
+    /// 세대를 올려 옛 페이지의 늦은 저장 결과가 새 페이지를 "Saved"로 표시하지 못하게 한다.
+    private func selectPage(_ number: Int) {
+        let number = QuickNoteStore.clampedPage(number)
+        guard number != page, previewText == nil else { return }
+        debouncer.flush()
+        editGeneration += 1
+        didLoad = false
+        text = ""
+        persistedText = ""
+        lastSaved = nil
+        hasPendingEdit = false
+        saveFailed = false
+        loadNotice = nil
+        storedPage = number
+        load()
+        DispatchQueue.main.async { isFocused = true }
     }
 
     private var toolbarRow: some View {
@@ -184,13 +224,8 @@ struct NotchQuickNoteView: View {
             Image(systemName: "note.text")
                 .font(DS.notchLabel)
                 .foregroundColor(palette.heading)
-            Text("Quick Note")
-                .font(DS.notchLabel)
-                .foregroundColor(palette.heading)
-            Text(QuickNoteStore.characterCountLabel(text.count))
-                .font(DS.notchMeta)
-                .foregroundColor(palette.secondary)
-                .monospacedDigit()
+                .accessibilityLabel("Quick Note")
+            pageDots
             Spacer(minLength: 0)
             toolButton(
                 symbol: didCopy ? "checkmark" : "doc.on.doc",
@@ -215,6 +250,20 @@ struct NotchQuickNoteView: View {
         }
         .background {
             if onClose != nil { QuickNoteHeaderDragRegion() }
+        }
+    }
+
+    /// 페이지 색 점(빨주노초파남보). 글이 있는 페이지는 꽉 찬 점, 빈 페이지는 테두리만 있는 점이고, 고른 페이지는 고리를 두른다.
+    private var pageDots: some View {
+        HStack(spacing: 0) {
+            ForEach(1...QuickNoteStore.pageCount, id: \.self) { number in
+                QuickNotePageDot(
+                    number: number, isSelected: number == page,
+                    hasText: number == page ? !text.isEmpty : filledPages.contains(number)
+                ) {
+                    selectPage(number)
+                }
+            }
         }
     }
 
@@ -250,11 +299,17 @@ struct NotchQuickNoteView: View {
     private func load() {
         guard !didLoad else { return }
         let store = store
+        let loadingPage = page
         // 저장과 같은 직렬 큐에서 읽어, 방금 flush한 내용(창을 닫기 직전 입력)을 놓치지 않는다.
         Self.saveQueue.async {
             let result = store.loadResult()
             let date = store.lastSavedDate()
+            let filled = Set(
+                (1...QuickNoteStore.pageCount).filter { QuickNoteStore(page: $0).hasText() })
             DispatchQueue.main.async {
+                filledPages = filled
+                // 읽는 사이 다른 페이지로 바꿨으면 이 결과는 버린다(그 페이지가 따로 읽는다).
+                guard loadingPage == page, !didLoad else { return }
                 switch result {
                 case .text(let saved):
                     persistedText = saved
@@ -276,13 +331,19 @@ struct NotchQuickNoteView: View {
         }
     }
 
-    private func save(_ value: String, generation: Int) {
-        let store = store
+    private func save(
+        _ value: String, to store: QuickNoteStore, page savedPage: Int, generation: Int
+    ) {
         Self.saveQueue.async {
             do {
                 try store.save(value)
                 let date = value.isEmpty ? nil : Date()
                 DispatchQueue.main.async {
+                    if value.isEmpty {
+                        filledPages.remove(savedPage)
+                    } else {
+                        filledPages.insert(savedPage)
+                    }
                     guard generation == editGeneration else { return }
                     persistedText = value
                     lastSaved = date
@@ -303,3 +364,51 @@ struct NotchQuickNoteView: View {
 
 /// 분리된 Quick Note 창 표시. 창이 key를 잃을 때 메모 커서를 풀어 바로 저장하는 데 쓴다.
 protocol QuickNoteWindowPanelMarker: AnyObject {}
+
+/// Quick Note 헤더의 페이지 색 점. 누르면 그 페이지로 바꾼다. 점은 작아도 누르는 자리는 16pt다.
+private struct QuickNotePageDot: View {
+    let number: Int
+    let isSelected: Bool
+    let hasText: Bool
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    /// 빨주노초파남보. 시스템 색이라 라이트·다크에 맞춰 밝기가 바뀐다.
+    static let colors: [(name: String, color: Color)] = [
+        ("Red", .red), ("Orange", .orange), ("Yellow", .yellow), ("Green", .green),
+        ("Blue", .blue), ("Indigo", .indigo), ("Purple", .purple),
+    ]
+
+    private var name: String { Self.colors[(number - 1) % Self.colors.count].name }
+    private var color: Color { Self.colors[(number - 1) % Self.colors.count].color }
+
+    var body: some View {
+        Button(action: action) {
+            // 색이나 흐림만으로 가르지 않고 모양으로 가른다: 글이 있으면 꽉 찬 점, 비었으면 테두리만.
+            ZStack {
+                if hasText {
+                    Circle().fill(color)
+                } else {
+                    Circle()
+                        .fill(color.opacity(isHovered ? 0.25 : 0))
+                        .overlay(Circle().strokeBorder(color, lineWidth: 1.5))
+                }
+            }
+            .frame(width: 8, height: 8)
+            .overlay(
+                Circle()
+                    .strokeBorder(color.opacity(isSelected ? 0.45 : 0), lineWidth: 1.5)
+                    .frame(width: 14, height: 14)
+            )
+            .frame(width: 16, height: 20)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .help("\(name) page (⌘\(number))")
+        .accessibilityLabel("\(name) page")
+        .accessibilityValue(hasText ? "Has text" : "Empty")
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+}
