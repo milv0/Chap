@@ -3,7 +3,7 @@ import SwiftUI
 
 /// 노치 상단 띠의 Quick Note 아이콘이 여는 메모 창. 열 때마다 노치 바로 아래에 붙어서 뜨고,
 /// 그다음엔 자유롭게 옮길 수 있다. 크기는 기억한다. 노치를 닫아도 다른 창 위에 떠 있다.
-/// 창이 열려 있는 동안 아이콘은 이 창을 앞으로 가져온다 (편집기는 언제나 하나다).
+/// 창이 열려 있을 때 다시 열면(⌥N·아이콘·메뉴) 그 창을 노치 아래 가운데로 되돌려 앞으로 가져온다 (편집기는 언제나 하나다).
 enum QuickNoteWindow {
     private static var window: NSWindow?
     private static var closeObserver: NSObjectProtocol?
@@ -22,6 +22,15 @@ enum QuickNoteWindow {
         previewText: String? = nil, frameAutosaveName: String? = autosaveName
     ) {
         if let window {
+            // 옮겨 둔 창도 처음 열 때처럼 노치 아래 가운데로 돌아온다(크기는 그대로). 이미 그 자리면 움직이지 않는다.
+            let origin = underNotchOrigin(for: window)
+            if window.frame.origin != origin {
+                var frame = window.frame
+                frame.origin = origin
+                window.setFrame(
+                    frame, display: true,
+                    animate: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            }
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
             return
@@ -104,30 +113,29 @@ enum QuickNoteWindow {
 
     /// 창 윗변을 노치 아랫변에 붙이고 노치 가운데에 맞춘다. 노치 화면이 없으면 커서 화면 가운데.
     private static func placeUnderNotch(_ window: NSWindow) {
-        guard let screen = NotchLauncherController.notchScreen() else {
-            centerOnCursorScreen(window)
-            return
-        }
-        window.setFrameOrigin(
-            QuickNotePlacement.origin(
-                windowSize: window.frame.size,
-                notchRect: NotchLauncherController.notchRect(on: screen),
-                visibleFrame: screen.visibleFrame))
+        window.setFrameOrigin(underNotchOrigin(for: window))
     }
 
-    private static func centerOnCursorScreen(_ window: NSWindow) {
+    /// 노치 아래 가운데 자리. 노치 화면이 없으면 커서 화면 가운데.
+    private static func underNotchOrigin(for window: NSWindow) -> NSPoint {
+        let size = window.frame.size
+        if let screen = NotchLauncherController.notchScreen() {
+            return QuickNotePlacement.origin(
+                windowSize: size,
+                notchRect: NotchLauncherController.notchRect(on: screen),
+                visibleFrame: screen.visibleFrame)
+        }
         let mouse = NSEvent.mouseLocation
         guard
             let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) })
                 ?? NSScreen.main
         else {
-            window.center()
-            return
+            return window.frame.origin
         }
         let visible = screen.visibleFrame
-        let size = window.frame.size
-        window.setFrameOrigin(
-            NSPoint(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2))
+        return NSPoint(
+            x: (visible.midX - size.width / 2).rounded(),
+            y: (visible.midY - size.height / 2).rounded())
     }
 }
 
@@ -186,6 +194,8 @@ struct QuickNoteWindowContent: View {
 final class QuickNoteNSWindow: NSWindow, QuickNoteWindowPanelMarker {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+    /// 다시 열 때 노치 아래로 돌아오는 움직임. 크기가 그대로라 AppKit 기본값은 0초라서 짧게 정해 준다.
+    override func animationResizeTime(_ newFrame: NSRect) -> TimeInterval { 0.18 }
 }
 
 /// borderless Quick Note의 빈 헤더를 AppKit 창 드래그 영역으로 만든다.

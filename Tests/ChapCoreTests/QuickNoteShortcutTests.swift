@@ -152,6 +152,23 @@ struct QuickNoteWindowTests {
         #expect(QuickNoteWindow.isOpen)
     }
 
+    @Test("opening the note again brings a moved window back to where it first opened")
+    func reopenRecenters() throws {
+        QuickNoteWindow.show(previewText: "", frameAutosaveName: nil)
+        let window = try #require(
+            NSApp.windows.first { $0 is QuickNoteNSWindow && $0.isVisible })
+        defer { if QuickNoteWindow.isOpen { window.close() } }
+        let home = window.frame.origin
+        window.setFrameOrigin(NSPoint(x: home.x - 300, y: home.y - 200))
+
+        QuickNoteWindow.show(previewText: "", frameAutosaveName: nil)
+        // 0.2초 애니메이션이 끝날 때까지 기다린다.
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+
+        #expect(window.frame.origin == home, "moved to \(window.frame.origin), home \(home)")
+        #expect(NSApp.windows.filter { $0 is QuickNoteNSWindow && $0.isVisible }.count == 1)
+    }
+
     @Test("⌘1–⌘7 switch pages; other numbers and modifiers pass through")
     func pageShortcuts() throws {
         QuickNoteWindow.show(previewText: "", frameAutosaveName: nil)
