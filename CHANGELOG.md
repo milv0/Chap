@@ -2,6 +2,14 @@
 
 All notable changes to Chap are documented in this file.
 
+## [2.24.1] — 2026-12-11
+
+### Changed
+
+- **⌥N brings the note back** — Pressing ⌥N (or the notch icon) while Quick
+  Note is already open now moves it back under the notch, instead of doing
+  nothing.
+
 ## [2.24.0] — 2026-12-04
 
 ### Added

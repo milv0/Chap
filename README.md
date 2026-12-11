@@ -4,7 +4,7 @@
 
 > *chap* (n., British) — a friend, a good fellow · *chap* — the snap of a window landing in place. See [BRAND.md](BRAND.md) for Chap's identity and voice.
 
-![Version](https://img.shields.io/badge/version-2.24.0-orange)
+![Version](https://img.shields.io/badge/version-2.24.1-orange)
 ![macOS](https://img.shields.io/badge/macOS-14.0+-blue)
 ![Swift](https://img.shields.io/badge/Swift-5.9+-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -169,7 +169,7 @@ The **Apps** widget shows up to six apps as a grid of icons (two columns for up 
 
 **Cover Screens** is a moon icon right of Quick Note. Click it and the dock folds while every screen goes black; tap ⌥ Option to come back. When you come back, Chap says "Welcome back" for a moment. Once the screens are covered the notch is covered too, so come back with ⌥, not the icon. The icon switch is in Settings → Notch → Notch Icons; the ⌥L shortcut and the message are in Settings → Tools, and turning the icon off keeps ⌥L and the menu bar item.
 
-**Quick Note** is a note icon right of Mirror in the black strip. Click it, or press **⌥N** anywhere, and the dock folds away while a floating, resizable note window opens attached just below the notch; drag it anywhere afterwards (Chap remembers its size, and it stays open while the notch is closed). The note has seven pages, one for each rainbow dot at the top (red, orange, yellow, green, blue, indigo, purple): click a dot or press **⌘1**–**⌘7** to switch, and Chap reopens the last page you used. A solid dot means its page has text; an empty page shows just an outline. The window also has a copy button and **Show Backups**. Press **Esc** to close it; whatever you typed is saved first. Change or clear the shortcut under **Settings → Tools**; it works whether or not the notch launcher is on, and if a site already uses the key, the site keeps it. The note saves as you type, and right away when you click anywhere else; the bottom-right corner shows "Saved" with the time or date. Page 1 lives at `~/Library/Application Support/Chap/QuickNote.txt` and pages 2–7 beside it as `QuickNote 2.txt` … `QuickNote 7.txt` (up to 20,000 characters each); none are part of config export.
+**Quick Note** is a note icon right of Mirror in the black strip. Click it, or press **⌥N** anywhere, and the dock folds away while a floating, resizable note window opens attached just below the notch; drag it anywhere afterwards (Chap remembers its size, and it stays open while the notch is closed). Pressing ⌥N again while it's open brings it back under the notch. The note has seven pages, one for each rainbow dot at the top (red, orange, yellow, green, blue, indigo, purple): click a dot or press **⌘1**–**⌘7** to switch, and Chap reopens the last page you used. A solid dot means its page has text; an empty page shows just an outline. The window also has a copy button and **Show Backups**. Press **Esc** to close it; whatever you typed is saved first. Change or clear the shortcut under **Settings → Tools**; it works whether or not the notch launcher is on, and if a site already uses the key, the site keeps it. The note saves as you type, and right away when you click anywhere else; the bottom-right corner shows "Saved" with the time or date. Page 1 lives at `~/Library/Application Support/Chap/QuickNote.txt` and pages 2–7 beside it as `QuickNote 2.txt` … `QuickNote 7.txt` (up to 20,000 characters each); none are part of config export.
 
 Before overwriting the note, Chap keeps the previous version in `~/Library/Application Support/Chap/QuickNote Backups/` at most every 10 minutes, and right away when a long note loses more than half its text (for example after Select All → Delete). The newest ten backups of each page are kept. If a page file ever can't be read, Chap moves it to the same folder as `QuickNote.unreadable-<time>.txt` (or `QuickNote 2.unreadable-…` for page 2) instead of treating it as empty; if it can't even move it, the note stays read-only so the file is never overwritten.
 
@@ -207,11 +207,11 @@ Daily development stays on `dev`: commit and push only that branch. The local re
 
 ```bash
 # Read-only preflight: validates release prerequisites and prints the plan.
-Scripts/release.sh 2.24.0
+Scripts/release.sh 2.24.1
 
 # Production release: version bump, validation, dev → main promotion, tag,
 # signed/notarized PKG + DMG, GitHub Release upload, and Pages verification.
-Scripts/release.sh 2.24.0 --publish
+Scripts/release.sh 2.24.1 --publish
 ```
 
 `--publish` must start from a clean `dev` branch that matches `origin/dev`. It uses only local signing identities and the `ChapNotary` keychain profile; credentials are never stored in the repository. The release command is intentionally manual because it changes protected release surfaces.
