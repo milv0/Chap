@@ -50,7 +50,7 @@ func ink(_ c: Character) -> NSColor? {
 // macOS 아이콘 격자: 1024 캔버스 안에 824 본체(사방 여백 100)와 아래로 지는 그림자.
 let side: CGFloat = 1024
 let bodyRect = NSRect(x: 100, y: 100, width: 824, height: 824)
-let pixel: CGFloat = 32
+let pixel: CGFloat = 30
 /// 그림자 줄이 덮는 물범 열 (배 아래, 앞발 끝부터 꼬리 앞까지).
 let shadowColumns = 4...20
 
