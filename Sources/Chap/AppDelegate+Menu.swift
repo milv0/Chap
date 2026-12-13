@@ -64,8 +64,8 @@ extension AppDelegate {
     }
 
     /// `choice`에 따라 상태바 아이콘을 결정한다. 권한이 없으면 항상 경고 심볼.
-    /// `keepAwakeActive`는 두 아이콘 모두에 적용된다: Default는 커스텀 PNG의 알파
-    /// 마스크를 테마 블루로 틴트하고, Lightning은 심볼을 테마 블루로 렌더링한다.
+    /// `keepAwakeActive`는 두 아이콘 모두에 적용된다: Lightning은 심볼을 테마 블루로 렌더링하고,
+    /// 물범은 템플릿 그림의 알파 마스크를 테마 블루로 틴트한다.
     func statusIconImage(
         accessible: Bool, choice: StatusBarIconChoice, keepAwakeActive: Bool = false,
         sealPose: ChapMascot.Pose = .rest
@@ -76,26 +76,6 @@ extension AppDelegate {
                 accessibilityDescription: "Chap – accessibility required")
         }
         switch choice {
-        case .default:
-            if let icon = Self.isolatedCopy(
-                of: NSImage(named: "StatusBarIcon"),
-                size: NSSize(width: 22, height: 22))
-            {
-                guard keepAwakeActive else {
-                    icon.isTemplate = true
-                    return icon
-                }
-                return Self.accentTintedStatusBarImage(
-                    icon, accessibilityDescription: "Chap – Keep Awake active")
-            }
-            // 리소스 누락 시 심볼 폴백
-            if keepAwakeActive {
-                return Self.accentStatusBarSymbolImage(
-                    name: "bolt.fill",
-                    accessibilityDescription: "Chap – Keep Awake active")
-            }
-            return Self.statusBarSymbolImage(
-                name: "bolt.fill", accessibilityDescription: "Chap")
         case .lightning:
             guard keepAwakeActive else {
                 return Self.statusBarSymbolImage(
@@ -236,16 +216,6 @@ extension AppDelegate {
         image.isTemplate = false
         image.accessibilityDescription = accessibilityDescription
         return image
-    }
-
-    /// Named 이미지의 독립적인 복사본을 생성하여 원본 캐시를 오염시키지 않는다.
-    /// AppKit의 `NSImage(named:)`는 캐시된 공유 인스턴스를 반환할 수 있으므로,
-    /// 크기를 변경하기 전에 반드시 copy해야 다른 사용처에 영향을 주지 않는다.
-    static func isolatedCopy(of source: NSImage?, size: NSSize) -> NSImage? {
-        guard let source else { return nil }
-        guard let copied = source.copy() as? NSImage else { return nil }
-        copied.size = size
-        return copied
     }
 
     /// 상태바에 사용할 SF Symbol 이미지를 고정된 geometry로 생성한다.

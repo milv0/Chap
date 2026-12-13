@@ -223,17 +223,6 @@ private struct StatusBarIconPreview: View {
     var body: some View {
         Group {
             switch choice {
-            case .default:
-                if let image = NSImage(named: "StatusBarIcon") {
-                    Image(nsImage: image)
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                } else {
-                    Image(systemName: "app.fill")
-                        .resizable()
-                        .scaledToFit()
-                }
             case .lightning:
                 Image(systemName: "bolt.fill")
                     .resizable()
@@ -258,7 +247,6 @@ private struct StatusBarIconChoiceButton: View {
 
     private var title: String {
         switch choice {
-        case .default: return "Default icon"
         case .lightning: return "Lightning icon"
         case .seal: return "Seal icon"
         }

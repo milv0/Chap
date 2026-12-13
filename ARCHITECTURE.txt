@@ -212,8 +212,7 @@ docs/                               ← GitHub Pages 웹사이트
 └── Chap-<version>-<build>.md      ← Sparkle 업데이트 창 릴리스 노트 (appcast가 가리키는 것만 남긴다)
 release-notes/<version>.md          ← GitHub Release 본문 (최신 10개만 남긴다. 지난 본문은 GitHub Release와 git 기록에 있다)
 Resources/                          ← 앱 아이콘/상태바 이미지 리소스
-├── AppIcon.icns
-└── StatusBarIcon.png
+└── AppIcon.icns
 assets/                             ← 배포·디자인용 원본 아이콘 에셋
 └── icons/
     ├── make-app-icon.swift     ← 앱 아이콘(픽셀 물범) 생성기. ChapMascot 격자를 그대로 쓴다
@@ -272,7 +271,7 @@ Config 모델 필드:
   - showGuideWindow: Bool     리사이즈 위치 가이드 윈도우 표시 여부
   - launchAtLogin: Bool       로그인 시 자동 실행
   - optionShortcutsEnabled: Bool  Option 글로벌 단축키 활성 여부. 누락 시 true
-  - statusBarIcon: StatusBarIconChoice  상태바 아이콘 ("default" | "lightning" | "seal"). 누락 시 "default"
+  - statusBarIcon: StatusBarIconChoice  상태바 아이콘 ("seal" | "lightning"). 누락·알 수 없는 값·없앤 "default"는 "seal"
   - statusBarSealCPU: Bool  물범 아이콘이 CPU에 따라 꼬리를 흔들지(Wag With CPU). 물범일 때만 쓴다. 누락 시 false
   - hiddenMenuLaunchTypes: Set<LaunchType>  메뉴에서 숨길 launch type 섹션.
     누락 시 빈 집합, 알 수 없는 문자열은 무시. 숨겨도 ⌥ 단축키는 동작
@@ -402,7 +401,7 @@ Config 모델 필드:
     빠른 연속 실행 시 stale한 dismiss 완료 핸들러가 새 창을 죽여 유령 창이 남던 레이스를 방지
 - 접근성 권한 안내 직후 자동 재시도 + 권한 제거 감지
 - Open at Login (SMAppService)
-- 상태바 아이콘 선택 (Default/Lightning/Seal) — Settings > General > Menu Bar에서 변경, config에 저장·재시작 유지
+- 상태바 아이콘 선택 (Seal/Lightning, 기본 Seal) — Settings > General > Menu Bar에서 변경, config에 저장·재시작 유지
   - Wag With CPU(물범일 때만, 기본 꺼짐): RunCat처럼 물범이 CPU에 따라 꼬리를 흔든다(StatusSealAnimator).
     2초마다 CPU를 재고 10% 미만이면 쉰다. 단계별 박자 0.6·0.35·0.2·0.12초(75% 이상에서만 가장 빠름).
     꼬리를 든 프레임은 몸 전체를 1pt 올려(ChapMascot.menuBarHopLift) 실루엣이 들썩인다. 꼬리는 노치와 같은 크기다.

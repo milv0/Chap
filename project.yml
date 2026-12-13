@@ -15,8 +15,6 @@ targets:
       - path: Sources/ChapCore
       - path: Resources/AppIcon.icns
         buildPhase: resources
-      - path: Resources/StatusBarIcon.png
-        buildPhase: resources
     info:
       path: Sources/Chap/Info.plist
       properties:

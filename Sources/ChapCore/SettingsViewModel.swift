@@ -282,7 +282,7 @@ public final class SettingsViewModel: ObservableObject {
         sites: [Site], showGuideWindow: Bool = true,
         launchAtLogin: Bool = false,
         optionShortcutsEnabled: Bool = true,
-        statusBarIcon: StatusBarIconChoice = .default,
+        statusBarIcon: StatusBarIconChoice = .seal,
         statusBarSealCPU: Bool = false,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
         notchLauncherEnabled: Bool = false,
