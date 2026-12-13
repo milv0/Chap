@@ -2,6 +2,15 @@
 
 All notable changes to Chap are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **New app icon** — Chap the Seal now rests on a white tile with a soft
+  shadow beneath it, sized to the standard macOS icon grid.
+- **Original tail** — The menu bar seal's tail is back to its usual size
+  while the body still bounces with CPU.
+
 ## [2.25.1] — 2026-12-13
 
 ### Changed
