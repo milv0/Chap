@@ -541,4 +541,3 @@ Import는 launchable·일반·hidden menu 설정을 적용하지만, 노치 설�
   메인 스레드에서 읽는다(수 마이크로초, 권한 없음). 계산은 `SystemUsagePolicy`: CPU = 두 측정 사이 (user + system + nice) / 전체 틱
   (32비트 넘침 허용), 메모리 = active + inactive + speculative − (purgeable + external) + wired + compressed. 공식은 RunCat을 만든
   Kyome22의 SystemInfoKit(Apache 2.0)과 같다.
-
