@@ -5,7 +5,7 @@ public enum Defaults {
     /// Info.plist / MARKETING_VERSION과 단일 소스로 유지된다.
     public static let appVersion: String =
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-        ?? "2.25.2"
+        ?? "2.25.3"
     public static let configPath = NSString(string: "~/.chap.json").expandingTildeInPath
     /// 새로 추가한 사이트의 기본 이름 겸 "아직 미완성" 판별용 센티넬.
     /// placeholder 폐기·필수필드 검증·자동 네이밍 로직이 이 값을 기준으로 동작한다.
@@ -290,14 +290,13 @@ public struct Site: Codable, Equatable, Identifiable {
     }
 }
 
-/// 상태바 아이콘 선택지. rawValue가 config JSON에 저장된다.
+/// 상태바 아이콘 선택지. rawValue가 config JSON에 저장된다. 선언 순서가 설정 화면 버튼 순서다.
+/// 예전 "default"(StatusBarIcon.png) 아이콘은 없앴고, 저장된 값은 디코딩할 때 물범이 된다.
 public enum StatusBarIconChoice: String, Codable, CaseIterable {
-    /// 기존 커스텀 템플릿 아이콘 (StatusBarIcon.png).
-    case `default` = "default"
+    /// 픽셀 물범 Chap 선 그림 (`ChapMascot.menuBarOutline`). 기본값.
+    case seal = "seal"
     /// SF Symbols bolt.fill 아이콘.
     case lightning = "lightning"
-    /// 픽셀 물범 Chap 선 그림 (`ChapMascot.menuBarOutline`).
-    case seal = "seal"
 }
 
 /// 노치 런처 패널의 시각 스타일.
@@ -608,7 +607,7 @@ public struct Config: Codable {
         showGuideWindow: Bool = true,
         launchAtLogin: Bool = false,
         optionShortcutsEnabled: Bool = true,
-        statusBarIcon: StatusBarIconChoice = .default,
+        statusBarIcon: StatusBarIconChoice = .seal,
         statusBarSealCPU: Bool = false,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
         notchLauncherEnabled: Bool = false,
@@ -669,11 +668,12 @@ public struct Config: Codable {
         launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
         optionShortcutsEnabled =
             try container.decodeIfPresent(Bool.self, forKey: .optionShortcutsEnabled) ?? true
-        // 알 수 없는 아이콘(새 버전에서 추가된 값)은 기본 아이콘으로 취급한다. 한 값 때문에 설정 전체를
+        // 알 수 없는 아이콘(새 버전에서 추가된 값)은 기본 아이콘(물범)으로 취급한다. 한 값 때문에 설정 전체를
         // 못 읽으면 안 된다(2.6.0이 2.7.0의 "seal"을 못 읽어 설정이 초기화된 사고).
+        // 없앤 "default"(StatusBarIcon.png)도 여기서 물범이 된다.
         statusBarIcon =
             (try? container.decodeIfPresent(String.self, forKey: .statusBarIcon))
-            .flatMap { $0 }.flatMap(StatusBarIconChoice.init(rawValue:)) ?? .default
+            .flatMap { $0 }.flatMap(StatusBarIconChoice.init(rawValue:)) ?? .seal
         statusBarSealCPU =
             (try? container.decodeIfPresent(Bool.self, forKey: .statusBarSealCPU)) ?? false
         // 키 누락은 빈 집합, 알 수 없는 타입 문자열은 무시한다 (관용 디코딩).

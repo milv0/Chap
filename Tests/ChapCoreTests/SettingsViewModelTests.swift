@@ -68,7 +68,7 @@ struct SettingsViewModelTests {
     }
 
     @Test func hasChangesDetectsStatusBarIconChange() {
-        let vm = SettingsViewModel(sites: baseSites, statusBarIcon: .default)
+        let vm = SettingsViewModel(sites: baseSites, statusBarIcon: .seal)
         vm.statusBarIcon = .lightning
         #expect(vm.hasChanges == true)
     }

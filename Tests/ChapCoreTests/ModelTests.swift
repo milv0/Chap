@@ -155,11 +155,12 @@ struct ConfigModelTests {
 
 @Suite("StatusBarIconChoice")
 struct StatusBarIconChoiceTests {
-    @Test func defaultsToDefaultWhenKeyIsMissing() throws {
+    @Test("a missing icon key defaults to the seal")
+    func defaultsToSealWhenKeyIsMissing() throws {
         let json = #"{"sites":[]}"#
         let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
 
-        #expect(config.statusBarIcon == .default)
+        #expect(config.statusBarIcon == .seal)
     }
 
     @Test func decodesLightningChoice() throws {
@@ -176,11 +177,17 @@ struct StatusBarIconChoiceTests {
         #expect(config.statusBarIcon == .seal)
     }
 
-    @Test func decodesDefaultChoice() throws {
+    @Test("the retired default icon becomes the seal")
+    func retiredDefaultChoiceBecomesSeal() throws {
         let json = #"{"statusBarIcon":"default","sites":[]}"#
         let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
 
-        #expect(config.statusBarIcon == .default)
+        #expect(config.statusBarIcon == .seal)
+    }
+
+    @Test("Settings offers the seal first, then lightning")
+    func choicesAreSealThenLightning() {
+        #expect(StatusBarIconChoice.allCases == [.seal, .lightning])
     }
 
     @Test func roundTripsLightningChoice() throws {
@@ -194,15 +201,15 @@ struct StatusBarIconChoiceTests {
         #expect(decoded.statusBarIcon == .lightning)
     }
 
-    @Test func roundTripsDefaultChoice() throws {
+    @Test func roundTripsSealChoice() throws {
         let original = Config(
-            statusBarIcon: .default,
+            statusBarIcon: .seal,
             sites: [])
 
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(Config.self, from: data)
 
-        #expect(decoded.statusBarIcon == .default)
+        #expect(decoded.statusBarIcon == .seal)
     }
 
     @Test func encodesStatusBarIconField() throws {
@@ -212,12 +219,6 @@ struct StatusBarIconChoiceTests {
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
 
         #expect(json?["statusBarIcon"] as? String == "lightning")
-    }
-
-    @Test func allCasesContainsEveryOption() {
-        #expect(StatusBarIconChoice.allCases == [.default, .lightning, .seal])
-        #expect(StatusBarIconChoice.allCases.contains(.default))
-        #expect(StatusBarIconChoice.allCases.contains(.lightning))
     }
 }
 

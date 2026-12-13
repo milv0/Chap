@@ -75,7 +75,7 @@ updater를 시작하며, 내장 스케줄러가 사용자의 자동 확인 설�
 4. stripLegacyConfigFields()    원본 JSON에 레거시 키가 남아 있으면 1회 덮어써 정리
 5. applyLoginItem()             목표 상태와 다를 때만 SMAppService register/unregister
 6. NSApp.setActivationPolicy(.accessory)
-7. statusItem 생성 (28pt, config.statusBarIcon에 따라 StatusBarIcon template, bolt.fill 심볼, 또는 물범)
+7. statusItem 생성 (28pt, config.statusBarIcon에 따라 물범 또는 bolt.fill 심볼)
 8. keepAwake/chapTimer onEvent 연결 → Chrome reuse 설정 → buildMenu() (메뉴만) → configureGlobalHotKeys() → refreshNotchLauncher()
    → focusObservers 등록 (노치 Keep Awake·Timer 요청, Cover Screens 아이콘·변경, 선반 폴더 열기)
 9. didChangeScreenParameters observer 150ms debounce 후 노치 화면·프레임 재계산
