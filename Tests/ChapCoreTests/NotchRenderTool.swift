@@ -545,54 +545,59 @@ struct NotchRenderTool {
     @MainActor
     func renderSealStatusIcon() throws {
         let directory = URL(fileURLWithPath: try #require(Self.outputDirectory), isDirectory: true)
-        let template = AppDelegate.sealStatusBarImage()
-        #expect(template.isTemplate)
-        // 실제 메뉴 막대처럼 Retina(2배)로 한 번 그린 뒤, 그 픽셀을 그대로 크게 늘려 보여 준다.
-        let retina = try #require(
-            NSBitmapImageRep(
-                bitmapDataPlanes: nil, pixelsWide: Int(template.size.width) * 2,
-                pixelsHigh: Int(template.size.height) * 2, bitsPerSample: 8, samplesPerPixel: 4,
-                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0,
-                bitsPerPixel: 0))
-        retina.size = template.size
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: retina)
-        template.draw(in: NSRect(origin: .zero, size: template.size))
-        NSGraphicsContext.restoreGraphicsState()
-        let icon = NSImage(size: template.size)
-        icon.addRepresentation(retina)
-        let scale: CGFloat = 8
-        let size = NSSize(
-            width: 2 * icon.size.width * scale + 3 * 16, height: icon.size.height * scale + 32)
-        let rep = try #require(
-            NSBitmapImageRep(
-                bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height),
-                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-        NSGraphicsContext.current?.imageInterpolation = .none
-        for (index, (bar, ink)) in [
-            (NSColor(white: 0.93, alpha: 1), NSColor.black),
-            (NSColor(white: 0.12, alpha: 1), NSColor.white),
-        ].enumerated() {
-            let x = 16 + CGFloat(index) * (icon.size.width * scale + 16)
-            let frame = NSRect(
-                x: x, y: 16, width: icon.size.width * scale, height: icon.size.height * scale)
-            bar.setFill()
-            frame.insetBy(dx: -8, dy: -8).fill()
-            // 템플릿을 한 색으로 칠한다: 이미지 모양을 마스크로 쓰고 그 위를 잉크로 덮는다.
-            let tinted = NSImage(size: icon.size, flipped: false) { rect in
-                icon.draw(in: rect)
-                ink.set()
-                rect.fill(using: .sourceAtop)
-                return true
+        for (pose, file) in [
+            (ChapMascot.Pose.rest, "status-seal.png"), (.tailUp, "status-seal-hop.png"),
+        ] {
+            let template = AppDelegate.sealStatusBarImage(pose: pose)
+            #expect(template.isTemplate)
+            // 실제 메뉴 막대처럼 Retina(2배)로 한 번 그린 뒤, 그 픽셀을 그대로 크게 늘려 보여 준다.
+            let retina = try #require(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(template.size.width) * 2,
+                    pixelsHigh: Int(template.size.height) * 2, bitsPerSample: 8, samplesPerPixel: 4,
+                    hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0,
+                    bitsPerPixel: 0))
+            retina.size = template.size
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: retina)
+            template.draw(in: NSRect(origin: .zero, size: template.size))
+            NSGraphicsContext.restoreGraphicsState()
+            let icon = NSImage(size: template.size)
+            icon.addRepresentation(retina)
+            let scale: CGFloat = 8
+            let size = NSSize(
+                width: 2 * icon.size.width * scale + 3 * 16, height: icon.size.height * scale + 32)
+            let rep = try #require(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(size.width),
+                    pixelsHigh: Int(size.height),
+                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+            NSGraphicsContext.current?.imageInterpolation = .none
+            for (index, (bar, ink)) in [
+                (NSColor(white: 0.93, alpha: 1), NSColor.black),
+                (NSColor(white: 0.12, alpha: 1), NSColor.white),
+            ].enumerated() {
+                let x = 16 + CGFloat(index) * (icon.size.width * scale + 16)
+                let frame = NSRect(
+                    x: x, y: 16, width: icon.size.width * scale, height: icon.size.height * scale)
+                bar.setFill()
+                frame.insetBy(dx: -8, dy: -8).fill()
+                // 템플릿을 한 색으로 칠한다: 이미지 모양을 마스크로 쓰고 그 위를 잉크로 덮는다.
+                let tinted = NSImage(size: icon.size, flipped: false) { rect in
+                    icon.draw(in: rect)
+                    ink.set()
+                    rect.fill(using: .sourceAtop)
+                    return true
+                }
+                tinted.draw(in: frame)
             }
-            tinted.draw(in: frame)
+            NSGraphicsContext.restoreGraphicsState()
+            let png = try #require(rep.representation(using: .png, properties: [:]))
+            try png.write(to: directory.appendingPathComponent(file))
         }
-        NSGraphicsContext.restoreGraphicsState()
-        let png = try #require(rep.representation(using: .png, properties: [:]))
-        try png.write(to: directory.appendingPathComponent("status-seal.png"))
     }
 
     /// 보조 화면 가림막(꼬리를 까딱하는 물범)을 그려 남긴다.

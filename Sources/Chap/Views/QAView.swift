@@ -189,7 +189,7 @@ struct QAView: View {
                 ),
                 (
                     "메뉴 막대 물범이 꼬리를 흔들어요.",
-                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다. 2초마다 CPU만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 배터리를 아끼려고 가장 바쁠 때도 1초에 3번 정도만 흔듭니다. Settings → General → Menu Bar에서 물범 아이콘을 고른 뒤 켜고 끌 수 있습니다."
+                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다. 2초마다 CPU만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 한가할 때는 느리게, Mac이 아주 바쁠 때(75% 이상)만 가장 빠르게 몸을 들썩입니다. Settings → General → Menu Bar에서 물범 아이콘을 고른 뒤 켜고 끌 수 있습니다."
                 ),
                 (
                     "Quick Note는 언제 저장되나요?",
@@ -458,7 +458,7 @@ struct QAView: View {
                 ),
                 (
                     "The seal in the menu bar is wagging its tail.",
-                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU. It checks only CPU, every 2 seconds, needs no permission, and records nothing. To save battery it wags about three times a second at most. With the seal icon picked, turn it on or off in Settings → General → Menu Bar."
+                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU. It checks only CPU, every 2 seconds, needs no permission, and records nothing. It moves slowly when your Mac is quiet and fastest only when it's very busy (75% and up). With the seal icon picked, turn it on or off in Settings → General → Menu Bar."
                 ),
                 (
                     "When does Quick Note save?",

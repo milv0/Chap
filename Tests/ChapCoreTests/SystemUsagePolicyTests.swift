@@ -66,12 +66,15 @@ struct StatusSealPolicyTests {
     func frameDurations() throws {
         #expect(StatusSealPolicy.frameDuration(cpu: nil) == nil)
         #expect(StatusSealPolicy.frameDuration(cpu: 0.05) == nil)
-        #expect(StatusSealPolicy.frameDuration(cpu: 0.10) == 0.5)
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.10) == 0.6)
         #expect(StatusSealPolicy.frameDuration(cpu: 0.30) == 0.35)
-        #expect(StatusSealPolicy.frameDuration(cpu: 0.60) == 0.25)
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.60) == 0.2)
         let busiest = try #require(StatusSealPolicy.frameDuration(cpu: 1.0))
-        // 가장 바빠도 1초에 6번 넘게 다시 그리지 않는다(메뉴 막대 다시 그리기 비용 상한).
-        #expect(1 / busiest <= 6)
+        // 가장 바빠도 1초에 9번 넘게 다시 그리지 않는다(메뉴 막대 다시 그리기 비용 상한).
+        #expect(1 / busiest <= 9)
+        // 한가할 때와 가장 바쁠 때 빠르기 차이가 다섯 배다.
+        let calmest = try #require(StatusSealPolicy.frameDuration(cpu: 0.10))
+        #expect(calmest / busiest >= 5)
         // 단계가 올라갈수록 빨라진다.
         let frames = StatusSealPolicy.steps.map(\.frame)
         #expect(frames == frames.sorted(by: >))
@@ -96,6 +99,10 @@ struct StatusSealPolicyTests {
         let up = Set(ChapMascot.menuBarOutline(for: .tailUp).map { [$0.x, $0.y] })
         #expect(rest != up)
         #expect(rest.symmetricDifference(up).allSatisfy { $0[0] >= 19 })
+        // 들썩이는 꼬리 끝은 쉬는 꼬리 끝보다 네 칸 위다.
+        let restTip = rest.filter { $0[0] >= 19 }.map { $0[1] }.min() ?? 0
+        let upTip = up.filter { $0[0] >= 19 }.map { $0[1] }.min() ?? 0
+        #expect(restTip - upTip == 4)
         #expect(ChapMascot.menuBarFace.isSubset(of: up))
         #expect(Set(ChapMascot.menuBarOutline.map { [$0.x, $0.y] }) == rest)
     }

@@ -302,9 +302,30 @@ public enum ChapMascot {
 
     public static let menuBarOutline: [(x: Int, y: Int)] = menuBarOutline(for: .rest)
 
-    /// 꼬리 자세별 메뉴 막대 선 그림. 얼굴은 두 자세에서 같다(꼬리 쪽만 다르다).
+    /// 메뉴 막대에서 CPU에 따라 들썩이는 프레임(Wag With CPU). 꼬리를 `tailUpRows`보다 두 칸 더 높이 든다.
+    /// 메뉴 막대 물범은 24×12pt라 꼬리를 조금 드는 것으로는 곁눈에 띄지 않는다. 그리는 쪽이 몸 전체도
+    /// 1pt 올려(`menuBarHopLift`) 실루엣 전체가 위아래로 들썩인다(물범이 땅에서 몸을 튕기며 기어가는 모습).
+    public static let menuBarHopRows: [String] = [
+        ".....oooo...............",
+        "....owwwwoo.............",
+        "...owwwwwwwo.........oo.",
+        "..owwwwwwwwwoooo....owo.",
+        "..owewwewwwwwwwwoo..owo.",
+        "..owwwwwwwwwwwwwwwo.owo.",
+        "..owwoowwwwwwwwwwwwoowo.",
+        ".oswwwwwwwwwwwwwwwwwwwo.",
+        "oswswwwwwwwwwwwwwwwwwwo.",
+        "ossoossswwwwwwwwssssssso",
+        ".oo..oosssssssssooooooo.",
+        ".......ooooooooo........",
+    ]
+    /// 들썩이는 프레임에서 몸 전체를 올리는 높이(pt).
+    public static let menuBarHopLift: CGFloat = 1
+
+    /// 꼬리 자세별 메뉴 막대 선 그림. 얼굴은 모든 자세에서 같다(꼬리 쪽만 다르다).
+    /// 메뉴 막대의 꼬리 든 자세는 더 높이 드는 `menuBarHopRows`다.
     public static func menuBarOutline(for pose: Pose) -> [(x: Int, y: Int)] {
-        (pose == .rest ? rows : tailUpRows).enumerated().flatMap { y, row in
+        (pose == .rest ? rows : menuBarHopRows).enumerated().flatMap { y, row in
             row.enumerated().compactMap { x, ch -> (x: Int, y: Int)? in
                 ch == "o" || ch == "e" ? (x, y) : nil
             }
