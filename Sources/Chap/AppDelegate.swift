@@ -10,6 +10,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
     weak var timerMenuItem: NSMenuItem?
     var focusObservers: [NSObjectProtocol] = []
     let notchLauncher = NotchLauncherController()
+    /// 메뉴 막대 물범이 CPU에 따라 꼬리를 흔드는 애니메이션(설정에서 켠 경우만 돈다).
+    let sealAnimator = StatusSealAnimator()
     var screenParametersObserver: NSObjectProtocol?
     var pendingScreenRefresh: DispatchWorkItem?
     weak var keepAwakeMenuItem: NSMenuItem?

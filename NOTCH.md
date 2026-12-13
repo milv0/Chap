@@ -195,6 +195,7 @@ Glass Clear에는 창 배경색 28% 베일을 얹어 뒤 화면이 복잡해도 
 | Downloads | 200pt (12pt 파일명, 20자 안팎) |
 | Keep Awake | 104pt 다이얼과 제목 줄("⚡ Keep Awake" + 타이머 탭 25pt) 중 넓은 쪽, 최소 116pt(지금 약 127pt, `focusColumnWidth`). Keep Awake·Timer 모드 공용 |
 | To-do | 140–240pt (가장 긴 항목·추가 줄·제목 줄 중 넓은 쪽, `TodoColumnPolicy`). 도커를 열 때 정하고 열려 있는 동안은 고정 |
+| System | 140pt 고정(`NotchSystemView.columnWidth`). CPU·Memory 두 묶음: 이름 12pt·비율 12pt semibold, 4pt 막대(85% 넘으면 주황), 10pt 보조 줄(코어 수, "9.8 of 16 GB") |
 | Launchers | 112–170pt (Sites·Finder 중 가장 넓은 목록, 제목 + 탭 아이콘은 늘 들어감) |
 | Apps | 112–170pt (앱 아이콘 격자(2열 80pt·3열 122pt), 제목은 늘 들어감) |
 
@@ -530,3 +531,14 @@ Import는 launchable·일반·hidden menu 설정을 적용하지만, 노치 설�
 - `Sources/Chap/Views/NotchLauncherPanelView.swift`, `NotchDockShapes.swift`, `NotchSlotModel.swift`, `NotchLauncherRows.swift`, `NotchDropFileRow.swift` — 메인 패널·도커 실루엣 셰이프·칸 모델·런처 줄·하단 Drop 파일 행
 - `Sources/Chap/Views/NotchDropViews.swift` — Drop 도커·드롭 존·배지
 - `Sources/Chap/NotchLauncherController.swift`, `NotchWindowTypes.swift`, `NotchAuxiliaryWindow.swift` — 창 배치·표시 orchestration, hover/drop 추적 뷰, 배지 창 shell
+
+## System 칸
+
+- 위젯 칸 3~6번에 놓는 CPU·메모리 칸(`NotchWidget.system`, `NotchSystemView`). 처음 배치에는 없고 Slots의 Add 줄에서 끌어 놓는다.
+- 도커가 열려 있는 동안만 잰다(`SystemUsageModel`): 열 때 CPU 기준 틱과 메모리를 읽고 0.6초 뒤 첫 CPU 값, 그다음 2초마다
+  (tolerance 0.5초). 뷰가 사라지거나 `willHidePanel`이면 타이머를 멈춰 닫힌 동안은 아무 일도 하지 않는다.
+- 측정은 공개 Mach API(`host_statistics` HOST_CPU_LOAD_INFO, `host_statistics64` HOST_VM_INFO64, `host_page_size`)로
+  메인 스레드에서 읽는다(수 마이크로초, 권한 없음). 계산은 `SystemUsagePolicy`: CPU = 두 측정 사이 (user + system + nice) / 전체 틱
+  (32비트 넘침 허용), 메모리 = active + inactive + speculative − (purgeable + external) + wired + compressed. 공식은 RunCat을 만든
+  Kyome22의 SystemInfoKit(Apache 2.0)과 같다.
+

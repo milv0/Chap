@@ -300,9 +300,14 @@ public enum ChapMascot {
     /// 눈과 입이 서로·윤곽에 붙어 뭉치지 않게 한다.
     public static let menuBarFace: Set<[Int]> = [[4, 4], [7, 4], [5, 6], [6, 6]]
 
-    public static let menuBarOutline: [(x: Int, y: Int)] = rows.enumerated().flatMap { y, row in
-        row.enumerated().compactMap { x, ch -> (x: Int, y: Int)? in
-            ch == "o" || ch == "e" ? (x, y) : nil
+    public static let menuBarOutline: [(x: Int, y: Int)] = menuBarOutline(for: .rest)
+
+    /// 꼬리 자세별 메뉴 막대 선 그림. 얼굴은 두 자세에서 같다(꼬리 쪽만 다르다).
+    public static func menuBarOutline(for pose: Pose) -> [(x: Int, y: Int)] {
+        (pose == .rest ? rows : tailUpRows).enumerated().flatMap { y, row in
+            row.enumerated().compactMap { x, ch -> (x: Int, y: Int)? in
+                ch == "o" || ch == "e" ? (x, y) : nil
+            }
         }
     }
 

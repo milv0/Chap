@@ -379,6 +379,8 @@ public enum NotchWidget: String, Codable, CaseIterable {
     case todo = "todo"
     /// 목록 칸: Sites·Finder 목록을 제목 줄 탭으로 바꿔 본다. Apps(아이콘)는 `apps` 칸이다.
     case launchers = "launchers"
+    /// System 칸: CPU·메모리 사용률. 도커가 열려 있는 동안만 잰다. 처음 배치에는 없고 설정에서 놓는다.
+    case system = "system"
     /// 빈 칸.
     case none = "none"
 
@@ -386,7 +388,7 @@ public enum NotchWidget: String, Codable, CaseIterable {
     public var launchType: LaunchType? {
         switch self {
         case .apps: return .app
-        case .screenshots, .downloads, .awake, .drop, .todo, .launchers, .none:
+        case .screenshots, .downloads, .awake, .drop, .todo, .launchers, .system, .none:
             return nil
         }
     }
@@ -405,7 +407,8 @@ public enum NotchWidget: String, Codable, CaseIterable {
     /// 2.1에서 제거된 Scripts 위젯의 저장 문자열. 마이그레이션 판별에만 쓴다.
     public static let removedScriptsRawValue = "scripts"
 
-    /// 노치 패널의 고정 칸 수. 위젯 종류가 모두 한 줄에 들어가도록 6칸이다.
+    /// 노치 패널의 고정 칸 수. 선반 2칸 + 위젯 4칸. 위젯(Launchers·Apps·Keep Awake·To-do·System)이 칸보다 많아
+    /// 놓지 않은 위젯은 설정 Slots의 Add 줄에 남는다.
     public static let slotCount = 6
 
     /// 앞쪽 선반 전용 칸 수. 선반(Screenshots·Downloads)은 접으면 검정 띠 **왼쪽** 아이콘이 되므로,
@@ -494,6 +497,8 @@ public struct Config: Codable {
     public var launchAtLogin: Bool
     public var optionShortcutsEnabled: Bool
     public var statusBarIcon: StatusBarIconChoice
+    /// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔들지(RunCat처럼). 물범 아이콘일 때만 쓴다. 누락 시 false.
+    public var statusBarSealCPU: Bool
     /// 상태바 메뉴에서 숨길 launch type 섹션. 숨겨도 ⌥ 단축키는 계속 동작한다.
     public var hiddenMenuLaunchTypes: Set<LaunchType>
     /// 노치 런처 표시 여부. 상태바 NSMenu는 이 값과 무관하게 항상 유지된다.
@@ -584,7 +589,8 @@ public struct Config: Codable {
 
     private enum CodingKeys: String, CodingKey {
         case showGuideWindow, showGhostWindow, launchAtLogin, optionShortcutsEnabled
-        case statusBarIcon, hiddenMenuLaunchTypes, notchLauncherEnabled, notchPanelStyle
+        case statusBarIcon, statusBarSealCPU, hiddenMenuLaunchTypes, notchLauncherEnabled,
+            notchPanelStyle
         case notchGlassAppearance, notchGlassMaterial
         case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchMirrorEnabled
         case notchQuickNoteEnabled, notchQuickNoteShortcut, notchCollapsedWidgets
@@ -603,6 +609,7 @@ public struct Config: Codable {
         launchAtLogin: Bool = false,
         optionShortcutsEnabled: Bool = true,
         statusBarIcon: StatusBarIconChoice = .default,
+        statusBarSealCPU: Bool = false,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
         notchLauncherEnabled: Bool = false,
         notchPanelStyle: NotchPanelStyle = .custom,
@@ -628,6 +635,7 @@ public struct Config: Codable {
         self.launchAtLogin = launchAtLogin
         self.optionShortcutsEnabled = optionShortcutsEnabled
         self.statusBarIcon = statusBarIcon
+        self.statusBarSealCPU = statusBarSealCPU
         self.hiddenMenuLaunchTypes = hiddenMenuLaunchTypes
         self.notchLauncherEnabled = notchLauncherEnabled
         self.notchPanelStyle = notchPanelStyle
@@ -666,6 +674,8 @@ public struct Config: Codable {
         statusBarIcon =
             (try? container.decodeIfPresent(String.self, forKey: .statusBarIcon))
             .flatMap { $0 }.flatMap(StatusBarIconChoice.init(rawValue:)) ?? .default
+        statusBarSealCPU =
+            (try? container.decodeIfPresent(Bool.self, forKey: .statusBarSealCPU)) ?? false
         // 키 누락은 빈 집합, 알 수 없는 타입 문자열은 무시한다 (관용 디코딩).
         hiddenMenuLaunchTypes = Set(
             (try container.decodeIfPresent([String].self, forKey: .hiddenMenuLaunchTypes)
@@ -777,6 +787,7 @@ public struct Config: Codable {
         try container.encode(launchAtLogin, forKey: .launchAtLogin)
         try container.encode(optionShortcutsEnabled, forKey: .optionShortcutsEnabled)
         try container.encode(statusBarIcon, forKey: .statusBarIcon)
+        try container.encode(statusBarSealCPU, forKey: .statusBarSealCPU)
         // Set 순서 비결정성이 config 파일 diff를 만들지 않도록 고정 순서로 encode.
         let hiddenOrdered = LaunchType.allCases
             .filter { hiddenMenuLaunchTypes.contains($0) }

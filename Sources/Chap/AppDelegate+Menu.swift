@@ -58,15 +58,17 @@ extension AppDelegate {
     /// Keep Awake 활성 중이면 선택된 아이콘을 테마 블루로 전환해 상태를 표시한다.
     func statusIconImage(accessible: Bool) -> NSImage? {
         statusIconImage(
-            accessible: accessible, choice: config.statusBarIcon,
-            keepAwakeActive: keepAwake.isActive)
+            accessible: accessible,
+            choice: config.statusBarIcon,
+            keepAwakeActive: keepAwake.isActive, sealPose: sealAnimator.pose)
     }
 
     /// `choice`에 따라 상태바 아이콘을 결정한다. 권한이 없으면 항상 경고 심볼.
     /// `keepAwakeActive`는 두 아이콘 모두에 적용된다: Default는 커스텀 PNG의 알파
     /// 마스크를 테마 블루로 틴트하고, Lightning은 심볼을 테마 블루로 렌더링한다.
     func statusIconImage(
-        accessible: Bool, choice: StatusBarIconChoice, keepAwakeActive: Bool = false
+        accessible: Bool, choice: StatusBarIconChoice, keepAwakeActive: Bool = false,
+        sealPose: ChapMascot.Pose = .rest
     ) -> NSImage? {
         guard accessible else {
             return Self.statusBarSymbolImage(
@@ -103,11 +105,48 @@ extension AppDelegate {
                 name: "bolt.fill",
                 accessibilityDescription: "Chap – Keep Awake active")
         case .seal:
-            let seal = Self.sealStatusBarImage()
-            guard keepAwakeActive else { return seal }
-            return Self.accentTintedStatusBarImage(
-                seal, accessibilityDescription: "Chap – Keep Awake active")
+            return Self.cachedSealStatusBarImage(pose: sealPose, tinted: keepAwakeActive)
         }
+    }
+
+    /// 물범 아이콘은 꼬리를 흔드는 동안 1초에 여러 번 바뀌므로 자세·색별로 한 번만 그려 둔다.
+    private static var sealImageCache: [String: NSImage] = [:]
+
+    static func cachedSealStatusBarImage(pose: ChapMascot.Pose, tinted: Bool) -> NSImage? {
+        let key = "\(pose)-\(tinted)"
+        if let cached = sealImageCache[key] { return cached }
+        let seal = rasterized(sealStatusBarImage(pose: pose))
+        let image =
+            tinted
+            ? accentTintedStatusBarImage(seal, accessibilityDescription: "Chap – Keep Awake active")
+                .map(rasterized)
+            : seal
+        sealImageCache[key] = image
+        return image
+    }
+
+    /// 그리기 명령으로 만든 그림을 1배·2배 비트맵으로 미리 굽는다. 꼬리를 흔드는 동안 메뉴 막대는 1초에
+    /// 여러 번 다시 그리므로, 매번 선을 다시 그리지 않고 비트맵을 옮기기만 하게 한다. 템플릿·설명은 그대로 둔다.
+    static func rasterized(_ source: NSImage) -> NSImage {
+        let image = NSImage(size: source.size)
+        for scale in [1, 2] {
+            guard
+                let rep = NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(source.size.width) * scale,
+                    pixelsHigh: Int(source.size.height) * scale, bitsPerSample: 8,
+                    samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+            else { continue }
+            rep.size = source.size
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+            source.draw(in: NSRect(origin: .zero, size: source.size))
+            NSGraphicsContext.restoreGraphicsState()
+            image.addRepresentation(rep)
+        }
+        image.isTemplate = source.isTemplate
+        image.accessibilityDescription = source.accessibilityDescription
+        return image
     }
 
     /// 픽셀 물범 Chap 선 그림 템플릿 이미지(윤곽·눈·입만). 1pt = 1칸(24×12pt)을 26×22 캔버스 가운데에 그린다.
@@ -118,7 +157,7 @@ extension AppDelegate {
     /// 흐려지지 않는다. 눈·입(`ChapMascot.menuBarFace`)은 2픽셀 그대로 둬 얼굴이 뭉치지 않게 하고,
     /// 대신 오른쪽·아래로 장치 픽셀 1개씩 옮긴다. 윤곽이 오른쪽·아래로 굵어진 만큼 얼굴이 왼쪽 위에 붙어 보이기 때문이다.
     /// 1배 화면에서는 반 칸을 칠하면 흐려지므로 늘리지 않는다.
-    static func sealStatusBarImage() -> NSImage {
+    static func sealStatusBarImage(pose: ChapMascot.Pose = .rest) -> NSImage {
         let canvas = NSSize(width: 26, height: 22)
         let originX = (canvas.width - CGFloat(ChapMascot.width)) / 2
         let originY = ((canvas.height - CGFloat(ChapMascot.height)) / 2).rounded()
@@ -126,7 +165,7 @@ extension AppDelegate {
             let scale = NSGraphicsContext.current?.cgContext.userSpaceToDeviceSpaceTransform.a ?? 1
             let extra: CGFloat = scale >= 2 ? 1 / scale : 0
             NSColor.black.setFill()
-            for cell in ChapMascot.menuBarOutline {
+            for cell in ChapMascot.menuBarOutline(for: pose) {
                 let isFace = ChapMascot.menuBarFace.contains([cell.x, cell.y])
                 let grow = isFace ? 0 : extra
                 // 얼굴은 굵히지 않고 굵어진 윤곽 쪽(오른쪽·아래)으로 같은 1픽셀만큼 옮긴다.
@@ -226,9 +265,20 @@ extension AppDelegate {
     }
 
     func updateStatusIcon(accessible: Bool) {
-        DispatchQueue.main.async {
-            self.statusItem.button?.image = self.statusIconImage(accessible: accessible)
+        DispatchQueue.main.async { self.refreshStatusIcon(accessible: accessible) }
+    }
+
+    /// 상태 항목 그림을 지금 설정·상태에 맞추고, 물범 꼬리 흔들기를 켜거나 끈다.
+    /// 물범 아이콘 + "CPU에 따라 흔들기" + 접근성 권한이 있을 때만 돈다(경고 아이콘이 늘 먼저다).
+    func refreshStatusIcon(accessible: Bool) {
+        let animates = accessible && config.statusBarIcon == .seal && config.statusBarSealCPU
+        sealAnimator.onPose = { [weak self] _ in
+            guard let self else { return }
+            self.statusItem.button?.image = self.statusIconImage(
+                accessible: self.accessibilityController.isAccessible)
         }
+        sealAnimator.setRunning(animates && !isRunningTests)
+        statusItem.button?.image = statusIconImage(accessible: accessible)
     }
 
     /// 메뉴 추적 중이면 교체하지 않고 닫힌 뒤 한 번만 다시 만든다.
