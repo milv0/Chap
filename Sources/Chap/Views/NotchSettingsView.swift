@@ -26,7 +26,7 @@ struct NotchSettingsView: View {
     /// 팔레트에 노출하는 위젯 (빈 칸 제외 — 비우기는 슬롯의 x 버튼).
     /// 끌어다 놓는 위젯. 선반(Screenshots·Downloads)은 고정 칸에서 켜고 끄기만 하므로 팔레트에 없다.
     private static let paletteWidgets: [NotchWidget] = [
-        .launchers, .apps, .awake, .todo,
+        .launchers, .apps, .awake, .todo, .system,
     ]
 
     /// Liquid Glass는 macOS 26(Tahoe)+ 에서만 제공된다.
@@ -94,6 +94,7 @@ struct NotchSettingsView: View {
         case .awake: return "Keep Awake"
         case .todo: return "To-do"
         case .launchers: return "Launchers"
+        case .system: return "System"
         case .drop: return "Drop"
         case .none: return "Empty"
         }
@@ -109,6 +110,7 @@ struct NotchSettingsView: View {
         case .awake: return "bolt.fill"
         case .todo: return "checklist"
         case .launchers: return "square.grid.2x2"
+        case .system: return "cpu"
         case .drop: return "tray.and.arrow.down.fill"
         default: return "square.dashed"
         }
@@ -364,7 +366,7 @@ extension NotchSettingsView {
     fileprivate var notchGlowRow: some View {
         SettingsRow(
             title: "Notch Glow",
-            subtitle: "Lights the notch when Keep Awake or a timer starts or ends.",
+            subtitle: "Glows when Keep Awake or a timer starts or ends.",
             help: "The notch glows for a moment when Keep Awake or a timer starts or ends, "
                 + "and the dock glows while you drop files on it. Nothing else changes."
         ) {
@@ -398,10 +400,10 @@ extension NotchSettingsView {
     fileprivate var notchGlowMomentsRow: some View {
         SettingsRow(
             title: "Also Glow When",
-            subtitle: "Once, for a moment. A timer ending always glows.",
+            subtitle: "Once, for a moment.",
             help: "New Files: a screenshot or download lands in a shelf on the notch. "
                 + "Windows: a launcher puts a window in place. "
-                + "On the Hour: at the top of every hour."
+                + "On the Hour: at the top of every hour. A finished timer always glows."
         ) {
             HStack(spacing: 6) {
                 GlowMomentChip(title: "New Files", isOn: $vm.notchGlowArrivals)
@@ -440,6 +442,9 @@ private struct GlowMomentChip: View {
             Text(title)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundColor(isOn ? DS.accent : DS.textSecondary)
+                // 칩 이름은 줄이지 않는다. 줄이 좁으면 왼쪽 설명이 먼저 줄어든다.
+                .lineLimit(1)
+                .fixedSize()
                 .padding(.horizontal, 10)
                 .frame(height: 26)
                 .background(isOn ? DS.accentSoft : isHovered ? DS.border.opacity(0.25) : .clear)
@@ -615,7 +620,7 @@ private struct WidgetSlotBox: View {
     /// 이 칸에 놓을 수 있는 위젯(메뉴·VoiceOver 동작).
     private var choices: [NotchWidget] {
         [
-            .launchers, .apps, .screenshots, .downloads, .awake, .todo,
+            .launchers, .apps, .screenshots, .downloads, .awake, .todo, .system,
         ].filter {
             $0.fits(slot: index)
         }

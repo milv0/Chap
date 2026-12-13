@@ -4,7 +4,7 @@
 
 > *chap* (n., British) — a friend, a good fellow · *chap* — the snap of a window landing in place. See [BRAND.md](BRAND.md) for Chap's identity and voice.
 
-![Version](https://img.shields.io/badge/version-2.24.1-orange)
+![Version](https://img.shields.io/badge/version-2.25.0-orange)
 ![macOS](https://img.shields.io/badge/macOS-14.0+-blue)
 ![Swift](https://img.shields.io/badge/Swift-5.9+-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -17,6 +17,7 @@
 - **Notch Glow** — The notch glows once with soft, flowing color when Keep Awake or a timer starts or ends (brightest when a timer finishes), and the dock glows while you drop files on it. It can also light up once when a new screenshot or download lands in a shelf on the notch, when a launcher puts a window in place, or at the top of every hour. Pick Colorful or Chap Blue, or turn it off, in Settings → Notch → Notch Style
 - **Chap the Seal** — The app icon, and the same pixel seal rests on the left of the notch's black strip: it flicks its tail when you open the notch, splashes into the water and back when Keep Awake starts, wags its tail while Keep Awake runs, and flicks it when you check off a to-do
 - **To-do** — A short checklist in a notch slot: click Add (or anywhere in an empty slot) and type, Enter to add the next, click a circle to check it off (double-click to edit, hover and click × to delete); finished items stay in place, checked off, until you click Clear. When everything is done the slot says "All done." with Back and Clear. Up to four items, so the list fits at a glance, and the slot widens to fit your longest item (it settles each time you open the notch); clear finished ones to make room. Kept only on this Mac (no permissions, no sync)
+- **System** — A notch slot with CPU and memory usage as two bars (orange above 85%), plus core count and memory used of total. Chap reads it only while the notch is open, every 2 seconds, with public macOS APIs; nothing is recorded and no permission is needed. Add it under Settings → Notch → Slots
 - **Mirror and Quick Note** — Check your camera before a call, or jot a note, right from the notch
 - **Keep Awake & Timer Dial** — One notch slot handles both: switch (click the icon in its title, or swipe with two fingers) between a 1–12-hour Keep Awake dial (the same session as Keep Awake in the menu bar) and a 5–60-minute Timer dial. Drag the arc to set the duration, click the center to start, and watch it wind down; while a timer runs, its time sits beside the closed notch and Chap plays a sound and shows "Time's up" when it ends
 - **Downloads Shelf** — See your newest downloads in a notch slot (four at a glance, scroll for up to twelve) with their names and age (rest on a cut-off name to see it in full); click to open, drag out, or right-click to share or show in Finder
@@ -35,7 +36,7 @@
 - **Validated Import/Export** — Imports restore Launchers, General, Notch, and Tools settings after normalization and full validation; unsaved changes require confirmation, and blocking issues leave the current setup untouched
 - **Drag & Drop** — Reorder sites in sidebar, drop `.json` to import
 - **Open at Login** — Optional auto-start via macOS Login Items
-- **Menu Bar Icon** — Pick the default Chap icon, a lightning bolt, or Chap the Seal (a pixel seal drawn in outline) in Settings > General; it turns Chap blue while Keep Awake runs
+- **Menu Bar Icon** — Pick the default Chap icon, a lightning bolt, or Chap the Seal (a pixel seal drawn in outline) in Settings > General; it turns Chap blue while Keep Awake runs. With the seal picked, turn on **Wag With CPU** and Chap's tail wags faster the busier your Mac is, like RunCat (it rests below 10% CPU)
 - **Keep Awake** — Menu bar sessions (30m to 12h) that keep the display awake; starting or ending one shows Chap in the middle of the screen (on the built-in display with the notch), and active sessions turn the status icon Chap blue and release on expiry or confirmed quit. Sessions use wall-clock timing, so they end on schedule even across sleep, and a session that expired while the Mac slept is released quietly (no sound or HUD) on wake or when the status menu opens
 - **Cover Screens** — Cover every screen in black while you're on break: ⌥L, the menu bar item, or the moon icon in the notch strip turns it on, a tap of ⌥ Option brings you back, and pressing any key 10 times quickly lifts it if you forget. Set a line to show under the clock ("Back in 10 minutes") in Settings > Tools. With more than one screen, the clock stays on the built-in display and Chap keeps you company on the others, flicking its tail now and then and drifting slowly around the screen like a screensaver (it stays put with Reduce Motion on). It holds the display awake on its own, so it works with or without a Keep Awake session and stays up when a session ends. It is a cover, not a lock: no password, and quitting Chap lifts it
 - **Safe Quit** — Every Quit request requires confirmation
@@ -104,6 +105,7 @@ Stored at `~/.chap.json`:
   "launchAtLogin": false,
   "optionShortcutsEnabled": true,
   "statusBarIcon": "default",
+  "statusBarSealCPU": false,
   "hiddenMenuLaunchTypes": [],
   "notchLauncherEnabled": false,
   "notchPanelStyle": "custom",
@@ -159,7 +161,7 @@ tabs that happen to show the same URL.
 
 ### Notch Launcher and Chap Drop
 
-Enable the feature in **Settings → Notch**. Under **Slots**, the first two slots belong to the Screenshots and Downloads shelves, in that order (click each to turn it on or off; a folded shelf and its slot stay on the left), and you drag Launchers, Apps, Keep Awake, or To-do into the other four, so every widget fits at once. **Launchers** holds the Sites and Finder lists, with icon tabs in its title row; click a tab icon or the empty part of the title row, or swipe with two fingers on the trackpad (Chap remembers the last tab). **Apps** holds the app icons; lists and icons stay in separate slots. Chap 2.16 folds older Sites and Finder slots into Launchers in place, and an older Layouts slot becomes Apps; context-menu and VoiceOver actions provide the same controls without drag and drop. Hover the hardware notch to open the dock. Changing display resolution, arrangement, or clamshell state automatically recalculates its geometry.
+Enable the feature in **Settings → Notch**. Under **Slots**, the first two slots belong to the Screenshots and Downloads shelves, in that order (click each to turn it on or off; a folded shelf and its slot stay on the left), and you drag Launchers, Apps, Keep Awake, To-do, or System into the other four (there are five, so one waits in the **Add** row until you swap it in). **Launchers** holds the Sites and Finder lists, with icon tabs in its title row; click a tab icon or the empty part of the title row, or swipe with two fingers on the trackpad (Chap remembers the last tab). **Apps** holds the app icons; lists and icons stay in separate slots. Chap 2.16 folds older Sites and Finder slots into Launchers in place, and an older Layouts slot becomes Apps; context-menu and VoiceOver actions provide the same controls without drag and drop. Hover the hardware notch to open the dock. Changing display resolution, arrangement, or clamshell state automatically recalculates its geometry.
 
 Custom style supports a background color and opacity. On macOS 26+, Glass uses Apple's public Liquid Glass API: Appearance (System/Light/Dark) and Material (Clear/Regular) are chosen independently, so any appearance can use either material, and System follows macOS. Glass text uses native semantic foregrounds.
 
@@ -207,11 +209,11 @@ Daily development stays on `dev`: commit and push only that branch. The local re
 
 ```bash
 # Read-only preflight: validates release prerequisites and prints the plan.
-Scripts/release.sh 2.24.1
+Scripts/release.sh 2.25.0
 
 # Production release: version bump, validation, dev → main promotion, tag,
 # signed/notarized PKG + DMG, GitHub Release upload, and Pages verification.
-Scripts/release.sh 2.24.1 --publish
+Scripts/release.sh 2.25.0 --publish
 ```
 
 `--publish` must start from a clean `dev` branch that matches `origin/dev`. It uses only local signing identities and the `ChapNotary` keychain profile; credentials are never stored in the repository. The release command is intentionally manual because it changes protected release surfaces.

@@ -252,6 +252,19 @@ struct IsolatedCopyImageTests {
         #expect(retina.partial == 0)
     }
 
+    @Test("the tail-up seal keeps the canvas, stays a template, and is cached per pose and color")
+    func tailUpSealImage() throws {
+        let up = AppDelegate.sealStatusBarImage(pose: .tailUp)
+        #expect(up.size == AppDelegate.sealStatusBarImage().size)
+        #expect(up.isTemplate)
+        let first = try #require(AppDelegate.cachedSealStatusBarImage(pose: .tailUp, tinted: false))
+        let again = try #require(AppDelegate.cachedSealStatusBarImage(pose: .tailUp, tinted: false))
+        #expect(first === again)
+        let tinted = try #require(AppDelegate.cachedSealStatusBarImage(pose: .tailUp, tinted: true))
+        #expect(!tinted.isTemplate)
+        #expect(tinted !== first)
+    }
+
     @Test("on a 1x screen the seal keeps one-pixel lines rather than going blurry")
     func sealStaysCrispAt1x() throws {
         let standard = try sealPixels(scale: 1)

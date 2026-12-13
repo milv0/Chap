@@ -25,6 +25,7 @@ extension AppDelegate {
             button.imageScaling = .scaleProportionallyDown
             button.image = statusIconImage(accessible: true)
         }
+        refreshStatusIcon(accessible: true)
         keepAwake.onEvent = { [weak self] event in
             DispatchQueue.main.async { self?.handleKeepAwakeEvent(event) }
         }
@@ -211,6 +212,7 @@ extension AppDelegate {
             let previousOptionShortcutsEnabled = self.config.optionShortcutsEnabled
             let previousHiddenMenuLaunchTypes = self.config.hiddenMenuLaunchTypes
             let previousStatusBarIcon = self.config.statusBarIcon
+            let previousStatusBarSealCPU = self.config.statusBarSealCPU
             let previousNotchLauncherEnabled = self.config.notchLauncherEnabled
             let previousNotchPanelStyle = self.config.notchPanelStyle
             let previousNotchGlassAppearance = self.config.notchGlassAppearance
@@ -248,11 +250,10 @@ extension AppDelegate {
             if previousLoginSetting != newConfig.launchAtLogin {
                 self.applyLoginItem(enabled: payload.launchAtLogin)
             }
-            if previousStatusBarIcon != newConfig.statusBarIcon {
-                self.statusItem.button?.image = self.statusIconImage(
-                    accessible: self.accessibilityController.isAccessible,
-                    choice: newConfig.statusBarIcon,
-                    keepAwakeActive: self.keepAwake.isActive)
+            if previousStatusBarIcon != newConfig.statusBarIcon
+                || previousStatusBarSealCPU != newConfig.statusBarSealCPU
+            {
+                self.refreshStatusIcon(accessible: self.accessibilityController.isAccessible)
             }
             let newMenu = MenuConfigurationSnapshot(sites: newConfig.sites)
             let newHotKeys = globalHotKeyRegistrations(

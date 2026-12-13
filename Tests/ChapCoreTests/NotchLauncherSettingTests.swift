@@ -311,6 +311,17 @@ struct NotchLauncherSettingTests {
                 == NotchWidget.normalizedSlots([.launchers, .screenshots, .none, .none]))
     }
 
+    @Test("a System slot round-trips through the config file")
+    func systemRoundTrips() throws {
+        let config = try decodeConfig(
+            #"{"notchWidgets": ["screenshots", "downloads", "apps", "system", "todo", "none"], "sites": []}"#
+        )
+        #expect(config.notchWidgets == [.screenshots, .downloads, .apps, .system, .todo, .none])
+        let decoded = try JSONDecoder().decode(
+            Config.self, from: try JSONEncoder().encode(config))
+        #expect(decoded.notchWidgets[3] == .system)
+    }
+
     @Test("all unknown widgets fall back to usable defaults")
     func allUnknownWidgetsFallBackToDefaults() throws {
         let config = try decodeConfig(

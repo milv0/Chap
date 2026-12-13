@@ -104,6 +104,19 @@ struct GeneralSettingsView: View {
                     }
                     .onChange(of: vm.statusBarIcon) { _, _ in onSave() }
 
+                    // 물범 아이콘일 때만 뜻이 있다. 다른 아이콘이면 흐리게 막아 두고 값은 그대로 둔다.
+                    SettingsToggleRow(
+                        title: "Wag With CPU",
+                        subtitle: vm.statusBarIcon == .seal
+                            ? "The busier your Mac, the faster Chap's tail."
+                            : "Pick the seal icon to use this.",
+                        help: "Checks CPU every 2 seconds. Below 10% Chap rests. "
+                            + "No permission needed; nothing is recorded.",
+                        isOn: $vm.statusBarSealCPU
+                    )
+                    .disabled(vm.statusBarIcon != .seal)
+                    .onChange(of: vm.statusBarSealCPU) { _, _ in onSave() }
+
                     SettingsRow(
                         title: "Menu Sections",
                         subtitle: "Hidden sections stay launchable with their ⌥ keys."
