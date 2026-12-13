@@ -41,7 +41,7 @@ the state. The Keep Awake dial shows the time left.
 When you check off a to-do, the seal flicks its tail once: a friend noticing,
 not a pet asking for attention.
 
-The app icon is the same seal, resting on a thin waterline. Icon, notch strip,
+The app icon is the same seal, resting on a white tile with a soft shadow beneath it. Icon, notch strip,
 and the Seal menu bar choice are one character, never three drawings.
 
 ## The name carries both meanings

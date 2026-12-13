@@ -69,14 +69,15 @@ every 2–4 s, more often than the notch strip (7–12 s) because it is the only
 
 The app icon is the same sprite, so the icon and the seal on the strip are one
 drawing. It is generated, not hand-drawn: `assets/icons/make-app-icon.swift`
-renders the resting pose at 38px per sprite pixel on a rounded square (radius
-225/1024) and bakes `Resources/AppIcon.icns` plus the website favicon.
+renders the resting pose at 32px per sprite pixel on the standard macOS icon
+grid (an 824px tile inside the 1024px canvas, continuous-curve corners, a drop
+shadow below) and bakes `Resources/AppIcon.icns` plus the website favicon.
 
 | Layer | Value |
 |---|---|
-| Sky gradient | `#4C78FF` → `#244CDC`, top to bottom |
-| Wave crest | `#6E91FF`, one row, stepping every two columns |
-| Water below the crest | `#2440AA`, one row |
+| Tile | `#F7F8FC`, flat |
+| Tile drop shadow | black at 35%, blur 28, 12px down |
+| Ground shadow | `#D5DCEA`, one row under the seal, sprite columns 4–20 |
 | Seal | mascot inks above (outline `#161A30`, body `#FFFFFF`, shade `#B0BED8`) |
 
 At 16px the sprite becomes a blur; that is accepted because the menu bar uses
