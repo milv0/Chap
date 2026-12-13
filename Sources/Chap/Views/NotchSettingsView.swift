@@ -252,18 +252,8 @@ struct NotchSettingsView: View {
                     }
 
                     if displayedPanelStyle == .glass {
-                        // 밝기는 글자 버튼 대신 아이콘 셋으로 고른다. 재질은 밝기와 독립이라 따로 고른다.
-                        // Picker 줄과 같은 행 레이아웃이라 높이가 맞는다.
-                        LabeledContent("Glass Appearance") {
-                            GlassAppearanceIconPicker(selection: $vm.notchGlassAppearance)
-                        }
-                        .onChange(of: vm.notchGlassAppearance) { _, _ in
-                            onSave()
-                            if vm.notchLauncherEnabled && !vm.isApplyingImportedConfig {
-                                notchController?.previewGlassAppearance()
-                            }
-                        }
-
+                        // 재질(Clear/Regular) 다음에 밝기를 고른다. 밝기는 글자 버튼 대신 아이콘 셋이고,
+                        // 재질과 독립이다. Picker 줄과 같은 행 레이아웃이라 높이가 맞는다.
                         Picker(
                             "Glass Material",
                             selection: $vm.notchGlassMaterial
@@ -279,6 +269,16 @@ struct NotchSettingsView: View {
                             }
                         }
                         .help("Clear is see-through; Regular adds contrast.")
+
+                        LabeledContent("Glass Appearance") {
+                            GlassAppearanceIconPicker(selection: $vm.notchGlassAppearance)
+                        }
+                        .onChange(of: vm.notchGlassAppearance) { _, _ in
+                            onSave()
+                            if vm.notchLauncherEnabled && !vm.isApplyingImportedConfig {
+                                notchController?.previewGlassAppearance()
+                            }
+                        }
 
                     } else {
                         LabeledContent("Panel Opacity") {
