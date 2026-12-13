@@ -99,10 +99,10 @@ struct StatusSealPolicyTests {
         let up = Set(ChapMascot.menuBarOutline(for: .tailUp).map { [$0.x, $0.y] })
         #expect(rest != up)
         #expect(rest.symmetricDifference(up).allSatisfy { $0[0] >= 19 })
-        // 들썩이는 꼬리 끝은 쉬는 꼬리 끝보다 네 칸 위다.
+        // 꼬리 끝은 쉬는 꼬리 끝보다 두 칸 위다(노치 물범과 같은 꼬리).
         let restTip = rest.filter { $0[0] >= 19 }.map { $0[1] }.min() ?? 0
         let upTip = up.filter { $0[0] >= 19 }.map { $0[1] }.min() ?? 0
-        #expect(restTip - upTip == 4)
+        #expect(restTip - upTip == 2)
         #expect(ChapMascot.menuBarFace.isSubset(of: up))
         #expect(Set(ChapMascot.menuBarOutline.map { [$0.x, $0.y] }) == rest)
     }

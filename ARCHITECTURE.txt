@@ -405,7 +405,7 @@ Config 모델 필드:
 - 상태바 아이콘 선택 (Default/Lightning/Seal) — Settings > General > Menu Bar에서 변경, config에 저장·재시작 유지
   - Wag With CPU(물범일 때만, 기본 꺼짐): RunCat처럼 물범이 CPU에 따라 꼬리를 흔든다(StatusSealAnimator).
     2초마다 CPU를 재고 10% 미만이면 쉰다. 단계별 박자 0.6·0.35·0.2·0.12초(75% 이상에서만 가장 빠름).
-    들썩이는 프레임(ChapMascot.menuBarHopRows)은 몸 전체를 1pt 올리고 꼬리 끝을 쉬는 자세보다 5pt 높인다.
+    꼬리를 든 프레임은 몸 전체를 1pt 올려(ChapMascot.menuBarHopLift) 실루엣이 들썩인다. 꼬리는 노치와 같은 크기다.
     메뉴 막대 단추를 다시 그리는 비용이 커서 상한을 둔다(측정: 0.11초 Chap 약 5.4%, 0.18초 3.5%, 0.0625초 8.5%).
     자세·색별 그림은 1배·2배 비트맵으로 한 번만 구워 둔다. 화면이 잠들면 멈추고, 접근성 경고·동작 줄이기면 흔들지 않는다
   - Keep Awake 활성 중이면 테마 블루(non-template)로 전환, 비활성이면 기본 template 색으로 복귀
