@@ -160,7 +160,9 @@ extension AppDelegate {
     static func sealStatusBarImage(pose: ChapMascot.Pose = .rest) -> NSImage {
         let canvas = NSSize(width: 26, height: 22)
         let originX = (canvas.width - CGFloat(ChapMascot.width)) / 2
-        let originY = ((canvas.height - CGFloat(ChapMascot.height)) / 2).rounded()
+        // 들썩이는 프레임은 몸 전체를 위로 올린다(위가 0인 좌표라 빼면 올라간다).
+        let lift = pose == .rest ? 0 : ChapMascot.menuBarHopLift
+        let originY = ((canvas.height - CGFloat(ChapMascot.height)) / 2).rounded() - lift
         let image = NSImage(size: canvas, flipped: true) { _ in
             let scale = NSGraphicsContext.current?.cgContext.userSpaceToDeviceSpaceTransform.a ?? 1
             let extra: CGFloat = scale >= 2 ? 1 / scale : 0
