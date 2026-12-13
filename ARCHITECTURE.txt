@@ -130,7 +130,8 @@ Sources/
 │   ├── QuickNoteStore.swift   ← 빠른 메모 평문 저장소: 색 점 페이지 7장(1번 QuickNote.txt, 2–7번 "QuickNote N.txt", 각 2만 자)·페이지별 백업 정책·읽기 실패 보존
 │   ├── QuickNoteShortcutPolicy.swift ← Quick Note ⌥ 키 정규화·사이트/예약키·런처 Tools 키 충돌 정책 (순수 로직)
 │   ├── QuickNotePlacement.swift ← Quick Note 창 첫 자리: 노치 아랫변에 붙여 가운데 정렬 (순수 로직)
-│   ├── NotchContrastPolicy.swift ← HIG 대비·semantic foreground 정책
+│   ├── NotchContrastPolicy.swift ← HIG 대비·semantic foreground 정책 (고른 대표 색으로 아이콘 대비 판단)
+│   ├── AccentColorChoice.swift ← 앱 대표 색 7개(기본 블루 #3664FF)와 어두운 바탕용 밝은 변형
 │   ├── TabSwipePolicy.swift   ← 탭 칸 트랙패드 가로 스와이프(한 제스처 한 칸, 관성 무시)·옆 탭 계산 (순수 로직)
 │   ├── LauncherListPolicy.swift  ← 메뉴/노치 공유 런처 그룹핑 정책·Launchers·Apps 탭 선택(AppsSlotTab)·칸 폭·Apps 격자 열 수
 │   ├── SystemUsagePolicy.swift ← System 칸 CPU 틱 차이·메모리 페이지 계산·표시 문구, 메뉴 막대 물범 박자(StatusSealPolicy) (순수 로직)
@@ -273,6 +274,7 @@ Config 모델 필드:
   - optionShortcutsEnabled: Bool  Option 글로벌 단축키 활성 여부. 누락 시 true
   - statusBarIcon: StatusBarIconChoice  상태바 아이콘 ("seal" | "lightning"). 누락·알 수 없는 값·없앤 "default"는 "seal"
   - statusBarSealCPU: Bool  물범 아이콘이 CPU에 따라 꼬리를 흔들지(Wag With CPU). 물범일 때만 쓴다. 누락 시 false
+  - accentColor: AccentColorChoice  앱 대표 색 ("blue" | "purple" | "pink" | "red" | "orange" | "green" | "graphite"). 누락·알 수 없는 값은 "blue". Settings → General → Accent Color. AppDelegate.config didSet이 DS.accentChoice를 맞추고, 바뀌면 상태 아이콘·메뉴·노치를 다시 그린다
   - hiddenMenuLaunchTypes: Set<LaunchType>  메뉴에서 숨길 launch type 섹션.
     누락 시 빈 집합, 알 수 없는 문자열은 무시. 숨겨도 ⌥ 단축키는 동작
   - notchLauncherEnabled: Bool  노치 런처 on/off. 누락 시 false (노치 없는 Mac에서도 쓸 수 있다)

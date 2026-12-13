@@ -7,12 +7,30 @@ counterparts. App source remains authoritative.
 
 | Token | Value | Source | Use |
 |---|---:|---|---|
-| Accent | `#3664FF` | `DS.accent` | Selection, primary actions, active controls |
+| Accent | `#3664FF` (default; user-selectable) | `DS.accent` | Selection, primary actions, active controls |
 | Accent soft | `rgba(54, 100, 255, 0.08)` | `DS.accentSoft` | Selected and hover backgrounds |
 | Accent surface | `rgba(54, 100, 255, 0.12)` | `DS.accentSurface` | Emphasized fields and soft feature surfaces |
 | Accent light | `#89A3FF` | `DS.accentLight` | Notch section icons on dark surfaces (dark Glass/Custom) |
 | Danger | `#EB4444` | `DS.danger` | Destructive and error states |
 | On-accent text | `#FFFFFF` | Primary button styling | Text and symbols on the accent color |
+
+## Accent color
+
+Settings → General → Accent Color picks one of seven colors; blue is the default.
+`DS.accent`, `accentSoft`, `accentSurface`, `accentNSColor`, and `accentLight` all
+follow it (`AccentColorChoice` in ChapCore). The seal and water inks, the app icon,
+Notch Glow palettes, and Quick Note page dots never change. Every color clears the
+3:1 non-text contrast on white Settings and on the black notch (tested).
+
+| Choice | Accent | Light (dark surfaces) |
+|---|---:|---:|
+| Blue | `#3664FF` | `#89A3FF` |
+| Purple | `#8B5CF6` | `#B9A3FF` |
+| Pink | `#E64C9A` | `#FF9CCB` |
+| Crimson (`red`) | `#BE123C` | `#FF8FA3` |
+| Orange | `#E8730C` | `#FFB46B` |
+| Green | `#1F9D55` | `#6FD89A` |
+| Graphite | `#6B7280` | `#B4BAC6` |
 
 ## Notch icons
 

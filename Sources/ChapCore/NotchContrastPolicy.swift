@@ -11,8 +11,8 @@ import CoreGraphics
 public enum NotchContrastPolicy {
     /// 비텍스트(아이콘) 최소 대비.
     public static let nonTextMinimumRatio: Double = 3
-    /// Chap 액센트 블루 (DS.accent).
-    public static let accentHex = "#3664FF"
+    /// Chap 기본 액센트 블루. 사용자가 고른 대표 색은 `usesAccentForeground`에 넘긴다.
+    public static let accentHex = AccentColorChoice.default.hex
 
     /// WCAG 상대 휘도. sRGB 채널을 선형화해 가중 합한다.
     public static func relativeLuminance(hex: String) -> Double {
@@ -41,7 +41,9 @@ public enum NotchContrastPolicy {
 
     /// 아이콘에 액센트 색을 쓸 수 있는지. 배경과의 대비가 HIG 비텍스트
     /// 최소치(3:1) 미달이면 선택된 검정/흰색 전경으로 대체해야 한다.
-    public static func usesAccentForeground(backgroundHex: String) -> Bool {
+    public static func usesAccentForeground(
+        backgroundHex: String, accentHex: String = accentHex
+    ) -> Bool {
         let background = relativeLuminance(hex: backgroundHex)
         let accent = relativeLuminance(hex: accentHex)
         return contrastRatio(luminance: accent, against: background) >= nonTextMinimumRatio

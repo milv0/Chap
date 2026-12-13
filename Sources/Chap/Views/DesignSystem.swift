@@ -15,13 +15,28 @@ enum DS {
     static let radius: CGFloat = 12
     static let radiusSmall: CGFloat = 8
 
-    static let accent = Color(red: 54 / 255, green: 100 / 255, blue: 255 / 255)
+    /// 지금 고른 앱 대표 색. AppDelegate가 config를 읽거나 저장할 때, 설정 화면이 점을 누를 때 바꾼다.
+    /// 메인 스레드에서만 읽고 쓴다. 아래 accent 계열은 모두 이 값에서 나온다.
+    static var accentChoice: AccentColorChoice = .default
+
+    static var accentHex: String { accentChoice.hex }
+    static var accent: Color { Color(nsColor: accentNSColor) }
     /// 같은 accent의 AppKit 색 (상태바 아이콘·HUD처럼 NSColor가 필요한 자리).
-    static let accentNSColor = NSColor(red: 54 / 255, green: 100 / 255, blue: 255 / 255, alpha: 1)
-    static let accentSoft = accent.opacity(0.08)
-    /// 밝은 대표 블루(#89A3FF, 웹 `--blue-light`). 검정 노치 띠 위 아이콘처럼 어두운 바탕에서
+    static var accentNSColor: NSColor { nsColor(hex: accentChoice.hex) }
+    static var accentSoft: Color { accent.opacity(0.08) }
+    /// 밝은 대표 색(블루는 #89A3FF, 웹 `--blue-light`). 검정 노치 띠 위 아이콘처럼 어두운 바탕에서
     /// 진한 액센트보다 부드럽게 읽힌다.
-    static let accentLight = Color(red: 137 / 255, green: 163 / 255, blue: 255 / 255)
+    static var accentLight: Color { Color(nsColor: nsColor(hex: accentChoice.lightHex)) }
+
+    /// "#RRGGBB"를 sRGB NSColor로. 형식이 틀리면 기본 블루.
+    static func nsColor(hex: String) -> NSColor {
+        let rgb =
+            Config.notchPanelColorComponents(hex)
+            ?? Config.notchPanelColorComponents(AccentColorChoice.default.hex)
+        return NSColor(
+            srgbRed: CGFloat(rgb?.red ?? 0), green: CGFloat(rgb?.green ?? 0),
+            blue: CGFloat(rgb?.blue ?? 0), alpha: 1)
+    }
 
     /// 노치 아이콘 색. 대표 블루를 연하게 쓴다: 어두운 바탕은 밝은 블루, 밝은 바탕은 액센트 75%.
     /// 제목 글자는 중립 회색 그대로 두고 아이콘만 물들여, 파란색이 내용과 경쟁하지 않게 한다.
@@ -39,7 +54,7 @@ enum DS {
         .white.opacity(isHovered ? 1 : 0.85)
     }
     /// 강조 입력면. 라이트/다크 모두에서 대비가 유지되도록 고정 RGB 대신 accent 틴트를 쓴다.
-    static let accentSurface = accent.opacity(0.12)
+    static var accentSurface: Color { accent.opacity(0.12) }
     static let cardBg = Color(.controlBackgroundColor)
     static let surfaceBg = Color(.windowBackgroundColor)
     static let textPrimary = Color(.labelColor)

@@ -498,6 +498,8 @@ public struct Config: Codable {
     public var statusBarIcon: StatusBarIconChoice
     /// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔들지(RunCat처럼). 물범 아이콘일 때만 쓴다. 누락 시 false.
     public var statusBarSealCPU: Bool
+    /// 앱 대표 색(버튼·선택·노치 아이콘·Keep Awake). 누락·알 수 없는 값이면 지금까지의 블루.
+    public var accentColor: AccentColorChoice
     /// 상태바 메뉴에서 숨길 launch type 섹션. 숨겨도 ⌥ 단축키는 계속 동작한다.
     public var hiddenMenuLaunchTypes: Set<LaunchType>
     /// 노치 런처 표시 여부. 상태바 NSMenu는 이 값과 무관하게 항상 유지된다.
@@ -588,8 +590,8 @@ public struct Config: Codable {
 
     private enum CodingKeys: String, CodingKey {
         case showGuideWindow, showGhostWindow, launchAtLogin, optionShortcutsEnabled
-        case statusBarIcon, statusBarSealCPU, hiddenMenuLaunchTypes, notchLauncherEnabled,
-            notchPanelStyle
+        case statusBarIcon, statusBarSealCPU, accentColor, hiddenMenuLaunchTypes,
+            notchLauncherEnabled, notchPanelStyle
         case notchGlassAppearance, notchGlassMaterial
         case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchMirrorEnabled
         case notchQuickNoteEnabled, notchQuickNoteShortcut, notchCollapsedWidgets
@@ -609,6 +611,7 @@ public struct Config: Codable {
         optionShortcutsEnabled: Bool = true,
         statusBarIcon: StatusBarIconChoice = .seal,
         statusBarSealCPU: Bool = false,
+        accentColor: AccentColorChoice = .default,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
         notchLauncherEnabled: Bool = false,
         notchPanelStyle: NotchPanelStyle = .custom,
@@ -635,6 +638,7 @@ public struct Config: Codable {
         self.optionShortcutsEnabled = optionShortcutsEnabled
         self.statusBarIcon = statusBarIcon
         self.statusBarSealCPU = statusBarSealCPU
+        self.accentColor = accentColor
         self.hiddenMenuLaunchTypes = hiddenMenuLaunchTypes
         self.notchLauncherEnabled = notchLauncherEnabled
         self.notchPanelStyle = notchPanelStyle
@@ -676,6 +680,10 @@ public struct Config: Codable {
             .flatMap { $0 }.flatMap(StatusBarIconChoice.init(rawValue:)) ?? .seal
         statusBarSealCPU =
             (try? container.decodeIfPresent(Bool.self, forKey: .statusBarSealCPU)) ?? false
+        // 새 색이 생긴 뒤 옛 버전이 읽어도 설정 전체를 잃지 않도록 알 수 없는 값은 기본 블루로 둔다.
+        accentColor =
+            (try? container.decodeIfPresent(String.self, forKey: .accentColor))
+            .flatMap { $0 }.flatMap(AccentColorChoice.init(rawValue:)) ?? .default
         // 키 누락은 빈 집합, 알 수 없는 타입 문자열은 무시한다 (관용 디코딩).
         hiddenMenuLaunchTypes = Set(
             (try container.decodeIfPresent([String].self, forKey: .hiddenMenuLaunchTypes)
@@ -788,6 +796,7 @@ public struct Config: Codable {
         try container.encode(optionShortcutsEnabled, forKey: .optionShortcutsEnabled)
         try container.encode(statusBarIcon, forKey: .statusBarIcon)
         try container.encode(statusBarSealCPU, forKey: .statusBarSealCPU)
+        try container.encode(accentColor, forKey: .accentColor)
         // Set 순서 비결정성이 config 파일 diff를 만들지 않도록 고정 순서로 encode.
         let hiddenOrdered = LaunchType.allCases
             .filter { hiddenMenuLaunchTypes.contains($0) }

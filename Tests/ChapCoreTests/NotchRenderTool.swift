@@ -82,6 +82,7 @@ struct NotchRenderTool {
             NotchLaunchersTabPreview.tab = nil
             NotchSystemView.previewSample = nil
             NotchLaunchersTabPreview.titleHovered = false
+            DS.accentChoice = .default
         }
 
         let variants: [(String, NotchPanelStyle, ColorScheme, Color, Bool)] = [
@@ -109,8 +110,14 @@ struct NotchRenderTool {
             ("notch-glass-dark-system-high", .glass, .dark, Color(white: 0.16), false),
             ("notch-glass-dark", .glass, .dark, Color(white: 0.16), false),
             ("notch-custom", .custom, .dark, Color(white: 0.55), false),
+            // 대표 색을 바꾼 모습 (Settings → General → Accent Color).
+            ("notch-glass-dark-accent-orange", .glass, .dark, Color(white: 0.16), false),
+            ("notch-glass-light-accent-green", .glass, .light, Color(white: 0.92), false),
         ]
         for (name, style, scheme, backdrop, optionHeld) in variants {
+            DS.accentChoice =
+                name.hasSuffix("-accent-orange")
+                ? .orange : name.hasSuffix("-accent-green") ? .green : .default
             // 빈 Drop 상태(상자만, 숫자 없음)도 한 장 그린다.
             ChapDrop.previewOverride = name.hasSuffix("empty-drop") ? [] : drops
             // 빈 선반: 두 선반을 비운 채 그린다 (안내 한 줄 + 좁아진 칸).
@@ -352,6 +359,19 @@ struct NotchRenderTool {
             try Self.renderPNG(full).write(
                 to: directory.appendingPathComponent("\(name).png"))
         }
+        // 대표 색을 보라로 바꾼 General.
+        DS.accentChoice = .purple
+        defer { DS.accentChoice = .default }
+        SettingsView.previewTab = "general"
+        var purple = config
+        purple.accentColor = .purple
+        let accented = SettingsView(
+            vm: SettingsViewModel(config: purple), updateController: UpdateController()
+        )
+        .frame(width: SettingsView.minimumSize.width, height: SettingsView.minimumSize.height)
+        .environment(\.colorScheme, .light)
+        try Self.renderPNG(accented).write(
+            to: directory.appendingPathComponent("settings-full-general-purple.png"))
     }
 
     /// 실제 Settings 창(제목 막대 안의 표준 설정 툴바 포함)을 그린다. 툴바는 창 테두리가 그리므로

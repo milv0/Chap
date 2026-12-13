@@ -762,7 +762,7 @@ private struct GlassAppearanceIconPicker: View {
                         .frame(width: 24, height: 24)
                         .background(
                             Circle().fill(
-                                isSelected ? Color.accentColor : Color.primary.opacity(0.06))
+                                isSelected ? DS.accent : Color.primary.opacity(0.06))
                         )
                         .contentShape(Circle())
                 }

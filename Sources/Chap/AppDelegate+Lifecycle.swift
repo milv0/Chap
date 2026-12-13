@@ -213,6 +213,7 @@ extension AppDelegate {
             let previousHiddenMenuLaunchTypes = self.config.hiddenMenuLaunchTypes
             let previousStatusBarIcon = self.config.statusBarIcon
             let previousStatusBarSealCPU = self.config.statusBarSealCPU
+            let previousAccentColor = self.config.accentColor
             let previousNotchLauncherEnabled = self.config.notchLauncherEnabled
             let previousNotchPanelStyle = self.config.notchPanelStyle
             let previousNotchGlassAppearance = self.config.notchGlassAppearance
@@ -250,8 +251,9 @@ extension AppDelegate {
             if previousLoginSetting != newConfig.launchAtLogin {
                 self.applyLoginItem(enabled: payload.launchAtLogin)
             }
+            let accentChanged = previousAccentColor != newConfig.accentColor
             if previousStatusBarIcon != newConfig.statusBarIcon
-                || previousStatusBarSealCPU != newConfig.statusBarSealCPU
+                || previousStatusBarSealCPU != newConfig.statusBarSealCPU || accentChanged
             {
                 self.refreshStatusIcon(accessible: self.accessibilityController.isAccessible)
             }
@@ -266,7 +268,7 @@ extension AppDelegate {
                 previousMenu != newMenu
                 || previousOptionShortcutsEnabled != newConfig.optionShortcutsEnabled
                 || previousHiddenMenuLaunchTypes != newConfig.hiddenMenuLaunchTypes
-                || hotKeysChanged
+                || hotKeysChanged || accentChanged
             let notchChanged =
                 previousMenu != newMenu
                 || previousOptionShortcutsEnabled != newConfig.optionShortcutsEnabled
@@ -286,7 +288,10 @@ extension AppDelegate {
                 || previousNotchGlowArrivals != newConfig.notchGlowArrivals
                 || previousNotchGlowSnaps != newConfig.notchGlowSnaps
                 || previousNotchGlowHourly != newConfig.notchGlowHourly
+                || accentChanged
             DispatchQueue.main.async {
+                // 대표 색이 바뀌면 열려 있던 도커·배지를 새 색으로 다시 그린다.
+                if accentChanged { self.notchLauncher.tearDown() }
                 if menuChanged { self.buildMenu() }
                 if hotKeysChanged { self.configureGlobalHotKeys() }
                 if notchChanged { self.refreshNotchLauncher() }

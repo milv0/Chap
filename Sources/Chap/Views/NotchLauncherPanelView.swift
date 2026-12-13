@@ -457,7 +457,9 @@ struct NotchLauncherPanelView: View {
         // Glass에서도 기능 구분 아이콘은 Chap 액센트 블루를 유지한다.
         // 의미는 옆 텍스트가 중복 전달하므로 색만으로 정보를 구분하지 않는다.
         if usesSemanticGlass { return DS.accent }
-        if NotchContrastPolicy.usesAccentForeground(backgroundHex: contrastBackgroundHex) {
+        if NotchContrastPolicy.usesAccentForeground(
+            backgroundHex: contrastBackgroundHex, accentHex: DS.accentHex)
+        {
             return DS.accent
         }
         return usesDarkCustomForeground ? .black.opacity(0.87) : .white.opacity(0.95)

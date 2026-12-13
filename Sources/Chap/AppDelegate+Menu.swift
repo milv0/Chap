@@ -93,7 +93,8 @@ extension AppDelegate {
     private static var sealImageCache: [String: NSImage] = [:]
 
     static func cachedSealStatusBarImage(pose: ChapMascot.Pose, tinted: Bool) -> NSImage? {
-        let key = "\(pose)-\(tinted)"
+        // 틴트는 대표 색을 따르므로 색도 키에 넣는다(색을 바꾸면 새로 그린다).
+        let key = "\(pose)-\(tinted ? DS.accentHex : "template")"
         if let cached = sealImageCache[key] { return cached }
         let seal = rasterized(sealStatusBarImage(pose: pose))
         let image =
@@ -165,8 +166,8 @@ extension AppDelegate {
         return image
     }
 
-    /// 앱 테마 색 (DS.accent와 동일).
-    private static let accentColor = DS.accentNSColor
+    /// 앱 테마 색 (DS.accent와 동일). 사용자가 대표 색을 바꿀 수 있어 매번 읽는다.
+    private static var accentColor: NSColor { DS.accentNSColor }
 
     /// `statusBarSymbolImage`와 동일한 geometry로, 색만 테마 블루로 고정한
     /// non-template 이미지를 만든다. 크기·baseline이 template 버전과 동일하도록
