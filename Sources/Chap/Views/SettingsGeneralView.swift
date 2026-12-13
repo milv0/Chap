@@ -58,6 +58,18 @@ struct GeneralSettingsView: View {
                             set: { updateController.setAutomaticallyChecksForUpdates($0) })
                     )
                     .disabled(!updateController.canCheckForUpdates)
+
+                    SettingsRow(
+                        title: "Accent Color",
+                        subtitle: "Buttons, selections, and the notch."
+                    ) {
+                        AccentColorPicker(selection: vm.accentColor) { choice in
+                            // 화면이 새 색으로 다시 그려지기 전에 먼저 바꿔 둔다(저장은 onChange가 한다).
+                            DS.accentChoice = choice
+                            vm.accentColor = choice
+                        }
+                    }
+                    .onChange(of: vm.accentColor) { _, _ in onSave() }
                 } header: {
                     SettingsSectionHeader(title: "App", systemImage: "app.badge")
                 }
@@ -91,7 +103,7 @@ struct GeneralSettingsView: View {
                 Section {
                     SettingsRow(
                         title: "Status Bar Icon",
-                        subtitle: "Turns Chap blue while Keep Awake runs."
+                        subtitle: "Takes your accent color while Keep Awake runs."
                     ) {
                         HStack(spacing: 8) {
                             ForEach(StatusBarIconChoice.allCases, id: \.self) { choice in
@@ -179,6 +191,47 @@ struct GeneralSettingsView: View {
         }
         .buttonStyle(.link)
         .font(.callout)
+    }
+}
+
+// MARK: - Accent Color
+
+/// 대표 색 점 일곱 개. macOS 설정 → 화면 모드의 강조 색처럼 둥근 점을 누르고, 고른 점에 고리를 두른다.
+private struct AccentColorPicker: View {
+    let selection: AccentColorChoice
+    let onSelect: (AccentColorChoice) -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(AccentColorChoice.allCases, id: \.self) { choice in
+                AccentColorDot(
+                    choice: choice, isSelected: choice == selection,
+                    action: { onSelect(choice) })
+            }
+        }
+    }
+}
+
+private struct AccentColorDot: View {
+    let choice: AccentColorChoice
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let color = Color(nsColor: DS.nsColor(hex: choice.hex))
+        Button(action: action) {
+            Circle()
+                .fill(color)
+                .frame(width: 16, height: 16)
+                .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 0.5))
+                .padding(3)
+                .overlay(Circle().stroke(isSelected ? color : .clear, lineWidth: 2))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(choice.title)
+        .accessibilityLabel("\(choice.title) accent color")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

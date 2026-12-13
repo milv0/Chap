@@ -151,6 +151,10 @@ struct QAView: View {
                     "정상입니다. Chap은 메뉴바 전용 앱으로, Dock에 표시되지 않습니다."
                 ),
                 (
+                    "Chap의 색을 바꿀 수 있나요?",
+                    "네. Settings → General → Accent Color에서 일곱 색 중 하나를 고르세요(기본은 블루. 크림슨은 경고용 빨강과 헷갈리지 않게 더 깊은 빨강입니다). 버튼·선택 표시·노치 아이콘·Keep Awake 다이얼과 상태바 아이콘이 그 색을 씁니다. 물범과 물 색, 앱 아이콘, Notch Glow 색은 그대로입니다."
+                ),
+                (
                     "앱을 완전히 삭제하려면?",
                     "Settings → General 아래 More 메뉴 → Uninstall을 선택하면 설정 파일과 함께 삭제됩니다."
                 ),
@@ -254,7 +258,7 @@ struct QAView: View {
                 ),
                 (
                     "켜고 끌 때 화면 가운데에 뜨는 물범은 뭔가요?",
-                    "세션이 시작·종료(수동 해제 또는 자동 만료)될 때마다 잠깐 표시되는 알림입니다. Chap(물범)이 켤 때는 깨어서 꼬리를 들고, 끌 때는 눈을 감고 z를 띄웁니다. 노치가 있는 내장 화면 가운데에만 뜹니다. 짧은 알림음도 함께 재생되며, 활성 중에는 상태바 아이콘도 테마 블루로 바뀝니다."
+                    "세션이 시작·종료(수동 해제 또는 자동 만료)될 때마다 잠깐 표시되는 알림입니다. Chap(물범)이 켤 때는 깨어서 꼬리를 들고, 끌 때는 눈을 감고 z를 띄웁니다. 노치가 있는 내장 화면 가운데에만 뜹니다. 짧은 알림음도 함께 재생되며, 활성 중에는 상태바 아이콘도 대표 색(Settings → General → Accent Color)으로 바뀝니다."
                 ),
                 (
                     "자리 비울 때 화면을 가릴 수 있나요?",
@@ -420,6 +424,10 @@ struct QAView: View {
                     "That's normal. Chap is a menubar-only app and doesn't appear in the Dock."
                 ),
                 (
+                    "Can I change Chap's color?",
+                    "Yes. Pick one of seven colors in Settings → General → Accent Color (blue is the default; crimson is a deeper red so it never looks like a warning). Buttons, selections, notch icons, the Keep Awake dial, and the status bar icon use it. The seal and its water, the app icon, and Notch Glow keep their own colors."
+                ),
+                (
                     "How do I completely uninstall?",
                     "In Settings, open General and choose More → Uninstall. This removes the app along with its config files."
                 ),
@@ -523,7 +531,7 @@ struct QAView: View {
                 ),
                 (
                     "What is the seal that briefly appears in the middle of the screen?",
-                    "It's a short overlay shown whenever a session starts or ends (manually or by expiring). Chap is awake with its tail up when a session starts and asleep with a z when it ends, along with a subtle sound. It appears in the middle of the built-in display with the notch, and nowhere else. While active, Chap also turns the status bar icon theme blue."
+                    "It's a short overlay shown whenever a session starts or ends (manually or by expiring). Chap is awake with its tail up when a session starts and asleep with a z when it ends, along with a subtle sound. It appears in the middle of the built-in display with the notch, and nowhere else. While active, Chap also turns the status bar icon your accent color (Settings → General → Accent Color)."
                 ),
                 (
                     "Can I cover my screens while I step away?",

@@ -12,6 +12,7 @@ public struct SettingsPayload {
     public var optionShortcutsEnabled: Bool { config.optionShortcutsEnabled }
     public var statusBarIcon: StatusBarIconChoice { config.statusBarIcon }
     public var statusBarSealCPU: Bool { config.statusBarSealCPU }
+    public var accentColor: AccentColorChoice { config.accentColor }
     public var hiddenMenuLaunchTypes: Set<LaunchType> { config.hiddenMenuLaunchTypes }
     public var notchLauncherEnabled: Bool { config.notchLauncherEnabled }
     public var notchPanelStyle: NotchPanelStyle { config.notchPanelStyle }
@@ -40,6 +41,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var optionShortcutsEnabled: Bool
     @Published public var statusBarIcon: StatusBarIconChoice
     @Published public var statusBarSealCPU: Bool
+    @Published public var accentColor: AccentColorChoice
     @Published public var hiddenMenuLaunchTypes: Set<LaunchType>
     @Published public var notchLauncherEnabled: Bool
     @Published public var notchPanelStyle: NotchPanelStyle
@@ -65,6 +67,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalOptionShortcutsEnabled: Bool
     @Published public var originalStatusBarIcon: StatusBarIconChoice
     @Published public var originalStatusBarSealCPU: Bool
+    @Published public var originalAccentColor: AccentColorChoice
     @Published public var originalHiddenMenuLaunchTypes: Set<LaunchType>
     @Published public var originalNotchLauncherEnabled: Bool
     @Published public var originalNotchPanelStyle: NotchPanelStyle
@@ -96,6 +99,7 @@ public final class SettingsViewModel: ObservableObject {
             || optionShortcutsEnabled != originalOptionShortcutsEnabled
             || statusBarIcon != originalStatusBarIcon
             || statusBarSealCPU != originalStatusBarSealCPU
+            || accentColor != originalAccentColor
             || hiddenMenuLaunchTypes != originalHiddenMenuLaunchTypes
             || notchLauncherEnabled != originalNotchLauncherEnabled
             || notchPanelStyle != originalNotchPanelStyle
@@ -125,6 +129,7 @@ public final class SettingsViewModel: ObservableObject {
         optionShortcutsEnabled = config.optionShortcutsEnabled
         statusBarIcon = config.statusBarIcon
         statusBarSealCPU = config.statusBarSealCPU
+        accentColor = config.accentColor
         hiddenMenuLaunchTypes = config.hiddenMenuLaunchTypes
         notchLauncherEnabled = config.notchLauncherEnabled
         notchPanelStyle = config.notchPanelStyle
@@ -161,6 +166,7 @@ public final class SettingsViewModel: ObservableObject {
         originalOptionShortcutsEnabled = optionShortcutsEnabled
         originalStatusBarIcon = statusBarIcon
         originalStatusBarSealCPU = statusBarSealCPU
+        originalAccentColor = accentColor
         originalHiddenMenuLaunchTypes = hiddenMenuLaunchTypes
         originalNotchLauncherEnabled = notchLauncherEnabled
         originalNotchPanelStyle = notchPanelStyle
@@ -217,6 +223,7 @@ public final class SettingsViewModel: ObservableObject {
             optionShortcutsEnabled: optionShortcutsEnabled,
             statusBarIcon: statusBarIcon,
             statusBarSealCPU: statusBarSealCPU,
+            accentColor: accentColor,
             hiddenMenuLaunchTypes: hiddenMenuLaunchTypes,
             notchLauncherEnabled: notchLauncherEnabled,
             notchPanelStyle: notchPanelStyle,
@@ -256,6 +263,7 @@ public final class SettingsViewModel: ObservableObject {
             optionShortcutsEnabled: config.optionShortcutsEnabled,
             statusBarIcon: config.statusBarIcon,
             statusBarSealCPU: config.statusBarSealCPU,
+            accentColor: config.accentColor,
             hiddenMenuLaunchTypes: config.hiddenMenuLaunchTypes,
             notchLauncherEnabled: config.notchLauncherEnabled,
             notchPanelStyle: config.notchPanelStyle,
@@ -284,6 +292,7 @@ public final class SettingsViewModel: ObservableObject {
         optionShortcutsEnabled: Bool = true,
         statusBarIcon: StatusBarIconChoice = .seal,
         statusBarSealCPU: Bool = false,
+        accentColor: AccentColorChoice = .default,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
         notchLauncherEnabled: Bool = false,
         notchPanelStyle: NotchPanelStyle = .custom,
@@ -311,6 +320,7 @@ public final class SettingsViewModel: ObservableObject {
         self.optionShortcutsEnabled = optionShortcutsEnabled
         self.statusBarIcon = statusBarIcon
         self.statusBarSealCPU = statusBarSealCPU
+        self.accentColor = accentColor
         self.hiddenMenuLaunchTypes = hiddenMenuLaunchTypes
         self.notchLauncherEnabled = notchLauncherEnabled
         self.notchPanelStyle = notchPanelStyle
@@ -336,6 +346,7 @@ public final class SettingsViewModel: ObservableObject {
         self.originalOptionShortcutsEnabled = optionShortcutsEnabled
         self.originalStatusBarIcon = statusBarIcon
         self.originalStatusBarSealCPU = statusBarSealCPU
+        self.originalAccentColor = accentColor
         self.originalHiddenMenuLaunchTypes = hiddenMenuLaunchTypes
         self.originalNotchLauncherEnabled = notchLauncherEnabled
         self.originalNotchPanelStyle = notchPanelStyle

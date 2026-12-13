@@ -15,7 +15,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
     var screenParametersObserver: NSObjectProtocol?
     var pendingScreenRefresh: DispatchWorkItem?
     weak var keepAwakeMenuItem: NSMenuItem?
-    var config: Config = Config(sites: [])
+    var config: Config = Config(sites: []) {
+        // 대표 색은 화면 곳곳(DS.accent)에서 읽으므로 config가 바뀌는 모든 길에서 한곳에 맞춘다.
+        didSet { DS.accentChoice = config.accentColor }
+    }
     let configPath = Defaults.configPath
     let configStore = ConfigStore()
     var settingsWindow: NSWindow?
