@@ -107,81 +107,11 @@ final class SystemUsageModel: ObservableObject {
     }
 }
 
-// MARK: - Slot
-
-/// 노치 System 칸: CPU와 메모리 사용률을 막대 두 개로 보여 준다. 권한 없음, 기록 없음.
-struct NotchSystemView: View {
-    let palette: NotchWidgetPalette
-
-    /// 칸 폭. "Memory 100%"와 "99.9 of 128 GB"가 들어간다. 열려 있는 동안 바뀌지 않는다.
-    static let columnWidth: CGFloat = 140
-    /// 렌더 도구만 쓰는 고정 값(CPU 비율, 쓰는 바이트, 전체 바이트). 실제 앱에서는 nil이다.
-    static var previewSample: (cpu: Double, used: UInt64, total: UInt64)?
-
-    @StateObject private var model = SystemUsageModel()
-
-    private var cpu: Double? { Self.previewSample?.cpu ?? model.cpu }
-    private var memoryUsed: UInt64? { Self.previewSample?.used ?? model.memoryUsed }
-    private var memoryTotal: UInt64 { Self.previewSample?.total ?? model.memoryTotal }
-    private var memory: Double? {
-        memoryUsed.map { SystemUsagePolicy.memoryUsage(usedBytes: $0, totalBytes: memoryTotal) }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            NotchWidgetHeader(symbol: "cpu", title: "System", palette: palette)
-            VStack(alignment: .leading, spacing: 14) {
-                meter(
-                    title: "CPU", value: cpu,
-                    detail: "\(SystemUsageSampler.coreCount) cores")
-                meter(
-                    title: "Memory", value: memory,
-                    detail: memoryUsed.map {
-                        SystemUsagePolicy.memoryDetailLabel(usedBytes: $0, totalBytes: memoryTotal)
-                    } ?? " ")
-            }
-            .padding(.horizontal, 6)
-            .padding(.top, 8)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .frame(height: widgetBodyHeight, alignment: .top)
-        }
-        .onAppear { if Self.previewSample == nil { model.start() } }
-        .onDisappear { model.stop() }
-        .onReceive(
-            NotificationCenter.default.publisher(for: NotchLauncherController.willHidePanel)
-        ) { _ in
-            model.stop()
-        }
-    }
-
-    private func meter(title: String, value: Double?, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title)
-                    .font(DS.notchRowName)
-                    .foregroundColor(palette.primary)
-                Spacer(minLength: 4)
-                Text(SystemUsagePolicy.percentLabel(value))
-                    .font(DS.notchRowName.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundColor(palette.primary)
-            }
-            SystemUsageBar(value: value ?? 0, palette: palette)
-            Text(detail)
-                .font(DS.notchMeta)
-                .monospacedDigit()
-                .foregroundColor(palette.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue("\(SystemUsagePolicy.percentLabel(value)), \(detail)")
-    }
-}
-
 /// 사용률 막대. 높아지면(85% 넘게) 주황으로 바꿔 한눈에 띄게 한다.
 private struct SystemUsageBar: View {
     let value: Double
     let palette: NotchWidgetPalette
+    var thickness: CGFloat = 3
 
     var body: some View {
         GeometryReader { geo in
@@ -192,7 +122,93 @@ private struct SystemUsageBar: View {
                     .frame(width: max(geo.size.width * value, value > 0 ? 4 : 0))
             }
         }
-        .frame(height: 4)
+        .frame(height: thickness)
         .animation(.easeOut(duration: 0.3), value: value)
+    }
+}
+
+// MARK: - Bottom line
+
+/// 도커 맨 아래 얇은 한 줄: CPU·메모리를 `CPU 23% ▬  Memory 61% ▬  11 cores · 9.8 of 16 GB`로 보여 준다.
+/// 도커가 열려 있는 동안만 2초마다 잰다. 권한 없음, 기록 없음.
+struct NotchSystemBar: View {
+    let palette: NotchWidgetPalette
+
+    /// 렌더 도구만 쓰는 고정 값(CPU 비율, 쓰는 바이트, 전체 바이트). 실제 앱에서는 nil이다.
+    static var previewSample: (cpu: Double, used: UInt64, total: UInt64)?
+
+    /// 줄 높이(구분선 아래). 10pt 글자 한 줄만 담아 칸 아래 주석처럼 읽힌다.
+    static let lineHeight: CGFloat = 12
+    /// 구분선과 줄 사이, 줄과 도커 아래 끝 사이 간격. 같은 값이라 줄이 두 선 사이 가운데에 온다.
+    /// 도커는 이 줄이 있을 때 아래 여백을 이 값으로 줄인다(`NotchLauncherPanelView.contentBody`).
+    static let inset: CGFloat = 6
+    /// 막대 하나의 폭. 퍼센트 숫자와 함께 한눈에 읽히는 최소 길이.
+    static let meterWidth: CGFloat = 64
+
+    @StateObject private var model = SystemUsageModel()
+
+    private var cpu: Double? { Self.previewSample?.cpu ?? model.cpu }
+    private var memoryUsed: UInt64? { Self.previewSample?.used ?? model.memoryUsed }
+    private var memoryTotal: UInt64 {
+        Self.previewSample?.total ?? model.memoryTotal
+    }
+    private var memory: Double? {
+        memoryUsed.map { SystemUsagePolicy.memoryUsage(usedBytes: $0, totalBytes: memoryTotal) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Self.inset) {
+            Rectangle()
+                .fill(palette.subtleSurface)
+                .frame(height: 1)
+            HStack(spacing: 14) {
+                Image(systemName: "cpu")
+                    .font(DS.notchMeta)
+                    .foregroundColor(palette.icon)
+                    .accessibilityHidden(true)
+                meter(title: "CPU", value: cpu)
+                meter(title: "Memory", value: memory)
+                Spacer(minLength: 8)
+                Text(detail)
+                    .font(DS.notchMeta)
+                    .monospacedDigit()
+                    .foregroundColor(palette.secondary)
+                    .lineLimit(1)
+            }
+            .frame(height: Self.lineHeight)
+            .padding(.horizontal, 6)
+        }
+        .onAppear { if Self.previewSample == nil { model.start() } }
+        .onDisappear { model.stop() }
+        .onReceive(
+            NotificationCenter.default.publisher(for: NotchLauncherController.willHidePanel)
+        ) { _ in
+            model.stop()
+        }
+    }
+
+    private var detail: String {
+        let cores = "\(SystemUsageSampler.coreCount) cores"
+        guard let memoryUsed else { return cores }
+        return
+            "\(cores) · "
+            + SystemUsagePolicy.memoryDetailLabel(usedBytes: memoryUsed, totalBytes: memoryTotal)
+    }
+
+    private func meter(title: String, value: Double?) -> some View {
+        HStack(spacing: 6) {
+            Text(title)
+                .font(DS.notchMeta)
+                .foregroundColor(palette.secondary)
+            Text(SystemUsagePolicy.percentLabel(value))
+                .font(DS.notchMeta.weight(.semibold))
+                .monospacedDigit()
+                .foregroundColor(palette.primary)
+            SystemUsageBar(value: value ?? 0, palette: palette)
+                .frame(width: Self.meterWidth)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(SystemUsagePolicy.percentLabel(value))
     }
 }

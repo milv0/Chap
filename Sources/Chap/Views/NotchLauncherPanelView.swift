@@ -33,6 +33,8 @@ struct NotchLauncherPanelView: View {
     var showsNote = false
     /// 상단 검정 띠에 Cover Screens 아이콘을 둘지. Quick Note 오른쪽에 둔다.
     var showsCoverScreens = false
+    /// System(CPU·메모리)을 칸 대신 도커 맨 아래 얇은 한 줄로 그릴지.
+    var showsSystemBar = false
     let onLaunch: (Int) -> Void
     /// 도커를 열 때 돌고 있는 타이머가 끝나는 시각. 이후 변화는 Keep Awake 칸이 알림으로 받는다.
     var timerEndProvider: () -> Date? = { nil }
@@ -140,8 +142,6 @@ struct NotchLauncherPanelView: View {
             return Self.focusColumnWidth
         case .todo:
             return todoWidth ?? NotchTodoView.columnWidth(titles: [])
-        case .system:
-            return NotchSystemView.columnWidth
         case .downloads:
             // 파일명이 핵심이라 목록 칸보다 넓게 쓴다 (아이콘 20 + 이름 + 짧은 시각).
             return Self.downloadsColumnWidth
@@ -525,10 +525,15 @@ struct NotchLauncherPanelView: View {
                 subtleSurface: subtleSurface,
                 textShadowOpacity: textShadowOpacity,
                 hoverBackground: rowHoverBackground)
+
+            if showsSystemBar {
+                NotchSystemBar(palette: widgetPalette)
+            }
         }
         .padding(.horizontal, DS.padding)
         .padding(.top, topInset + NotchGeometry.contentTopGap)
-        .padding(.bottom, DS.paddingSmall)
+        // System 한 줄이 맨 아래면 구분선 위아래 간격을 같게 맞춰 줄이 가운데 온다.
+        .padding(.bottom, showsSystemBar ? NotchSystemBar.inset : DS.paddingSmall)
         // 칸을 접으면 도커는 남은 칸에 맞춰 줄어든다. 최소 폭이 검정 띠(노치 + 좌우 상태 영역 + 곡선)를
         // 늘 감싸므로 띠 아이콘·물범은 노치 기준 제자리를 지킨다.
         .frame(minWidth: minWidth)
@@ -791,8 +796,6 @@ struct NotchLauncherPanelView: View {
                 // 처음 읽었을 때만 맞춘다. 그 뒤의 추가·수정·삭제는 다음에 열 때 반영된다.
                 if todoWidth == nil { todoWidth = NotchTodoView.columnWidth(titles: titles) }
             }
-        case .system:
-            NotchSystemView(palette: widgetPalette)
         case .apps(let apps):
             NotchAppsSlot(
                 palette: widgetPalette, onOpenSettings: { onOpenSettings(.app) },

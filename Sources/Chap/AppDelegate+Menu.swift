@@ -391,6 +391,9 @@ extension AppDelegate {
         notchLauncher.coverScreensEnabledProvider = { [weak self] in
             self?.config.notchCoverScreensEnabled ?? false
         }
+        notchLauncher.systemBarProvider = { [weak self] in
+            self?.config.notchSystemBar ?? false
+        }
         notchLauncher.glowPaletteProvider = { [weak self] in
             guard let self, self.config.notchGlowEnabled else { return nil }
             return self.config.notchGlowPalette

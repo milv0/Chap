@@ -188,8 +188,8 @@ struct QAView: View {
                     "Settings → Notch에서 To-do를 3~6번 칸에 놓으세요. 비어 있으면 가운데 Add to-do(또는 빈 칸 아무 데나)를, 항목이 있으면 맨 아래 Add를 눌러 입력하고 Enter로 추가하면 다음 항목을 바로 이어 쓸 수 있습니다. 동그라미를 누르면 체크되고(자리는 그대로), 문구를 더블클릭하면 고칩니다. 줄에 마우스를 올리면 오른쪽 끝에 나오는 ×를 눌러(또는 우클릭) 지우고, 끝낸 항목이 있으면 칸에 마우스를 올렸을 때 제목 옆에 나오는 Clear(또는 제목 우클릭 → Clear Completed)로 한 번에 지웁니다. 일부만 비웠다면 잠깐 Undo로 되돌릴 수 있습니다. 모두 끝내면 \"All done.\"이 나오고 Back으로 목록을 다시 보거나 Clear로 비웁니다. 한눈에 보이도록 최대 4개까지 담고, 꽉 차면 완료 항목을 지워 자리를 만드세요. 이 Mac에만 저장됩니다(권한·동기화 없음)."
                 ),
                 (
-                    "System 칸은 무엇을 보여 주나요?",
-                    "CPU와 메모리 사용률을 막대 두 개로 보여 주고, 85%를 넘으면 막대가 주황으로 바뀝니다. 아래에는 코어 수와 \"9.8 of 16 GB\"처럼 쓰는 메모리가 보입니다. 노치가 열려 있는 동안만 2초마다 macOS 공개 API로 읽고, 닫히면 멈춥니다. 권한이 필요 없고 아무것도 기록하지 않습니다. Settings → Notch → Slots의 Add 줄에서 System을 3~6번 칸에 끌어다 놓으세요."
+                    "노치 아래 CPU·메모리 줄은 뭔가요?",
+                    "도커 맨 아래 얇은 한 줄에 CPU와 메모리 사용률, 코어 수, \"9.8 of 16 GB\"처럼 쓰는 메모리를 보여 줍니다. 85%를 넘으면 막대가 주황으로 바뀝니다. 노치가 열려 있는 동안만 2초마다 macOS 공개 API로 읽고, 닫히면 멈춥니다. 권한이 필요 없고 아무것도 기록하지 않습니다. 칸을 쓰지 않으며, Settings → Notch → CPU & Memory에서 끌 수 있습니다."
                 ),
                 (
                     "메뉴 막대 물범이 꼬리를 흔들어요.",
@@ -461,8 +461,8 @@ struct QAView: View {
                     "Place To-do in slot 3–6 in Settings → Notch. Click Add (when the list is empty, the Add to-do button or anywhere in the slot), type, and press Enter; the next line is ready right away. Click a circle to check an item off (it stays in place); double-click a title to edit it. Hover a row and click × at its right end (or right-click) to delete. When something is done, a small Clear appears by the title while you hover the slot (or right-click the title and choose Clear Completed); if only some items were cleared, Undo brings them back for a few seconds. When everything is done the slot says \"All done.\" with Back to see the list again and Clear to empty it. It holds up to four items so the list fits at a glance; clear finished ones to make room. It stays on this Mac (no permissions, no sync)."
                 ),
                 (
-                    "What does the System slot show?",
-                    "CPU and memory usage as two bars; a bar turns orange above 85%. Below them you see the core count and memory in use, such as \"9.8 of 16 GB\". Chap reads these every 2 seconds, only while the notch is open, with public macOS APIs, and stops when it closes. No permission is needed and nothing is recorded. Drag System from the Add row in Settings → Notch → Slots onto slot 3–6."
+                    "What is the CPU and memory line under the dock?",
+                    "A thin line at the bottom of the dock shows CPU and memory usage, the core count, and memory in use, such as \"9.8 of 16 GB\". A bar turns orange above 85%. Chap reads these every 2 seconds, only while the notch is open, with public macOS APIs, and stops when it closes. No permission is needed and nothing is recorded. It takes no slot; turn it off in Settings → Notch → CPU & Memory."
                 ),
                 (
                     "The seal in the menu bar is wagging its tail.",

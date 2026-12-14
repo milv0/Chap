@@ -53,10 +53,6 @@ struct NotchRenderTool {
         let launcherSlots = NotchSlotContent.slots(
             widgets: [.screenshots, .downloads, .launchers, .apps, .awake, .todo],
             sites: config.sites)
-        // System 칸: To-do 자리에 CPU·메모리 칸을 둔다. "-system-high"는 CPU 92%로 주황 막대를 본다.
-        let systemSlots = NotchSlotContent.slots(
-            widgets: [.screenshots, .downloads, .launchers, .apps, .awake, .system],
-            sites: config.sites)
         let now = Date()
         let previewTodos = [
             TodoItem(title: "Send the Q4 deck to Jun", created: now),
@@ -80,7 +76,7 @@ struct NotchRenderTool {
             ChapDrop.previewOverride = nil
             NotchFocusView.previewMode = nil
             NotchLaunchersTabPreview.tab = nil
-            NotchSystemView.previewSample = nil
+            NotchSystemBar.previewSample = nil
             NotchLaunchersTabPreview.titleHovered = false
             DS.accentChoice = .default
         }
@@ -106,13 +102,15 @@ struct NotchRenderTool {
             ("notch-glass-light-timer-focus-on", .glass, .light, Color(white: 0.92), false),
             ("notch-glass-light-launchers", .glass, .light, Color(white: 0.92), false),
             ("notch-glass-dark-launchers", .glass, .dark, Color(white: 0.16), false),
-            ("notch-glass-light-system", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-system-high", .glass, .dark, Color(white: 0.16), false),
             ("notch-glass-dark", .glass, .dark, Color(white: 0.16), false),
             ("notch-custom", .custom, .dark, Color(white: 0.55), false),
             // 대표 색을 바꾼 모습 (Settings → General → Accent Color).
             ("notch-glass-dark-accent-orange", .glass, .dark, Color(white: 0.16), false),
             ("notch-glass-light-accent-green", .glass, .light, Color(white: 0.92), false),
+            // System을 칸 대신 도커 아래 한 줄로 (Settings → Notch → Slots → Bottom Line).
+            ("notch-glass-light-bottomline", .glass, .light, Color(white: 0.92), false),
+            ("notch-glass-dark-bottomline-high", .glass, .dark, Color(white: 0.16), false),
+            ("notch-custom-bottomline", .custom, .dark, Color(white: 0.55), false),
         ]
         for (name, style, scheme, backdrop, optionHeld) in variants {
             DS.accentChoice =
@@ -154,8 +152,8 @@ struct NotchRenderTool {
             // 다크 렌더는 고른 탭 제목에 마우스를 올린 상태(›)로 그린다.
             NotchLaunchersTabPreview.titleHovered = name.hasSuffix("dark-launchers")
             let gigabyte: UInt64 = 1_073_741_824
-            NotchSystemView.previewSample =
-                name.hasSuffix("-system-high")
+            NotchSystemBar.previewSample =
+                name.hasSuffix("-bottomline-high")
                 ? (cpu: 0.92, used: gigabyte * 145 / 10, total: 16 * gigabyte)
                 : (cpu: 0.23, used: gigabyte * 98 / 10, total: 16 * gigabyte)
             reveal.bottomOpacity = config.notchPanelOpacity
@@ -169,10 +167,11 @@ struct NotchRenderTool {
                 slots: name.hasSuffix("-todo") || name.hasSuffix("-todo-empty")
                     ? todoSlots
                     : name.hasSuffix("-launchers")
-                        ? launcherSlots : name.contains("-system") ? systemSlots : previewSlots,
+                        ? launcherSlots : previewSlots,
                 showsMirror: config.notchMirrorEnabled,
                 showsNote: config.notchQuickNoteEnabled,
-                showsCoverScreens: config.notchCoverScreensEnabled, onLaunch: { _ in },
+                showsCoverScreens: config.notchCoverScreensEnabled,
+                showsSystemBar: name.contains("-bottomline"), onLaunch: { _ in },
                 timerEndProvider: {
                     name.hasSuffix("timer-running") ? Date().addingTimeInterval(18 * 60 + 42) : nil
                 },
