@@ -23,8 +23,6 @@ struct NotchLauncherPanelView: View {
     private var currentAwakeSessionEnd: Date? { liveAwakeSessionEnd ?? awakeSessionEnd }
     /// 시각 스타일. Custom은 색상·불투명도 도크, Glass는 시스템 재질.
     let style: NotchPanelStyle
-    /// Apple 공식 Glass.clear/regular 재질 변형.
-    let glassMaterial: NotchGlassMaterial
     /// 배치된 위젯 칸들 (빈 칸 제외, 왼쪽부터).
     let slots: [NotchSlotContent]
     /// 상단 검정 띠에 Mirror 아이콘을 둘지. Drop 배지 오른쪽, 배지가 없으면 배지 자리에 둔다.
@@ -216,12 +214,10 @@ struct NotchLauncherPanelView: View {
                     // 모든 스타일: 좌우 오목 코너 bridge를 본체와 같은 재질로 채워, 패널 색이
                     // 화면 상단 꼭짓점까지 닿고 배경화면 틈이 생기지 않게 한다.
                     if usesSemanticGlass {
-                        NotchDockStyle.liquidGlassLayer(
-                            shape: panelShape, material: glassMaterial)
+                        NotchDockStyle.liquidGlassLayer(shape: panelShape)
                         NotchDockStyle.liquidGlassLayer(
                             shape: GlassCornerBridgeShape(
-                                radius: NotchGeometry.dockFlareRadius),
-                            material: glassMaterial)
+                                radius: NotchGeometry.dockFlareRadius))
                     } else {
                         GlassCornerBridgeShape(radius: NotchGeometry.dockFlareRadius)
                             .fill(panelFill)

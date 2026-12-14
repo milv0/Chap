@@ -36,7 +36,6 @@ struct ConfigImportProcessorTests {
             notchLauncherEnabled: true,
             notchPanelStyle: .glass,
             notchGlassAppearance: .dark,
-            notchGlassMaterial: .clear,
             notchPanelOpacity: 0.75,
             notchPanelColorHex: "#123456",
             notchMirrorEnabled: false,
@@ -59,7 +58,6 @@ struct ConfigImportProcessorTests {
         #expect(imported.notchLauncherEnabled)
         #expect(imported.notchPanelStyle == .glass)
         #expect(imported.notchGlassAppearance == .dark)
-        #expect(imported.notchGlassMaterial == .clear)
         #expect(imported.notchPanelOpacity == 0.75)
         #expect(imported.notchPanelColorHex == "#123456")
         #expect(!imported.notchMirrorEnabled)

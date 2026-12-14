@@ -128,51 +128,15 @@ struct NotchLauncherSettingTests {
         #expect(decoded.notchGlassAppearance == .dark)
     }
 
-    @Test(
-        "Glass material is independent of appearance",
-        arguments: NotchGlassAppearance.allCases)
-    func materialIndependentOfAppearance(appearance: NotchGlassAppearance) throws {
-        for material in NotchGlassMaterial.allCases {
-            let original = Config(
-                notchGlassAppearance: appearance, notchGlassMaterial: material, sites: [])
-            let decoded = try JSONDecoder().decode(
-                Config.self, from: try JSONEncoder().encode(original))
-            #expect(decoded.notchGlassAppearance == appearance)
-            #expect(decoded.notchGlassMaterial == material)
-        }
-    }
-
-    @Test("Glass material defaults to the more legible Regular when the key is missing")
-    func glassMaterialDefaultsToRegular() throws {
-        let config = try decodeConfig(#"{"sites": []}"#)
-
-        #expect(config.notchGlassMaterial == .regular)
-    }
-
-    @Test("a saved Clear Glass choice is kept")
-    func decodesClearGlassMaterial() throws {
+    @Test("a legacy Glass material key is ignored and not written back")
+    func legacyGlassMaterialIsDropped() throws {
         let config = try decodeConfig(
-            #"{"notchGlassMaterial": "clear", "sites": []}"#)
+            #"{"notchGlassMaterial": "clear", "notchGlassAppearance": "dark", "sites": []}"#)
 
-        #expect(config.notchGlassMaterial == .clear)
-    }
+        let encoded = String(decoding: try JSONEncoder().encode(config), as: UTF8.self)
 
-    @Test("unknown Glass material falls back to Regular")
-    func unknownGlassMaterialFallsBack() throws {
-        let config = try decodeConfig(
-            #"{"notchGlassMaterial": "heavy", "sites": []}"#)
-
-        #expect(config.notchGlassMaterial == .regular)
-    }
-
-    @Test("Glass material round-trips through encoding")
-    func glassMaterialRoundTrips() throws {
-        let original = Config(notchGlassMaterial: .regular, sites: [])
-
-        let decoded = try JSONDecoder().decode(
-            Config.self, from: try JSONEncoder().encode(original))
-
-        #expect(decoded.notchGlassMaterial == .regular)
+        #expect(config.notchGlassAppearance == .dark)
+        #expect(!encoded.contains("notchGlassMaterial"))
     }
 
     @Test("opacity defaults to 0.6 when the key is missing")

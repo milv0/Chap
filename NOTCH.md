@@ -105,8 +105,8 @@
 
 ## 스타일
 
-Style 피커는 **Custom / Glass** 두 가지만 제공한다. Custom은 색상·불투명도
-설정을, Glass는 System/Light/Dark appearance와 Clear/Regular 재질을 각각 노출한다.
+Style 피커는 **Glass / Custom** 두 가지만 제공한다. Custom은 색상·불투명도
+설정을, Glass는 System/Light/Dark appearance만 노출한다(재질은 늘 Regular).
 
 | 스타일 | 콘텐츠 박스 | 비고 |
 |---|---|---|
@@ -116,18 +116,14 @@ Style 피커는 **Custom / Glass** 두 가지만 제공한다. Custom은 색상�
 상단바 띠는 어떤 스타일에서도 순검정이다 — 노치와 융합해야 하므로
 유리·색이 침범하지 않는다.
 
-Apple 공식 API는 연속 강도를 제공하지 않고 `Glass.clear`와
-`Glass.regular` 두 재질 변형을 제공한다. appearance와 재질은 서로 독립적으로 고른다:
+Apple 공식 API는 `Glass.clear`와 `Glass.regular` 두 재질 변형을 제공하지만 Chap은
+`Glass.regular`만 쓴다. Clear는 뒤 화면이 그대로 비쳐 도커의 글자·썸네일이 배경에 따라
+읽히지 않는다(2.30.1에서 선택을 없앴다). appearance만 고른다:
 
 - appearance는 패널의 `NSAppearance`만 정한다 — `system`은 `NSPanel.appearance = nil`
   (macOS Light/Dark 자동 추적), `light`은 `NSAppearance(named: .aqua)`,
   `dark`는 `NSAppearance(named: .darkAqua)`
-- 재질은 appearance와 무관하게 `config.notchGlassMaterial` 값을 그대로 쓴다.
-  어떤 appearance에서도 Clear·Regular를 자유롭게 조합할 수 있다
-
-`resolvedMaterial` 정책은 더 이상 없다. 렌더러(`glassMaterialProvider`)는
-`config.notchGlassMaterial`을 직접 전달하고, Settings의 Glass 줄은
-Glass 스타일일 때 재질(Clear/Regular)과 밝기(System/Light/Dark) 세그먼트를 각각 한 줄로 보여준다.
+Settings는 Glass 스타일일 때 밝기(System/Light/Dark) 세그먼트 한 줄만 보여준다.
 
 노치 UI는 Settings와 별도 `NSPanel`이므로 SwiftUI `colorScheme`만 바꾸지 않고
 패널 자체에 appearance를 적용한다. Settings에서 재질 또는 appearance를 바꾸면
@@ -210,7 +206,7 @@ Workspaces 칸(뒤에 Layouts, 2.23에서 없앰)은 Apps(이미 Apps가 있으�
 **선반 칸 고정**: 앞 두 칸은 선반 자리로 주인이 정해져 있다. 1번 칸 Screenshots, 2번 칸 Downloads
 (`NotchWidget.shelfSlots`, `fits(slot:)`). 다른 위젯은 3~6번 칸에만 놓인다. 선반은 접으면 검정 띠 **왼쪽** 아이콘이
 되므로 펼쳐지는 자리도 늘 맨 왼쪽이어야 아이콘과 칸이 같은 쪽에 있다. 설정 화면 순서는 Slots(Screenshots·Downloads의 잠금 표시를 포함해 실제 순서대로 붙인 단일 6칸 rail, 아래에 아직 안 놓은 위젯만 한 줄),
-Dock(Slots rail·CPU & Memory·Screenshot Folder), Notch Strip(Show Icons 한 줄에 Mirror·Quick Note·Cover Screens 체크박스, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기), Notch Style(Custom/Glass·재질·밝기, 노치 도커 패널에만 적용되므로 General이 아닌 Notch에 둔다)이다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
+Dock(Slots rail·CPU & Memory·Screenshot Folder), Notch Strip(Show Icons 한 줄에 Mirror·Quick Note·Cover Screens 체크박스, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기), Notch Style(Glass/Custom·재질·밝기, 노치 도커 패널에만 적용되므로 General이 아닌 Notch에 둔다)이다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
 달린 켜기/끄기 버튼이라 끌어 옮기거나 서로 바꾸거나 다른 위젯을 놓을 수 없고, 팔레트에도 선반이 없다. 이전 배치는 읽을
 때 선반을 고정 칸으로 옮기고 나머지 순서(빈 칸 포함)는 그대로 둔다(`normalizedSlots`). 기본 배치(처음 받은 사람)는 Screenshots · Downloads · Apps · To-do · Keep Awake · Launchers로 여섯 칸을 모두 채운다(`NotchWidget.defaultSlots`).
 Downloads 칸이 기본으로 놓이므로 노치 런처를 켜고 처음 열 때 macOS가 다운로드 폴더 접근을 한 번 묻는다.

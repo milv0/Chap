@@ -164,7 +164,6 @@ struct NotchRenderTool {
                 stripPlateauHalfWidth: 92.5 + 110,
                 awakeSessionEnd: name.hasSuffix("focus-on")
                     ? Date().addingTimeInterval(3 * 3600 + 25 * 60) : nil, style: style,
-                glassMaterial: config.notchGlassMaterial,
                 slots: name.hasSuffix("-todo") || name.hasSuffix("-todo-empty")
                     ? todoSlots
                     : name.hasSuffix("-launchers")
@@ -727,7 +726,7 @@ struct NotchRenderTool {
         let panel = NotchLauncherPanelView(
             minWidth: NotchLauncherPolicy.dockMinWidth(notchWidth: 185), topInset: 32,
             stripPlateauHalfWidth: 92.5 + 110, awakeSessionEnd: nil, style: .glass,
-            glassMaterial: .regular, slots: slots, showsMirror: true, showsNote: true,
+            slots: slots, showsMirror: true, showsNote: true,
             onLaunch: { _ in }, onContentSizeChange: { reported.append($0) }, reveal: reveal)
         let hosting = NSHostingView(rootView: panel)
         hosting.safeAreaRegions = []
@@ -775,7 +774,7 @@ struct NotchRenderTool {
         let panel = NotchLauncherPanelView(
             minWidth: NotchLauncherPolicy.dockMinWidth(notchWidth: 185), topInset: 32,
             stripPlateauHalfWidth: 92.5 + 110, awakeSessionEnd: nil, style: .glass,
-            glassMaterial: .regular, slots: slots, showsMirror: true, showsNote: true,
+            slots: slots, showsMirror: true, showsNote: true,
             onLaunch: { _ in }, onContentSizeChange: { reported.append($0) }, reveal: reveal)
         let hosting = NSHostingView(rootView: panel)
         hosting.safeAreaRegions = []

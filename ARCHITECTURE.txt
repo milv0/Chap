@@ -283,8 +283,7 @@ Config 모델 필드:
   - notchLauncherEnabled: Bool  노치 런처 on/off. 누락 시 false (노치 없는 Mac에서도 쓸 수 있다)
   - notchPanelStyle: NotchPanelStyle  custom | glass. 과거 black/iceberg는 custom으로 마이그레이션. Glass는 macOS 26+
   - notchGlassAppearance: NotchGlassAppearance  system | light | dark. 누락/unknown은 system
-  - notchGlassMaterial: NotchGlassMaterial  clear | regular. 누락/unknown은 regular.
-    appearance와 독립적으로 선택하며, 어떤 appearance에서도 Clear/Regular를 직접 고른다
+  - (notchGlassMaterial은 2.30.1에서 없앴다. Glass는 늘 Regular이고, 예전 값은 읽고 버린다)
   - notchPanelOpacity/notchPanelColorHex: 비-Glass 콘텐츠 박스 배경 설정
   - notchMirrorEnabled: Bool     상단 띠 Mirror 아이콘 표시 여부. 누락 시 true
   - notchQuickNoteEnabled: Bool  상단 띠 Quick Note 아이콘 표시 여부. 누락 시 true
@@ -345,10 +344,9 @@ Config 모델 필드:
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
   띠 아이콘 Mirror·Quick Note·Cover Screens는 Notch → Notch Strip의 Show Icons 줄 체크박스 3개로 표시 여부를 정한다. 세 체크박스는 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
   Notch는 노치 런처 on/off, Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU & Memory, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄),
-  Notch Style(Custom/Glass 스타일, Glass 재질·appearance, Notch Glow 스위치, 켜져 있을 때만 Glow Color 세그먼트와 Also Glow When 체크박스 3개) 설정을
-  제공한다. Glass appearance(System/Light/Dark)와 재질(Clear/Regular)은 서로 독립적으로
-  고르며, 재질 picker는 appearance와 무관하게 항상 표시된다. 재질·appearance 변경 시 메인
-  도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.
+  Notch Style(Glass/Custom 스타일, Glass appearance, Notch Glow 스위치, 켜져 있을 때만 Glow Color 세그먼트와 Also Glow When 체크박스 3개) 설정을
+  제공한다. Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
+  고른다. appearance 변경 시 메인 도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.
   General·Notch·Tools에서는 Launchers 사이드바를 만들지 않는다. General의 앱 아이콘을 클릭하면 About Chap을 연다
   (메뉴바에는 About Chap 항목이 없다).
 - Notch 파일 I/O: Chap Drop 참조 저장·빼기·목록/배지 count와 시스템 스크린샷 위치 스캔·썸네일 decode는

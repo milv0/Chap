@@ -99,7 +99,6 @@ final class NotchLauncherController {
     /// Liquid Glass System/Light/Dark appearance 공급자.
     var glassAppearanceProvider: () -> NotchGlassAppearance = { .system }
     /// Apple 공식 Liquid Glass Clear/Regular 재질 공급자.
-    var glassMaterialProvider: () -> NotchGlassMaterial = { .clear }
     /// 패널 하단 불투명도 공급자.
     var opacityProvider: () -> Double = { Config.notchPanelOpacityDefault }
     /// 콘텐츠 박스 배경색 공급자 ("#RRGGBB").
@@ -529,7 +528,6 @@ final class NotchLauncherController {
             stripPlateauHalfWidth: Self.stripPlateauHalfWidth(on: screen),
             awakeSessionEnd: awakeSessionEndProvider(),
             style: styleProvider(),
-            glassMaterial: glassMaterialProvider(),
             slots: slots,
             showsMirror: mirrorEnabledProvider(),
             showsNote: quickNoteEnabledProvider(),
@@ -637,12 +635,6 @@ final class NotchLauncherController {
         // appearance는 Glass 뷰 생성 시점에 적용되므로 패널을 재구성한다.
         beginTimedPanelPreview(rebuildPanel: true)
         applyGlassAppearance(to: panel)
-    }
-
-    /// Glass Clear/Regular 선택 직후 메인 도커를 새 재질로 다시 만들어 보여준다.
-    /// 재질은 뷰 생성 값이라 이미 열린 패널은 재구성해야 한다.
-    func previewGlassMaterial() {
-        beginTimedPanelPreview(rebuildPanel: true)
     }
 
     /// Notch Icons 선택 직후 새 표시 상태로 패널을 다시 만들어 잠깐 보여준다.

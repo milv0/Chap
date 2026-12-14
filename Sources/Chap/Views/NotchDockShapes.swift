@@ -20,26 +20,15 @@ enum NotchDockStyle {
     ///
     /// 참고: https://developer.apple.com/design/human-interface-guidelines/materials
     @ViewBuilder
-    static func liquidGlassLayer<S: Shape>(
-        shape: S, material: NotchGlassMaterial
-    ) -> some View {
+    static func liquidGlassLayer<S: Shape>(shape: S) -> some View {
         if #available(macOS 26, *) {
-            Group {
-                switch material {
-                case .clear:
-                    // Clear는 뒤 화면이 그대로 비쳐 글자 대비가 떨어진다. 창 배경색(라이트는 흰색,
-                    // 다크는 검정 계열)을 얇게 깔아 투명감은 두고 가독성만 끌어올린다.
-                    Color.clear.glassEffect(.clear, in: Rectangle())
-                        .overlay(Color(nsColor: .windowBackgroundColor).opacity(0.28))
-                case .regular:
-                    Color.clear.glassEffect(.regular, in: Rectangle())
-                }
-            }
-            // Glass의 광학 edge를 플레어 밖으로 밀어낸 뒤 원래 도커
-            // 실루엣으로 잘라, 유리가 검정 꼭짓점까지 끊김 없이 닿게 한다.
-            .padding(-NotchGeometry.glassEdgeBleed)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipShape(shape)
+            // Regular만 쓴다. Clear는 뒤 화면이 그대로 비쳐 도커의 글자·썸네일이 배경에 따라 읽히지 않는다.
+            Color.clear.glassEffect(.regular, in: Rectangle())
+                // Glass의 광학 edge를 플레어 밖으로 밀어낸 뒤 원래 도커
+                // 실루엣으로 잘라, 유리가 검정 꼭짓점까지 끊김 없이 닿게 한다.
+                .padding(-NotchGeometry.glassEdgeBleed)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(shape)
         }
     }
 

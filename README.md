@@ -4,7 +4,7 @@
 
 > *chap* (n., British) — a friend, a good fellow · *chap* — the snap of a window landing in place. See [BRAND.md](BRAND.md) for Chap's identity and voice.
 
-![Version](https://img.shields.io/badge/version-2.30.0-orange)
+![Version](https://img.shields.io/badge/version-2.30.1-orange)
 ![macOS](https://img.shields.io/badge/macOS-14.0+-blue)
 ![Swift](https://img.shields.io/badge/Swift-5.9+-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -13,7 +13,7 @@
 
 - **Notch Launcher** — An optional six-slot command surface that expands from the MacBook notch; on a Mac without a notch it opens when you point at the middle of the menu bar, and the classic status menu always remains available
 - **Chap Drop** — Drag files to the notch to keep them at hand (Chap remembers the originals; only temporary items are copied), reconnects items from an ejected drive when it returns, and lets you drag them back out from the dock's Finder-style file row
-- **Liquid Glass or Custom** — Use Apple Clear/Regular Liquid Glass on macOS 26+, or a custom color and opacity on every supported macOS version
+- **Liquid Glass or Custom** — Use Apple Liquid Glass on macOS 26+, or a custom color and opacity on every supported macOS version
 - **Notch Glow** — The notch glows once with soft, flowing color when Keep Awake or a timer starts or ends (brightest when a timer finishes), and the dock glows while you drop files on it. It can also light up once when a new screenshot or download lands in a shelf on the notch, when a launcher puts a window in place, or at the top of every hour. Pick Colorful or Accent, or turn it off, in Settings → Notch → Notch Style
 - **Chap the Seal** — The app icon, and the same pixel seal rests on the left of the notch's black strip: it flicks its tail when you open the notch, splashes into the water and back when Keep Awake starts, wags its tail while Keep Awake runs, and flicks it when you check off a to-do
 - **To-do** — A short checklist in a notch slot: click Add (or anywhere in an empty slot) and type, Enter to add the next, click a circle to check it off (double-click to edit, hover and click × to delete); finished items stay in place, checked off, until you click Clear. When everything is done the slot says "All done." with Back and Clear. Up to four items, so the list fits at a glance, and the slot widens to fit your longest item (it settles each time you open the notch); clear finished ones to make room. Kept only on this Mac (no permissions, no sync)
@@ -114,7 +114,6 @@ Stored at `~/.chap.json`:
   "notchLauncherEnabled": false,
   "notchPanelStyle": "custom",
   "notchGlassAppearance": "system",
-  "notchGlassMaterial": "regular",
   "notchPanelOpacity": 0.6,
   "notchPanelColorHex": "#000000",
   "notchWidgets": ["screenshots", "downloads", "apps", "todo", "awake", "launchers"],
@@ -167,7 +166,7 @@ tabs that happen to show the same URL.
 
 Enable the feature in **Settings → Notch**. Under **Slots**, the first two slots belong to the Screenshots and Downloads shelves, in that order (click each to turn it on or off; a folded shelf and its slot stay on the left), and you drag Launchers, Apps, Keep Awake, and To-do into the other four (a cleared widget waits in the **Add** row until you drag it back). **Launchers** holds the Sites and Finder lists, with icon tabs in its title row; click a tab icon or the empty part of the title row, or swipe with two fingers on the trackpad (Chap remembers the last tab). **Apps** holds the app icons; lists and icons stay in separate slots. Chap 2.16 folds older Sites and Finder slots into Launchers in place, and an older Layouts slot becomes Apps; context-menu and VoiceOver actions provide the same controls without drag and drop. Hover the hardware notch to open the dock. Changing display resolution, arrangement, or clamshell state automatically recalculates its geometry.
 
-Custom style supports a background color and opacity. On macOS 26+, Glass uses Apple's public Liquid Glass API: Appearance (System/Light/Dark) and Material (Clear/Regular) are chosen independently, so any appearance can use either material, and System follows macOS. Glass text uses native semantic foregrounds.
+Custom style supports a background color and opacity. On macOS 26+, Glass uses Apple's public Liquid Glass API: you pick the Appearance (System/Light/Dark), and System follows macOS. The glass is always the Regular material so text stays legible over any background. Glass text uses native semantic foregrounds.
 
 The **Apps** widget shows up to six apps as a grid of icons (two columns for up to four, three for five or six); with no apps registered, the slot isn't shown. Shortcut keys on Sites and Apps show just the key (`1`, `N`) and are pressed with Option (`⌥1`, `⌥N`); hover for the name and click to launch. Sites and Finder stay as lists. Point at the current tab's name (or the Apps title) and click the › beside it to edit that list in Settings; the name itself doesn't open anything, so switching tabs never pops Settings open by mistake.
 
@@ -213,11 +212,11 @@ Daily development stays on `dev`: commit and push only that branch. The local re
 
 ```bash
 # Read-only preflight: validates release prerequisites and prints the plan.
-Scripts/release.sh 2.30.0
+Scripts/release.sh 2.30.1
 
 # Production release: version bump, validation, dev → main promotion, tag,
 # signed/notarized PKG + DMG, GitHub Release upload, and Pages verification.
-Scripts/release.sh 2.30.0 --publish
+Scripts/release.sh 2.30.1 --publish
 ```
 
 `--publish` must start from a clean `dev` branch that matches `origin/dev`. It uses only local signing identities and the `ChapNotary` keychain profile; credentials are never stored in the repository. The release command is intentionally manual because it changes protected release surfaces.

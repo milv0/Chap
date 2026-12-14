@@ -237,10 +237,10 @@ extension NotchSettingsView {
     fileprivate var styleSection: some View {
         Section {
             Picker("Style", selection: panelStyleBinding) {
-                Text("Custom").tag(NotchPanelStyle.custom)
                 if Self.supportsLiquidGlass {
                     Text("Glass").tag(NotchPanelStyle.glass)
                 }
+                Text("Custom").tag(NotchPanelStyle.custom)
             }
             .pickerStyle(.segmented)
             .onChange(of: vm.notchPanelStyle) { _, _ in
@@ -264,22 +264,9 @@ extension NotchSettingsView {
         }
     }
 
-    /// Glass 재질과 밝기. 둘은 서로 독립이다.
+    /// Glass 밝기. 재질은 늘 Regular라 고르지 않는다.
     @ViewBuilder
     fileprivate var glassRows: some View {
-        Picker("Glass Material", selection: $vm.notchGlassMaterial) {
-            Text("Clear").tag(NotchGlassMaterial.clear)
-            Text("Regular").tag(NotchGlassMaterial.regular)
-        }
-        .pickerStyle(.segmented)
-        .onChange(of: vm.notchGlassMaterial) { _, _ in
-            onSave()
-            if vm.notchLauncherEnabled && !vm.isApplyingImportedConfig {
-                notchController?.previewGlassMaterial()
-            }
-        }
-        .help("Clear is see-through; Regular adds contrast.")
-
         Picker("Glass Appearance", selection: $vm.notchGlassAppearance) {
             Text("System").tag(NotchGlassAppearance.system)
             Text("Light").tag(NotchGlassAppearance.light)
