@@ -66,18 +66,31 @@ struct StatusSealPolicyTests {
     func frameDurations() throws {
         #expect(StatusSealPolicy.frameDuration(cpu: nil) == nil)
         #expect(StatusSealPolicy.frameDuration(cpu: 0.05) == nil)
-        #expect(StatusSealPolicy.frameDuration(cpu: 0.10) == 0.6)
-        #expect(StatusSealPolicy.frameDuration(cpu: 0.30) == 0.35)
-        #expect(StatusSealPolicy.frameDuration(cpu: 0.60) == 0.2)
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.10) == 0.5)
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.30) == 0.28)
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.60) == 0.16)
         let busiest = try #require(StatusSealPolicy.frameDuration(cpu: 1.0))
-        // 가장 바빠도 1초에 9번 넘게 다시 그리지 않는다(메뉴 막대 다시 그리기 비용 상한).
-        #expect(1 / busiest <= 9)
+        #expect(busiest == 0.1)
+        // 가장 바빠도 1초에 10번 넘게 다시 그리지 않는다(메뉴 막대 다시 그리기 비용 상한, 측정).
+        #expect(1 / busiest <= 10)
         // 한가할 때와 가장 바쁠 때 빠르기 차이가 다섯 배다.
         let calmest = try #require(StatusSealPolicy.frameDuration(cpu: 0.10))
         #expect(calmest / busiest >= 5)
         // 단계가 올라갈수록 빨라진다.
         let frames = StatusSealPolicy.steps.map(\.frame)
         #expect(frames == frames.sorted(by: >))
+    }
+
+    @Test("nearly full memory speeds the seal up even when CPU is quiet")
+    func memoryPressure() {
+        // 평소 메모리(60~80%)는 박자를 바꾸지 않는다.
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.05, memory: 0.75) == nil)
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.30, memory: 0.80) == 0.28)
+        // 85% 넘으면 바쁜 단계, 95% 넘으면 가장 빠른 단계.
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.05, memory: 0.86) == 0.16)
+        #expect(StatusSealPolicy.frameDuration(cpu: nil, memory: 0.97) == 0.1)
+        // CPU가 더 바쁘면 CPU를 따른다.
+        #expect(StatusSealPolicy.frameDuration(cpu: 0.9, memory: 0.86) == 0.1)
     }
 
     @Test("the setting is off for older configs and round-trips")

@@ -1,8 +1,8 @@
 import AppKit
 
-/// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔든다(RunCat처럼, 설정에서 켠 사람만).
-/// 2초마다 CPU를 재고(`SystemUsageSampler`, 권한 없음), 사용량 단계(`StatusSealPolicy`)에 맞는 박자로
-/// 꼬리를 들고 내린다. 한가하면(10% 미만) 쉬고 타이머도 꼬리 쪽은 멈춘다.
+/// 메뉴 막대 물범이 CPU·메모리 사용량에 따라 꼬리를 흔든다(RunCat처럼, 설정에서 켠 사람만).
+/// 2초마다 CPU와 메모리를 재고(`SystemUsageSampler`, 권한 없음), 사용량 단계(`StatusSealPolicy`)에 맞는 박자로
+/// 꼬리를 들고 내린다. 한가하면(CPU 10% 미만, 메모리 85% 미만) 쉬고 타이머도 꼬리 쪽은 멈춘다.
 /// 화면이 꺼지거나 잠들면 멈추고 켜지면 다시 잰다. 동작 줄이기면 흔들지 않는다. 메인 스레드 전용.
 final class StatusSealAnimator {
     /// 꼬리 자세가 바뀌었다. 상태 항목 그림을 바꾼다.
@@ -56,8 +56,13 @@ final class StatusSealAnimator {
         guard let previousTicks,
             let cpu = SystemUsagePolicy.cpuUsage(from: previousTicks, to: ticks)
         else { return }
+        let memory = SystemUsageSampler.usedMemoryBytes().map {
+            SystemUsagePolicy.memoryUsage(
+                usedBytes: $0, totalBytes: SystemUsageSampler.totalMemoryBytes)
+        }
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        setFrameDuration(reduceMotion ? nil : StatusSealPolicy.frameDuration(cpu: cpu))
+        setFrameDuration(
+            reduceMotion ? nil : StatusSealPolicy.frameDuration(cpu: cpu, memory: memory))
     }
 
     /// 박자를 바꾼다. 같은 단계면 타이머를 그대로 두어 흔들기가 끊기지 않는다. nil이면 꼬리를 내리고 쉰다.
