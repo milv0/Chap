@@ -3,32 +3,14 @@ import SwiftUI
 
 // MARK: - General Tab
 
-/// Settings > General 탭. 앱 자체에 관한 것만: App / Launching / Menu Bar, 그리고 버전 표시.
-/// 기능(Quick Note·Cover Screens·Mirror) 설정은 Tools 탭, 노치 모양은 Notch 탭에 있다.
+/// Settings > General 탭. 앱 자체에 관한 것만: App / Launching, 그리고 버전 표시.
+/// 색·노치 모양·노치 빛은 Appearance 탭, 기능과 Menu Bar는 Tools 탭, 노치 칸은 Notch 탭에 있다.
 struct GeneralSettingsView: View {
     @ObservedObject var vm: SettingsViewModel
     @ObservedObject var updateController: UpdateController
     let onSave: () -> Void
     /// 버전 옆 앱 도구(안내·Q&A·더보기). Settings 본문이 시트를 띄워 처리한다.
     var onAppAction: (SettingsAppAction) -> Void = { _ in }
-
-    /// 메뉴 섹션 표시 여부를 반전한다. 끄면 hiddenMenuLaunchTypes에 추가된다.
-    private func toggleMenuSection(_ type: LaunchType) {
-        if vm.hiddenMenuLaunchTypes.contains(type) {
-            vm.hiddenMenuLaunchTypes.remove(type)
-        } else {
-            vm.hiddenMenuLaunchTypes.insert(type)
-        }
-        onSave()
-    }
-
-    private static func menuSectionName(_ type: LaunchType) -> String {
-        switch type {
-        case .url: return "URL"
-        case .app: return "App"
-        case .finder: return "Finder"
-        }
-    }
 
     private func showAbout() {
         if let delegate = NSApp.delegate as? AppDelegate {
@@ -58,18 +40,6 @@ struct GeneralSettingsView: View {
                             set: { updateController.setAutomaticallyChecksForUpdates($0) })
                     )
                     .disabled(!updateController.canCheckForUpdates)
-
-                    SettingsRow(
-                        title: "Accent Color",
-                        subtitle: "Buttons, selections, and the notch."
-                    ) {
-                        AccentColorPicker(selection: vm.accentColor) { choice in
-                            // 화면이 새 색으로 다시 그려지기 전에 먼저 바꿔 둔다(저장은 onChange가 한다).
-                            DS.accentChoice = choice
-                            vm.accentColor = choice
-                        }
-                    }
-                    .onChange(of: vm.accentColor) { _, _ in onSave() }
                 } header: {
                     SettingsSectionHeader(title: "App", systemImage: "app.badge")
                 }
@@ -98,34 +68,6 @@ struct GeneralSettingsView: View {
                         note:
                             "Per-site keys live in Launchers; Quick Note and Cover Screens keys in Tools."
                     )
-                }
-
-                Section {
-                    SettingsToggleRow(
-                        title: "Wag With CPU",
-                        subtitle: "The busier your Mac, the faster Chap's tail.",
-                        help: "Checks CPU and memory every 2 seconds. Chap rests below 10% CPU "
-                            + "unless memory is nearly full. "
-                            + "No permission needed; nothing is recorded.",
-                        isOn: $vm.statusBarSealCPU
-                    )
-                    .onChange(of: vm.statusBarSealCPU) { _, _ in onSave() }
-
-                    SettingsRow(
-                        title: "Menu Sections",
-                        subtitle: "Hidden sections stay launchable with their ⌥ keys."
-                    ) {
-                        HStack(spacing: 6) {
-                            ForEach(LaunchType.allCases, id: \.self) { type in
-                                MenuSectionChip(
-                                    title: Self.menuSectionName(type),
-                                    isOn: !vm.hiddenMenuLaunchTypes.contains(type),
-                                    action: { toggleMenuSection(type) })
-                            }
-                        }
-                    }
-                } header: {
-                    SettingsSectionHeader(title: "Menu Bar", systemImage: "menubar.rectangle")
                 }
             }
 
@@ -173,80 +115,5 @@ struct GeneralSettingsView: View {
         }
         .buttonStyle(.link)
         .font(.callout)
-    }
-}
-
-// MARK: - Accent Color
-
-/// 대표 색 점 일곱 개. macOS 설정 → 화면 모드의 강조 색처럼 둥근 점을 누르고, 고른 점에 고리를 두른다.
-private struct AccentColorPicker: View {
-    let selection: AccentColorChoice
-    let onSelect: (AccentColorChoice) -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(AccentColorChoice.allCases, id: \.self) { choice in
-                AccentColorDot(
-                    choice: choice, isSelected: choice == selection,
-                    action: { onSelect(choice) })
-            }
-        }
-    }
-}
-
-private struct AccentColorDot: View {
-    let choice: AccentColorChoice
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        let color = Color(nsColor: DS.nsColor(hex: choice.hex))
-        Button(action: action) {
-            Circle()
-                .fill(color)
-                .frame(width: 16, height: 16)
-                .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 0.5))
-                .padding(3)
-                .overlay(Circle().stroke(isSelected ? color : .clear, lineWidth: 2))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .help(choice.title)
-        .accessibilityLabel("\(choice.title) accent color")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-// MARK: - Menu Bar Controls
-
-private struct MenuSectionChip: View {
-    let title: String
-    let isOn: Bool
-    let action: () -> Void
-    @State private var isHovered = false
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(isOn ? DS.accent : DS.textTertiary)
-                .padding(.horizontal, 10)
-                .frame(height: 26)
-                .background(
-                    isOn ? DS.accentSoft : (isHovered ? DS.border.opacity(0.25) : .clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 7)
-                        .stroke(isOn ? DS.accent.opacity(0.6) : DS.border, lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 7))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(isOn ? "Shown in the menu" : "Hidden from the menu")
-        .accessibilityLabel("\(title) menu section")
-        .accessibilityValue(isOn ? "Shown" : "Hidden")
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .onHover { isHovered = $0 }
     }
 }

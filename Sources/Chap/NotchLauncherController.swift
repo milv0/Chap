@@ -184,9 +184,8 @@ final class NotchLauncherController {
         lastInsideDate = Date()
     }
 
-    func update(enabled: Bool) {
-        guard let screen = Self.dockScreen(), NotchLauncherPolicy.shouldPresent(enabled: enabled)
-        else {
+    func update() {
+        guard let screen = Self.dockScreen() else {
             tearDown()
             return
         }

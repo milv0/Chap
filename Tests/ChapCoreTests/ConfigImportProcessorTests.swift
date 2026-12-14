@@ -33,7 +33,6 @@ struct ConfigImportProcessorTests {
     @Test("import keeps Notch and Tools settings from an exported config")
     func importKeepsAllPortableSettings() throws {
         let source = Config(
-            notchLauncherEnabled: true,
             notchPanelStyle: .glass,
             notchGlassAppearance: .dark,
             notchPanelOpacity: 0.75,
@@ -55,7 +54,6 @@ struct ConfigImportProcessorTests {
             return
         }
         let imported = processed.config
-        #expect(imported.notchLauncherEnabled)
         #expect(imported.notchPanelStyle == .glass)
         #expect(imported.notchGlassAppearance == .dark)
         #expect(imported.notchPanelOpacity == 0.75)

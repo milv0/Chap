@@ -213,7 +213,6 @@ extension AppDelegate {
             let previousHiddenMenuLaunchTypes = self.config.hiddenMenuLaunchTypes
             let previousStatusBarSealCPU = self.config.statusBarSealCPU
             let previousAccentColor = self.config.accentColor
-            let previousNotchLauncherEnabled = self.config.notchLauncherEnabled
             let previousNotchPanelStyle = self.config.notchPanelStyle
             let previousNotchGlassAppearance = self.config.notchGlassAppearance
             let previousNotchPanelOpacity = self.config.notchPanelOpacity
@@ -272,7 +271,6 @@ extension AppDelegate {
                 previousMenu != newMenu
                 || previousOptionShortcutsEnabled != newConfig.optionShortcutsEnabled
                 || previousHiddenMenuLaunchTypes != newConfig.hiddenMenuLaunchTypes
-                || previousNotchLauncherEnabled != newConfig.notchLauncherEnabled
                 || previousNotchPanelStyle != newConfig.notchPanelStyle
                 || previousNotchGlassAppearance != newConfig.notchGlassAppearance
                 || previousNotchPanelOpacity != newConfig.notchPanelOpacity

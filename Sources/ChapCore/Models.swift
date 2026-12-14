@@ -489,8 +489,6 @@ public struct Config: Codable {
     public var accentColor: AccentColorChoice
     /// 상태바 메뉴에서 숨길 launch type 섹션. 숨겨도 ⌥ 단축키는 계속 동작한다.
     public var hiddenMenuLaunchTypes: Set<LaunchType>
-    /// 노치 런처 표시 여부. 상태바 NSMenu는 이 값과 무관하게 항상 유지된다.
-    public var notchLauncherEnabled: Bool
     /// 노치 패널의 시각 스타일.
     public var notchPanelStyle: NotchPanelStyle
     /// Liquid Glass 패널의 System/Light/Dark appearance.
@@ -581,7 +579,7 @@ public struct Config: Codable {
     private enum CodingKeys: String, CodingKey {
         case showGuideWindow, showGhostWindow, launchAtLogin, optionShortcutsEnabled
         case statusBarSealCPU, accentColor, hiddenMenuLaunchTypes,
-            notchLauncherEnabled, notchPanelStyle
+            notchPanelStyle
         case notchGlassAppearance
         case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchSystemBar, notchMirrorEnabled
         case notchQuickNoteEnabled, notchQuickNoteShortcut, notchCollapsedWidgets
@@ -603,7 +601,6 @@ public struct Config: Codable {
         statusBarSealCPU: Bool = false,
         accentColor: AccentColorChoice = .default,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
-        notchLauncherEnabled: Bool = false,
         notchPanelStyle: NotchPanelStyle = .custom,
         notchGlassAppearance: NotchGlassAppearance = .system,
         notchPanelOpacity: Double = Config.notchPanelOpacityDefault,
@@ -630,7 +627,6 @@ public struct Config: Codable {
         self.statusBarSealCPU = statusBarSealCPU
         self.accentColor = accentColor
         self.hiddenMenuLaunchTypes = hiddenMenuLaunchTypes
-        self.notchLauncherEnabled = notchLauncherEnabled
         self.notchPanelStyle = notchPanelStyle
         self.notchGlassAppearance = notchGlassAppearance
         self.notchPanelOpacity = notchPanelOpacity
@@ -675,9 +671,7 @@ public struct Config: Codable {
             (try container.decodeIfPresent([String].self, forKey: .hiddenMenuLaunchTypes)
                 ?? [])
                 .compactMap(LaunchType.init(rawValue:)))
-        // 값 타입이 어긋나도 설정 전체를 버리지 않고 off로 취급한다 (관용 디코딩).
-        notchLauncherEnabled =
-            (try? container.decodeIfPresent(Bool.self, forKey: .notchLauncherEnabled)) ?? false
+        // notchLauncherEnabled는 2.31에서 없앴다. 노치 런처는 늘 켜져 있고 예전 값은 읽지 않는다.
         // 알 수 없는 스타일 문자열은 기본 스타일로 취급한다 (관용 디코딩).
         notchPanelStyle =
             (try? container.decodeIfPresent(String.self, forKey: .notchPanelStyle))
@@ -791,7 +785,6 @@ public struct Config: Codable {
             .filter { hiddenMenuLaunchTypes.contains($0) }
             .map(\.rawValue)
         try container.encode(hiddenOrdered, forKey: .hiddenMenuLaunchTypes)
-        try container.encode(notchLauncherEnabled, forKey: .notchLauncherEnabled)
         try container.encode(notchPanelStyle.rawValue, forKey: .notchPanelStyle)
         try container.encode(notchGlassAppearance.rawValue, forKey: .notchGlassAppearance)
         try container.encode(notchPanelOpacity, forKey: .notchPanelOpacity)

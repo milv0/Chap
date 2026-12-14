@@ -10,10 +10,6 @@ public enum NotchLauncherPolicy {
         topSafeAreaInset > 0
     }
 
-    /// 사용자가 켜면 표시한다. 노치가 없는 Mac에서는 가짜 노치를 그리지 않고,
-    /// 화면 위쪽 가운데의 보이지 않는 구역(`hoverZone`)에 마우스를 올리면 같은 도커가 펼쳐진다.
-    public static func shouldPresent(enabled: Bool) -> Bool { enabled }
-
     /// 노치가 없는 화면에서 쓰는 가짜 노치 폭. 하드웨어 노치 폭을 못 읽을 때의 폴백과 같은 값이라
     /// 도커 실루엣이 같다.
     public static let syntheticNotchWidth: CGFloat = 200

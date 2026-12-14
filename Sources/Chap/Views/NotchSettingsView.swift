@@ -2,21 +2,10 @@ import Cocoa
 import SwiftUI
 
 /// Notch 탭. 노치 런처 전용 설정을 모아 두어 이후 노치 기능이 늘어나도
-/// General이 비대해지지 않는다. 런처가 꺼져 있어도 다음에 쓸 Dock·Notch Strip·Notch Style을 미리 정할 수 있다.
+/// General이 비대해지지 않는다. 도커 모양(Notch Style)과 Notch Glow는 Appearance 탭에 있다.
 struct NotchSettingsView: View {
     @ObservedObject var vm: SettingsViewModel
     let onSave: () -> Void
-
-    /// 연결된 화면 중 하나라도 노치가 있으면 true. 판별 규칙은 ChapCore 정책을 따른다.
-    /// (렌더 도구) 노치가 없는 환경에서도 세부 설정을 그린다.
-    static var previewForcesNotch = false
-
-    private static var hasNotchScreen: Bool {
-        previewForcesNotch
-            || NSScreen.screens.contains { screen in
-                screen.hasNotch
-            }
-    }
 
     /// 실시간 프리뷰용 컨트롤러. 설정 창은 AppDelegate가 소유한 컨트롤러를 빌린다.
     private var notchController: NotchLauncherController? {
@@ -36,27 +25,9 @@ struct NotchSettingsView: View {
         supportsLiquidGlass ? stored : .custom
     }
 
-    private var displayedPanelStyle: NotchPanelStyle {
-        Self.displayedPanelStyle(
-            stored: vm.notchPanelStyle, supportsLiquidGlass: Self.supportsLiquidGlass)
-    }
-
-    private var panelStyleBinding: Binding<NotchPanelStyle> {
-        Binding(
-            get: { displayedPanelStyle },
-            set: { vm.notchPanelStyle = $0 })
-    }
-
-    /// 콘텐츠 박스 배경 기본 프리셋. Mist는 푸른 기가 도는 밝은 회색
-    /// (#E8ECF8)으로, 밝은 배경용 텍스트/아이콘 대비가 자동 적용된다.
-    private static let colorPresets: [(name: String, hex: String)] = [
-        (name: "Black", hex: "#000000"),
-        (name: "Mist", hex: "#E8ECF8"),
-    ]
-
     private func saveAndPreviewNotchIcons() {
         onSave()
-        guard vm.notchLauncherEnabled, !vm.isApplyingImportedConfig else { return }
+        guard !vm.isApplyingImportedConfig else { return }
         notchController?.previewStripIcons()
     }
 
@@ -105,25 +76,12 @@ struct NotchSettingsView: View {
 
     var body: some View {
         SettingsFormPage {
-            Section {
-                SettingsToggleRow(
-                    title: "Show Launchers Under the Notch",
-                    subtitle: Self.hasNotchScreen
-                        ? "Hover the notch to open the dock."
-                        : "No notch here: point at the middle of the menu bar.",
-                    help: "The status bar menu keeps working either way.",
-                    isOn: $vm.notchLauncherEnabled
-                )
-                .onChange(of: vm.notchLauncherEnabled) { _, _ in onSave() }
-            }
-
-            // Notch를 켜기 전에 Dock·Notch Strip·Notch Style을 미리 정할 수 있게 항상 보여 준다.
+            // 노치 런처는 늘 켜져 있다(2.31). 켜고 끄는 줄은 없다.
             // 컨트롤은 세 가지만 쓴다: 켜고 끄는 건 스위치(또는 여럿이면 체크박스), 하나를 고르는 건
             // 세그먼트, 칸 배치만 칸 타일.
             Group {
                 dockSection
                 stripSection
-                styleSection
             }
         }
     }
@@ -233,173 +191,6 @@ extension NotchSettingsView {
         }
     }
 
-    /// 도커 모양(Custom·Glass)과 노치 빛. 빛을 끄면 색·순간 줄은 숨긴다.
-    fileprivate var styleSection: some View {
-        Section {
-            Picker("Style", selection: panelStyleBinding) {
-                if Self.supportsLiquidGlass {
-                    Text("Glass").tag(NotchPanelStyle.glass)
-                }
-                Text("Custom").tag(NotchPanelStyle.custom)
-            }
-            .pickerStyle(.segmented)
-            .onChange(of: vm.notchPanelStyle) { _, _ in
-                notchController?.endOpacityPreview()
-                onSave()
-            }
-
-            if displayedPanelStyle == .glass {
-                glassRows
-            } else {
-                customRows
-            }
-
-            glowRows
-        } header: {
-            SettingsSectionHeader(
-                title: "Notch Style", systemImage: "paintpalette",
-                note: vm.notchLauncherEnabled
-                    ? "Changes preview live under the notch."
-                    : "Ready for the next time you turn the launcher on.")
-        }
-    }
-
-    /// Glass 밝기. 재질은 늘 Regular라 고르지 않는다.
-    @ViewBuilder
-    fileprivate var glassRows: some View {
-        Picker("Glass Appearance", selection: $vm.notchGlassAppearance) {
-            Text("System").tag(NotchGlassAppearance.system)
-            Text("Light").tag(NotchGlassAppearance.light)
-            Text("Dark").tag(NotchGlassAppearance.dark)
-        }
-        .pickerStyle(.segmented)
-        .onChange(of: vm.notchGlassAppearance) { _, _ in
-            onSave()
-            if vm.notchLauncherEnabled && !vm.isApplyingImportedConfig {
-                notchController?.previewGlassAppearance()
-            }
-        }
-        .help("System follows macOS.")
-    }
-
-    /// Custom 패널의 불투명도와 색.
-    @ViewBuilder
-    fileprivate var customRows: some View {
-        LabeledContent("Panel Opacity") {
-            Slider(
-                value: $vm.notchPanelOpacity,
-                in: Config.notchPanelOpacityRange
-            ) { editing in
-                // 드래그 시작 시 패널을 띄워 고정하고, 놓는 순간 고정을 풀고 저장한다.
-                if editing, vm.notchLauncherEnabled {
-                    notchController?.beginOpacityPreview()
-                } else if !editing {
-                    notchController?.endOpacityPreview()
-                    onSave()
-                }
-            }
-            Text("\(Int(vm.notchPanelOpacity * 100))%")
-                .font(.caption)
-                .foregroundColor(DS.textSecondary)
-                .frame(width: 38, alignment: .trailing)
-                .monospacedDigit()
-        }
-        .onChange(of: vm.notchPanelOpacity) { _, newValue in
-            // 드래그 중 실시간 반영.
-            if vm.notchLauncherEnabled && !vm.isApplyingImportedConfig {
-                notchController?.updateOpacityPreview(newValue)
-            }
-        }
-
-        HStack {
-            Text("Panel Color")
-            Spacer()
-            // 기본 프리셋: 검정(노치 연장)과 밝은 Mist(#E8ECF8).
-            ForEach(Self.colorPresets, id: \.hex) { preset in
-                ColorPresetSwatch(
-                    name: preset.name, hex: preset.hex,
-                    isSelected: vm.notchPanelColorHex == preset.hex
-                ) {
-                    vm.notchPanelColorHex = preset.hex
-                }
-            }
-            ColorPicker(
-                "",
-                selection: Binding(
-                    get: { NotchDockStyle.color(fromHex: vm.notchPanelColorHex) },
-                    set: { vm.notchPanelColorHex = NotchDockStyle.hex(from: $0) }
-                ),
-                supportsOpacity: false
-            )
-            .labelsHidden()
-        }
-        .onChange(of: vm.notchPanelColorHex) { _, newValue in
-            onSave()
-            if vm.notchLauncherEnabled && !vm.isApplyingImportedConfig {
-                notchController?.previewCustomColor(newValue)
-            }
-        }
-    }
-
-    /// 노치 빛: 켜기, 색, 그 밖에 한 번 빛나는 순간. 바꾸면 노치 둘레에 한 번 빛내 보인다.
-    @ViewBuilder
-    fileprivate var glowRows: some View {
-        SettingsToggleRow(
-            title: "Notch Glow",
-            subtitle: "Glows when Keep Awake or a timer starts or ends.",
-            help: "The notch glows for a moment when Keep Awake or a timer starts or ends, "
-                + "and the dock glows while you drop files on it. Nothing else changes.",
-            isOn: $vm.notchGlowEnabled
-        )
-        .onChange(of: vm.notchGlowEnabled) { _, isOn in
-            onSave()
-            if isOn { previewGlow() }
-        }
-
-        if vm.notchGlowEnabled {
-            Picker("Glow Color", selection: $vm.notchGlowPalette) {
-                ForEach(NotchGlowPalette.allCases, id: \.self) { palette in
-                    Text(palette.title).tag(palette)
-                }
-            }
-            .pickerStyle(.segmented)
-            .help("Accent flows in shades of your accent color.")
-            .onChange(of: vm.notchGlowPalette) { _, _ in
-                onSave()
-                previewGlow()
-            }
-
-            // Keep Awake·Timer 시작과 끝 말고도 한 번 빛나는 순간들. Timer가 다 되면 늘 빛난다.
-            SettingsRow(
-                title: "Also Glow When",
-                subtitle: "Once, for a moment.",
-                help: "New Files: a screenshot or download lands in a shelf on the notch. "
-                    + "Windows: a launcher puts a window in place. "
-                    + "On the Hour: at the top of every hour. A finished timer always glows."
-            ) {
-                HStack(spacing: 14) {
-                    Toggle("New Files", isOn: $vm.notchGlowArrivals)
-                    Toggle("Windows", isOn: $vm.notchGlowSnaps)
-                    Toggle("On the Hour", isOn: $vm.notchGlowHourly)
-                }
-                .toggleStyle(.checkbox)
-                .fixedSize()
-            }
-            .onChange(of: vm.notchGlowArrivals) { _, _ in onSave() }
-            .onChange(of: vm.notchGlowSnaps) { _, _ in onSave() }
-            .onChange(of: vm.notchGlowHourly) { _, _ in onSave() }
-        }
-    }
-
-    private func previewGlow() {
-        guard vm.notchLauncherEnabled, vm.notchGlowEnabled, !vm.isApplyingImportedConfig
-        else { return }
-        // 실제 순간과 같은 자리에 빛낸다: 도커가 펼쳐져 있으면 검정 띠, 접혀 있으면 노치와 옆 배지.
-        if notchController?.flashStripGlow(palette: vm.notchGlowPalette, moment: .preview) == true {
-            return
-        }
-        NotchBeamFlash.show(palette: vm.notchGlowPalette, around: notchController?.glowOutline())
-    }
 }
 
 /// 고정 선반 칸. 끌어 옮기거나 다른 위젯을 놓을 수 없고, 누르면 켜고 끈다.
@@ -596,31 +387,6 @@ private struct WidgetPaletteChip: View {
                 : "Drag into a slot to place this widget."
         )
         .accessibilityLabel("\(NotchSettingsView.widgetName(widget)) widget")
-    }
-}
-
-/// 콘텐츠 박스 배경 프리셋 스와치. 선택된 프리셋은 액센트 링으로 표시한다.
-private struct ColorPresetSwatch: View {
-    let name: String
-    let hex: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Circle()
-                .fill(NotchDockStyle.color(fromHex: hex))
-                .frame(width: 18, height: 18)
-                .overlay(Circle().strokeBorder(DS.border, lineWidth: 1))
-                .overlay(
-                    Circle()
-                        .strokeBorder(DS.accent, lineWidth: isSelected ? 2 : 0)
-                        .padding(-3)
-                )
-        }
-        .buttonStyle(.plain)
-        .help(name)
-        .accessibilityLabel("\(name) panel color preset")
     }
 }
 

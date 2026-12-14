@@ -16,13 +16,6 @@ struct NotchLauncherPolicyTests {
         #expect(NotchLauncherPolicy.hasNotch(topSafeAreaInset: 0) == false)
     }
 
-    @Test("the toggle alone decides whether the dock is presented")
-    func toggleDecidesPresentation() {
-        // 노치가 없는 Mac도 켜면 쓸 수 있다 (보이지 않는 hover 구역으로 연다).
-        #expect(NotchLauncherPolicy.shouldPresent(enabled: true))
-        #expect(NotchLauncherPolicy.shouldPresent(enabled: false) == false)
-    }
-
     @Test("the black strip is the notch on a notched screen and the menu bar without one")
     func stripInsetFollowsHardware() {
         #expect(NotchLauncherPolicy.stripInset(topSafeAreaInset: 38, menuBarHeight: 24) == 38)

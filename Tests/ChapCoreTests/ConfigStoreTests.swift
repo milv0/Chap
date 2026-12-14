@@ -19,14 +19,13 @@ struct ConfigStoreTests {
         let fixture = try makeTemporaryStore()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let json = #"""
-            {"statusBarIcon":"sparkle-from-the-future","notchLauncherEnabled":true,
+            {"statusBarIcon":"sparkle-from-the-future",
              "sites":[{"name":"Keep","url":"https://keep.example","width":800,"height":600}]}
             """#
         try Data(json.utf8).write(to: URL(fileURLWithPath: fixture.store.configPath))
 
         let config = try fixture.store.load(connectedDisplays: []).config
 
-        #expect(config.notchLauncherEnabled)
         #expect(config.sites.map(\.name) == ["Keep"])
     }
 

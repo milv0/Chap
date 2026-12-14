@@ -4,7 +4,7 @@ import SwiftUI
 // MARK: - Tools Tab
 
 /// Settings > Tools 탭. 노치 없이도 쓰는 기능(⌥ 단축키·메뉴바로 여는 것)의 설정: Center Window, Quick Note,
-/// Cover Screens.
+/// Cover Screens, 그리고 메뉴 막대(물범 꼬리·메뉴 섹션).
 /// 노치에서만 쓰는 기능(Mirror, Screenshots 선반 폴더 등)은 Notch 탭에 둔다. 빈 섹션은 만들지 않는다.
 struct ToolsSettingsView: View {
     static let flushPendingSave = Notification.Name("ChapToolsFlushPendingSave")
@@ -59,6 +59,28 @@ struct ToolsSettingsView: View {
     private func reveal(_ url: URL) {
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         NSWorkspace.shared.open(url)
+    }
+
+    /// 메뉴 섹션 하나의 표시 여부. 끄면 hiddenMenuLaunchTypes에 들어가고 ⌥ 키는 그대로 동작한다.
+    private func menuSectionBinding(_ type: LaunchType) -> Binding<Bool> {
+        Binding(
+            get: { !vm.hiddenMenuLaunchTypes.contains(type) },
+            set: { isShown in
+                if isShown {
+                    vm.hiddenMenuLaunchTypes.remove(type)
+                } else {
+                    vm.hiddenMenuLaunchTypes.insert(type)
+                }
+                onSave()
+            })
+    }
+
+    private static func menuSectionName(_ type: LaunchType) -> String {
+        switch type {
+        case .url: return "URL"
+        case .app: return "App"
+        case .finder: return "Finder"
+        }
     }
 
     var body: some View {
@@ -176,6 +198,32 @@ struct ToolsSettingsView: View {
                         + "Use macOS Lock Screen (⌃⌘Q) to secure your Mac.")
             }
 
+            Section {
+                SettingsToggleRow(
+                    title: "Wag With CPU",
+                    subtitle: "The busier your Mac, the faster Chap's tail.",
+                    help: "Checks CPU and memory every 2 seconds. Chap rests below 10% CPU "
+                        + "unless memory is nearly full. "
+                        + "No permission needed; nothing is recorded.",
+                    isOn: $vm.statusBarSealCPU
+                )
+                .onChange(of: vm.statusBarSealCPU) { _, _ in onSave() }
+
+                SettingsRow(
+                    title: "Menu Sections",
+                    subtitle: "Hidden sections stay launchable with their ⌥ keys."
+                ) {
+                    HStack(spacing: 14) {
+                        ForEach(LaunchType.allCases, id: \.self) { type in
+                            Toggle(Self.menuSectionName(type), isOn: menuSectionBinding(type))
+                        }
+                    }
+                    .toggleStyle(.checkbox)
+                    .fixedSize()
+                }
+            } header: {
+                SettingsSectionHeader(title: "Menu Bar", systemImage: "menubar.rectangle")
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: Self.flushPendingSave)) { _ in
             commitMessage()

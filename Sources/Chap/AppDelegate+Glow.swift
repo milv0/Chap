@@ -4,10 +4,10 @@ import Cocoa
 
 extension AppDelegate {
     /// 노치를 한 번 빛낸다(Keep Awake·Timer 시작과 끝, Timer가 다 됨, 새 파일, 창이 제자리에 맞춰짐).
-    /// Notch Glow·노치 런처가 켜져 있고 가림막이 없을 때만. 새 파일·창 맞춤은 각각 따로 끌 수 있다.
+    /// Notch Glow가 켜져 있고 가림막이 없을 때만. 새 파일·창 맞춤은 각각 따로 끌 수 있다.
     /// 도커가 펼쳐져 있으면 도커가 노치를 덮으므로 도커 위쪽 검정 띠 테두리를 두르고, 접혀 있으면 노치와 옆 배지를 두른다.
     func flashNotchGlow(_ moment: NotchGlowMoment) {
-        guard !isRunningTests, config.notchGlowEnabled, config.notchLauncherEnabled,
+        guard !isRunningTests, config.notchGlowEnabled,
             !coverScreensController.isOn
         else { return }
         switch moment {
@@ -35,7 +35,7 @@ extension AppDelegate {
         hourlyGlowTimer?.cancel()
         hourlyGlowTimer = nil
         let enabled =
-            config.notchGlowEnabled && config.notchGlowHourly && config.notchLauncherEnabled
+            config.notchGlowEnabled && config.notchGlowHourly
             && NotchLauncherController.notchScreen() != nil
         guard enabled else {
             stopHourlyGlowObservers()
@@ -92,7 +92,7 @@ extension AppDelegate {
     func refreshArrivalWatchers() {
         guard !isRunningTests else { return }
         let watches =
-            config.notchGlowEnabled && config.notchGlowArrivals && config.notchLauncherEnabled
+            config.notchGlowEnabled && config.notchGlowArrivals
             && NotchLauncherController.notchScreen() != nil
         let placed = Set(config.notchWidgets)
         screenshotFolderWatcher = folderWatcher(

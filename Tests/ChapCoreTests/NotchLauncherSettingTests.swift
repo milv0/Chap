@@ -19,35 +19,13 @@ struct NotchLauncherSettingTests {
                 stored: .glass, supportsLiquidGlass: true) == .glass)
     }
 
-    @Test("defaults to off when the key is missing")
-    func defaultsToOffWhenMissing() throws {
-        let config = try decodeConfig(#"{"sites": []}"#)
+    @Test("a legacy launcher toggle is ignored and not written back")
+    func legacyLauncherToggleIsDropped() throws {
+        let config = try decodeConfig(#"{"notchLauncherEnabled": false, "sites": []}"#)
 
-        #expect(config.notchLauncherEnabled == false)
-    }
+        let encoded = String(decoding: try JSONEncoder().encode(config), as: UTF8.self)
 
-    @Test("decodes an explicit enabled value")
-    func decodesExplicitValue() throws {
-        let config = try decodeConfig(#"{"notchLauncherEnabled": true, "sites": []}"#)
-
-        #expect(config.notchLauncherEnabled)
-    }
-
-    @Test("a wrong value type falls back to off instead of failing")
-    func wrongTypeFallsBackToOff() throws {
-        let config = try decodeConfig(#"{"notchLauncherEnabled": "yes", "sites": []}"#)
-
-        #expect(config.notchLauncherEnabled == false)
-    }
-
-    @Test("round-trips through encoding")
-    func roundTripsThroughEncoding() throws {
-        let original = Config(notchLauncherEnabled: true, sites: [])
-
-        let decoded = try JSONDecoder().decode(
-            Config.self, from: try JSONEncoder().encode(original))
-
-        #expect(decoded.notchLauncherEnabled)
+        #expect(!encoded.contains("notchLauncherEnabled"))
     }
 
     @Test("style defaults to Custom when the key is missing")

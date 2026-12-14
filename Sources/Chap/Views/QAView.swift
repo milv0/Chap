@@ -114,7 +114,7 @@ struct QAView: View {
                 ),
                 (
                     "다른 컴퓨터로 설정을 옮기려면?",
-                    "Settings → General 아래 More → Export…로 Launchers·General·Notch·Tools 설정을 JSON 파일에 저장하고, 다른 컴퓨터에서 Import하면 됩니다. JSON 파일을 설정 창에 드래그앤드랍해도 됩니다. 저장하지 않은 변경이 있으면 덮어쓰기 전에 확인합니다."
+                    "Settings → General 아래 More → Export…로 Launchers·General·Appearance·Notch·Tools 설정을 JSON 파일에 저장하고, 다른 컴퓨터에서 Import하면 됩니다. JSON 파일을 설정 창에 드래그앤드랍해도 됩니다. 저장하지 않은 변경이 있으면 덮어쓰기 전에 확인합니다."
                 ),
             ]
         ),
@@ -156,7 +156,7 @@ struct QAView: View {
                 ),
                 (
                     "Chap의 색을 바꿀 수 있나요?",
-                    "네. Settings → General → Accent Color에서 일곱 색 중 하나를 고르세요(기본은 블루. 크림슨은 경고용 빨강과 헷갈리지 않게 더 깊은 빨강입니다). 버튼·선택 표시·노치 아이콘·Keep Awake 다이얼과 상태바 아이콘이 그 색을 씁니다. Notch Glow를 Accent로 두면 빛도 그 색 계열로 흐릅니다. 물범과 물 색, 앱 아이콘, Colorful 빛은 그대로입니다."
+                    "네. Settings → Appearance → Accent Color에서 일곱 색 중 하나를 고르세요(기본은 블루. 크림슨은 경고용 빨강과 헷갈리지 않게 더 깊은 빨강입니다). 버튼·선택 표시·노치 아이콘·Keep Awake 다이얼과 상태바 아이콘이 그 색을 씁니다. Notch Glow를 Accent로 두면 빛도 그 색 계열로 흐릅니다. 물범과 물 색, 앱 아이콘, Colorful 빛은 그대로입니다."
                 ),
                 (
                     "앱을 완전히 삭제하려면?",
@@ -176,8 +176,8 @@ struct QAView: View {
             "노치 런처 & Chap Drop",
             [
                 (
-                    "노치 런처는 어떻게 켜나요?",
-                    "Settings → Notch에서 켤 수 있습니다. 하드웨어 노치가 있는 MacBook에서는 노치에 마우스를 올리세요. 노치가 없는 Mac에서는 메뉴 막대 위쪽 가운데에 포인터를 두면 같은 도커가 열립니다(열기 전에는 그 자리에 아무 창도 없어 메뉴 막대 클릭을 가리지 않습니다). 꺼진 동안에도 Slots·아이콘·Notch Style을 미리 정할 수 있습니다. 기존 상태바 메뉴와 Option 단축키는 어느 쪽에서든 그대로 동작합니다."
+                    "노치 런처는 어떻게 여나요?",
+                    "늘 켜져 있어 따로 켤 필요가 없습니다. 노치에 마우스를 올리면 열립니다. 노치가 없는 Mac에서는 메뉴 막대 위쪽 가운데에 포인터를 두면 같은 도커가 열립니다(열기 전에는 그 자리에 아무 창도 없어 메뉴 막대 클릭을 가리지 않습니다). 칸과 띠 아이콘은 Settings → Notch, 모양과 빛은 Settings → Appearance에서 정합니다. 상태바 메뉴와 Option 단축키도 그대로 동작합니다."
                 ),
                 (
                     "노치 왼쪽의 물범은 뭔가요?",
@@ -197,7 +197,7 @@ struct QAView: View {
                 ),
                 (
                     "메뉴 막대 물범이 꼬리를 흔들어요.",
-                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다. 2초마다 CPU만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 한가할 때는 느리게, Mac이 아주 바쁠 때(75% 이상)만 가장 빠르게 몸을 들썩입니다. Settings → General → Menu Bar에서 물범 아이콘을 고른 뒤 켜고 끌 수 있습니다."
+                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다. 2초마다 CPU만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 한가할 때는 느리게, Mac이 아주 바쁠 때(75% 이상)만 가장 빠르게 몸을 들썩입니다. Settings → Tools → Menu Bar에서 물범 아이콘을 고른 뒤 켜고 끌 수 있습니다."
                 ),
                 (
                     "Quick Note는 언제 저장되나요?",
@@ -225,7 +225,7 @@ struct QAView: View {
                 ),
                 (
                     "노치가 빛나는 건 뭔가요?",
-                    "Notch Glow입니다. Keep Awake나 타이머가 시작하고 끝날 때 노치 둘레가 한 번 빛나고, 타이머가 다 되면 더 밝고 길게 빛납니다. 계속 켜져 있지는 않습니다. Also Glow When에서 노치에 놓인 선반에 새 스크린샷·다운로드가 들어올 때(New Files)와 런처가 창을 제자리에 맞출 때(Windows)도 한 번 빛나게 할 수 있습니다. 파일을 노치로 끌어오는 동안 도커 테두리가 빛납니다. Settings → Notch → Notch Style의 Notch Glow 스위치로 끄고, Glow Color에서 Colorful(여러 색)과 Accent(대표 색) 중에서 고를 수 있습니다. 노치 런처가 켜져 있을 때만 나오고, 손쉬운 사용의 동작 줄이기를 켜면 나오지 않습니다."
+                    "Notch Glow입니다. Keep Awake나 타이머가 시작하고 끝날 때 노치 둘레가 한 번 빛나고, 타이머가 다 되면 더 밝고 길게 빛납니다. 계속 켜져 있지는 않습니다. Also Glow When에서 노치에 놓인 선반에 새 스크린샷·다운로드가 들어올 때(New Files)와 런처가 창을 제자리에 맞출 때(Windows)도 한 번 빛나게 할 수 있습니다. 파일을 노치로 끌어오는 동안 도커 테두리가 빛납니다. Settings → Appearance → Notch Glow의 스위치로 끄고, Glow Color에서 Colorful(여러 색)과 Accent(대표 색) 중에서 고를 수 있습니다. 손쉬운 사용의 동작 줄이기를 켜면 나오지 않습니다."
                 ),
                 (
                     "Chap Drop은 어떻게 쓰나요?",
@@ -262,7 +262,7 @@ struct QAView: View {
                 ),
                 (
                     "켜고 끌 때 화면 가운데에 뜨는 물범은 뭔가요?",
-                    "세션이 시작·종료(수동 해제 또는 자동 만료)될 때마다 잠깐 표시되는 알림입니다. Chap(물범)이 켤 때는 깨어서 꼬리를 들고, 끌 때는 눈을 감고 z를 띄웁니다. 노치가 있는 내장 화면 가운데에만 뜹니다. 짧은 알림음도 함께 재생되며, 활성 중에는 상태바 아이콘도 대표 색(Settings → General → Accent Color)으로 바뀝니다."
+                    "세션이 시작·종료(수동 해제 또는 자동 만료)될 때마다 잠깐 표시되는 알림입니다. Chap(물범)이 켤 때는 깨어서 꼬리를 들고, 끌 때는 눈을 감고 z를 띄웁니다. 노치가 있는 내장 화면 가운데에만 뜹니다. 짧은 알림음도 함께 재생되며, 활성 중에는 상태바 아이콘도 대표 색(Settings → Appearance → Accent Color)으로 바뀝니다."
                 ),
                 (
                     "자리 비울 때 화면을 가릴 수 있나요?",
@@ -274,7 +274,7 @@ struct QAView: View {
                 ),
                 (
                     "메뉴에 있는 사이트 목록을 줄이고 싶어요.",
-                    "Settings → General → Menu Bar에서 URL/App/Finder 칩을 클릭해 원하는 타입의 메뉴 섹션을 숨길 수 있습니다."
+                    "Settings → Tools → Menu Bar의 Menu Sections에서 URL/App/Finder 체크를 끄면 그 타입의 메뉴 섹션을 숨길 수 있습니다."
                 ),
                 (
                     "섹션을 숨기면 그 사이트들은 단축키로도 실행 안 되나요?",
@@ -391,7 +391,7 @@ struct QAView: View {
                 ),
                 (
                     "How do I transfer settings to another computer?",
-                    "Use Settings → General → More → Export… to save your Launchers, General, Notch, and Tools settings as JSON, then Import it on the other computer. You can also drag and drop a .json file onto Settings. Chap asks before replacing unsaved changes."
+                    "Use Settings → General → More → Export… to save your Launchers, General, Appearance, Notch, and Tools settings as JSON, then Import it on the other computer. You can also drag and drop a .json file onto Settings. Chap asks before replacing unsaved changes."
                 ),
             ]
         ),
@@ -433,7 +433,7 @@ struct QAView: View {
                 ),
                 (
                     "Can I change Chap's color?",
-                    "Yes. Pick one of seven colors in Settings → General → Accent Color (blue is the default; crimson is a deeper red so it never looks like a warning). Buttons, selections, notch icons, the Keep Awake dial, and the status bar icon use it. With Notch Glow set to Accent, the glow flows in shades of it too. The seal and its water, the app icon, and the Colorful glow keep their own colors."
+                    "Yes. Pick one of seven colors in Settings → Appearance → Accent Color (blue is the default; crimson is a deeper red so it never looks like a warning). Buttons, selections, notch icons, the Keep Awake dial, and the status bar icon use it. With Notch Glow set to Accent, the glow flows in shades of it too. The seal and its water, the app icon, and the Colorful glow keep their own colors."
                 ),
                 (
                     "How do I completely uninstall?",
@@ -453,8 +453,8 @@ struct QAView: View {
             "Notch Launcher & Chap Drop",
             [
                 (
-                    "How do I enable the Notch Launcher?",
-                    "Open Settings → Notch. On a MacBook with a notch, hover the notch to open it. It also works on a Mac without a notch: point at the top middle of the menu bar and the same dock opens (nothing is drawn there until you do, so the menu bar stays clear). You can set up Slots, icons, and Notch Style while the launcher is off. The classic status menu and Option shortcuts keep working either way."
+                    "How do I open the Notch Launcher?",
+                    "It is always on, so there is nothing to turn on. Hover the notch to open it. On a Mac without a notch, point at the top middle of the menu bar and the same dock opens (nothing is drawn there until you do, so the menu bar stays clear). Set up slots and strip icons in Settings → Notch, and the look and glow in Settings → Appearance. The classic status menu and Option shortcuts keep working too."
                 ),
                 (
                     "Who is the seal on the left of the notch?",
@@ -474,7 +474,7 @@ struct QAView: View {
                 ),
                 (
                     "The seal in the menu bar is wagging its tail.",
-                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU. It checks only CPU, every 2 seconds, needs no permission, and records nothing. It moves slowly when your Mac is quiet and fastest only when it's very busy (75% and up). With the seal icon picked, turn it on or off in Settings → General → Menu Bar."
+                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU. It checks only CPU, every 2 seconds, needs no permission, and records nothing. It moves slowly when your Mac is quiet and fastest only when it's very busy (75% and up). With the seal icon picked, turn it on or off in Settings → Tools → Menu Bar."
                 ),
                 (
                     "When does Quick Note save?",
@@ -502,7 +502,7 @@ struct QAView: View {
                 ),
                 (
                     "Why does the notch glow?",
-                    "That's Notch Glow. The notch glows once when Keep Awake or a timer starts or ends, a little brighter and longer when a timer finishes. It doesn't stay lit. Under Also Glow When, it can also light up once when a new screenshot or download lands in a shelf on the notch (New Files) or a launcher puts a window in place (Windows), and the dock glows while you drag files onto it. Turn it off with the Notch Glow switch in Settings → Notch → Notch Style, and pick Colorful or Accent under Glow Color. It shows only while the Notch Launcher is on, and not when Reduce Motion is on."
+                    "That's Notch Glow. The notch glows once when Keep Awake or a timer starts or ends, a little brighter and longer when a timer finishes. It doesn't stay lit. Under Also Glow When, it can also light up once when a new screenshot or download lands in a shelf on the notch (New Files) or a launcher puts a window in place (Windows), and the dock glows while you drag files onto it. Turn it off with the switch in Settings → Appearance → Notch Glow, and pick Colorful or Accent under Glow Color. It doesn't show when Reduce Motion is on."
                 ),
                 (
                     "How does Chap Drop work?",
@@ -539,7 +539,7 @@ struct QAView: View {
                 ),
                 (
                     "What is the seal that briefly appears in the middle of the screen?",
-                    "It's a short overlay shown whenever a session starts or ends (manually or by expiring). Chap is awake with its tail up when a session starts and asleep with a z when it ends, along with a subtle sound. It appears in the middle of the built-in display with the notch, and nowhere else. While active, Chap also turns the status bar icon your accent color (Settings → General → Accent Color)."
+                    "It's a short overlay shown whenever a session starts or ends (manually or by expiring). Chap is awake with its tail up when a session starts and asleep with a z when it ends, along with a subtle sound. It appears in the middle of the built-in display with the notch, and nowhere else. While active, Chap also turns the status bar icon your accent color (Settings → Appearance → Accent Color)."
                 ),
                 (
                     "Can I cover my screens while I step away?",
@@ -551,7 +551,7 @@ struct QAView: View {
                 ),
                 (
                     "How do I shorten the menu's site list?",
-                    "In Settings → General → Menu Bar, click the URL/App/Finder chips to hide that launch type's section from the menu."
+                    "In Settings → Tools → Menu Bar, uncheck URL, App, or Finder under Menu Sections to hide that launch type's section from the menu."
                 ),
                 (
                     "If I hide a section, do those sites lose their shortcuts too?",

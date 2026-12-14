@@ -43,7 +43,7 @@
 | I12 | 관리 창(Settings/QA/Welcome) 전부 닫히면 activation policy를 `.accessory`로 복원 | Dock 아이콘이 계속 남는다 |
 | I13 | 글로벌 단축키는 `RegisterEventHotKey`로 **정확한 Option 조합만** 등록. 전체 keyDown event tap 금지 | Chap 메인 스레드 정체가 일반 키 입력 전달을 막는다 |
 | I14 | URL 창 재사용은 해당 launchable이 **현재 Chap/Chrome 세션에서 직접 만든 window ID 1개**만 활성화·리사이즈. 사용자 탭 URL 검색과 focused 창 폴백은 금지 | 다른 Chrome 작업 창이 이동된다 |
-| I15 | 노치 런처는 상태바 NSMenu를 대체하지 않는 opt-in 표면. 토글 off에서도 메뉴·Option 단축키 유지 | 노치 없는 Mac에서 핵심 기능을 잃는다 |
+| I15 | 노치 런처는 늘 켜져 있지만(2.31부터 끄는 설정 없음) 상태바 NSMenu를 대체하지 않는다. 메뉴·Option 단축키는 노치와 무관하게 늘 동작 | 노치 없는 Mac이나 노치 창이 막힌 상황에서 핵심 기능을 잃는다 |
 | I16 | 노치 없는 화면에서는 상단에 **창을 띄우지 않는다**(hover는 마우스 위치 폴링, Drop 배지 없음) | 메뉴 막대를 가리고 그 자리의 클릭을 삼킨다 |
 | I17 | Chap Drop 복사·삭제·폴더 스캔·썸네일 디코딩은 메인 스레드에서 실행하지 않는다 | 큰 파일/복잡한 Desktop에서 UI가 멈춘다 |
 | I18 | Glass 상단 띠는 하드웨어 노치와 합쳐지는 순검정, 콘텐츠만 Liquid Glass. macOS 26 미만은 Custom 검정 폴백 | 노치 실루엣이 끊기거나 콘텐츠가 투명해진다 |

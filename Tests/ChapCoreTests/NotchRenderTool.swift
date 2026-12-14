@@ -315,23 +315,17 @@ struct NotchRenderTool {
         }
     }
 
-    /// Settings → Notch 화면을 그린다 (라이트·다크). 노치가 없는 Mac에서도 세부 설정까지 보이도록
-    /// `previewForcesNotch`를 켠다.
+    /// Settings → Notch 화면을 그린다 (라이트·다크).
     @Test("render the Notch settings", .enabled(if: NotchRenderTool.outputDirectory != nil))
     func renderNotchSettings() throws {
         let directory = URL(fileURLWithPath: try #require(Self.outputDirectory), isDirectory: true)
         let config = (try? ConfigStore().load(connectedDisplays: []).config) ?? .default
-        NotchSettingsView.previewForcesNotch = true
-        defer { NotchSettingsView.previewForcesNotch = false }
         let cases = [
-            ("settings-notch-light", ColorScheme.light, true),
-            ("settings-notch-dark", ColorScheme.dark, true),
-            ("settings-notch-off", ColorScheme.light, false),
+            ("settings-notch-light", ColorScheme.light),
+            ("settings-notch-dark", ColorScheme.dark),
         ]
-        for (name, scheme, enabled) in cases {
-            var forced = config
-            forced.notchLauncherEnabled = enabled
-            let vm = SettingsViewModel(config: forced)
+        for (name, scheme) in cases {
+            let vm = SettingsViewModel(config: config)
             let view = NotchSettingsView(vm: vm, onSave: {})
                 .frame(width: 600, height: 720)
                 .environment(\.colorScheme, scheme)
@@ -348,6 +342,7 @@ struct NotchRenderTool {
             ("settings-full-launchers-light", "launchables", .light),
             ("settings-full-launchers-dark", "launchables", .dark),
             ("settings-full-general", "general", .light),
+            ("settings-full-appearance", "appearance", .light),
             ("settings-full-notch", "notch", .light),
             ("settings-full-tools", "tools", .light),
         ]
@@ -361,10 +356,10 @@ struct NotchRenderTool {
             try Self.renderPNG(full).write(
                 to: directory.appendingPathComponent("\(name).png"))
         }
-        // 대표 색을 보라로 바꾼 General.
+        // 대표 색을 보라로 바꾼 Appearance.
         DS.accentChoice = .purple
         defer { DS.accentChoice = .default }
-        SettingsView.previewTab = "general"
+        SettingsView.previewTab = "appearance"
         var purple = config
         purple.accentColor = .purple
         let accented = SettingsView(
@@ -373,7 +368,7 @@ struct NotchRenderTool {
         .frame(width: SettingsView.minimumSize.width, height: SettingsView.minimumSize.height)
         .environment(\.colorScheme, .light)
         try Self.renderPNG(accented).write(
-            to: directory.appendingPathComponent("settings-full-general-purple.png"))
+            to: directory.appendingPathComponent("settings-full-appearance-purple.png"))
     }
 
     /// 실제 Settings 창(제목 막대 안의 표준 설정 툴바 포함)을 그린다. 툴바는 창 테두리가 그리므로

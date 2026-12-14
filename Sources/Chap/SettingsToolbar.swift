@@ -7,6 +7,7 @@ import Combine
 enum SettingsTab: String, Hashable, CaseIterable {
     case launchables
     case general
+    case appearance
     case notch
     case tools
 
@@ -14,6 +15,7 @@ enum SettingsTab: String, Hashable, CaseIterable {
         switch self {
         case .launchables: return "Launchers"
         case .general: return "General"
+        case .appearance: return "Appearance"
         case .notch: return "Notch"
         case .tools: return "Tools"
         }
@@ -23,6 +25,7 @@ enum SettingsTab: String, Hashable, CaseIterable {
         switch self {
         case .launchables: return "square.grid.2x2"
         case .general: return "gearshape"
+        case .appearance: return "paintpalette"
         case .notch: return "macbook"
         case .tools: return "wand.and.stars"
         }

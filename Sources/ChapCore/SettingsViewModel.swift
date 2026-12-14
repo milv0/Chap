@@ -13,7 +13,6 @@ public struct SettingsPayload {
     public var statusBarSealCPU: Bool { config.statusBarSealCPU }
     public var accentColor: AccentColorChoice { config.accentColor }
     public var hiddenMenuLaunchTypes: Set<LaunchType> { config.hiddenMenuLaunchTypes }
-    public var notchLauncherEnabled: Bool { config.notchLauncherEnabled }
     public var notchPanelStyle: NotchPanelStyle { config.notchPanelStyle }
     public var notchGlassAppearance: NotchGlassAppearance { config.notchGlassAppearance }
     public var notchPanelOpacity: Double { config.notchPanelOpacity }
@@ -42,7 +41,6 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var statusBarSealCPU: Bool
     @Published public var accentColor: AccentColorChoice
     @Published public var hiddenMenuLaunchTypes: Set<LaunchType>
-    @Published public var notchLauncherEnabled: Bool
     @Published public var notchPanelStyle: NotchPanelStyle
     @Published public var notchGlassAppearance: NotchGlassAppearance
     @Published public var notchPanelOpacity: Double
@@ -68,7 +66,6 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalStatusBarSealCPU: Bool
     @Published public var originalAccentColor: AccentColorChoice
     @Published public var originalHiddenMenuLaunchTypes: Set<LaunchType>
-    @Published public var originalNotchLauncherEnabled: Bool
     @Published public var originalNotchPanelStyle: NotchPanelStyle
     @Published public var originalNotchGlassAppearance: NotchGlassAppearance
     @Published public var originalNotchPanelOpacity: Double
@@ -100,7 +97,6 @@ public final class SettingsViewModel: ObservableObject {
             || statusBarSealCPU != originalStatusBarSealCPU
             || accentColor != originalAccentColor
             || hiddenMenuLaunchTypes != originalHiddenMenuLaunchTypes
-            || notchLauncherEnabled != originalNotchLauncherEnabled
             || notchPanelStyle != originalNotchPanelStyle
             || notchGlassAppearance != originalNotchGlassAppearance
             || notchPanelOpacity != originalNotchPanelOpacity
@@ -130,7 +126,6 @@ public final class SettingsViewModel: ObservableObject {
         statusBarSealCPU = config.statusBarSealCPU
         accentColor = config.accentColor
         hiddenMenuLaunchTypes = config.hiddenMenuLaunchTypes
-        notchLauncherEnabled = config.notchLauncherEnabled
         notchPanelStyle = config.notchPanelStyle
         notchGlassAppearance = config.notchGlassAppearance
         notchPanelOpacity = config.notchPanelOpacity
@@ -167,7 +162,6 @@ public final class SettingsViewModel: ObservableObject {
         originalStatusBarSealCPU = statusBarSealCPU
         originalAccentColor = accentColor
         originalHiddenMenuLaunchTypes = hiddenMenuLaunchTypes
-        originalNotchLauncherEnabled = notchLauncherEnabled
         originalNotchPanelStyle = notchPanelStyle
         originalNotchGlassAppearance = notchGlassAppearance
         originalNotchPanelOpacity = notchPanelOpacity
@@ -224,7 +218,6 @@ public final class SettingsViewModel: ObservableObject {
             statusBarSealCPU: statusBarSealCPU,
             accentColor: accentColor,
             hiddenMenuLaunchTypes: hiddenMenuLaunchTypes,
-            notchLauncherEnabled: notchLauncherEnabled,
             notchPanelStyle: notchPanelStyle,
             notchGlassAppearance: notchGlassAppearance,
             notchPanelOpacity: notchPanelOpacity,
@@ -264,7 +257,6 @@ public final class SettingsViewModel: ObservableObject {
             statusBarSealCPU: config.statusBarSealCPU,
             accentColor: config.accentColor,
             hiddenMenuLaunchTypes: config.hiddenMenuLaunchTypes,
-            notchLauncherEnabled: config.notchLauncherEnabled,
             notchPanelStyle: config.notchPanelStyle,
             notchGlassAppearance: config.notchGlassAppearance,
             notchPanelOpacity: config.notchPanelOpacity,
@@ -293,7 +285,6 @@ public final class SettingsViewModel: ObservableObject {
         statusBarSealCPU: Bool = false,
         accentColor: AccentColorChoice = .default,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
-        notchLauncherEnabled: Bool = false,
         notchPanelStyle: NotchPanelStyle = .custom,
         notchGlassAppearance: NotchGlassAppearance = .system,
         notchPanelOpacity: Double = Config.notchPanelOpacityDefault,
@@ -321,7 +312,6 @@ public final class SettingsViewModel: ObservableObject {
         self.statusBarSealCPU = statusBarSealCPU
         self.accentColor = accentColor
         self.hiddenMenuLaunchTypes = hiddenMenuLaunchTypes
-        self.notchLauncherEnabled = notchLauncherEnabled
         self.notchPanelStyle = notchPanelStyle
         self.notchGlassAppearance = notchGlassAppearance
         self.notchPanelOpacity = notchPanelOpacity
@@ -349,7 +339,6 @@ public final class SettingsViewModel: ObservableObject {
         self.originalStatusBarSealCPU = statusBarSealCPU
         self.originalAccentColor = accentColor
         self.originalHiddenMenuLaunchTypes = hiddenMenuLaunchTypes
-        self.originalNotchLauncherEnabled = notchLauncherEnabled
         self.originalNotchPanelStyle = notchPanelStyle
         self.originalNotchGlassAppearance = notchGlassAppearance
         self.originalNotchPanelOpacity = notchPanelOpacity

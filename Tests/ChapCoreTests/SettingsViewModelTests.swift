@@ -67,12 +67,6 @@ struct SettingsViewModelTests {
         #expect(vm.hasChanges == true)
     }
 
-    @Test func hasChangesDetectsNotchLauncherToggle() {
-        let vm = SettingsViewModel(sites: baseSites, notchLauncherEnabled: false)
-        vm.notchLauncherEnabled = true
-        #expect(vm.hasChanges == true)
-    }
-
     @Test func hasChangesDetectsNotchPanelStyleChange() {
         let vm = SettingsViewModel(sites: baseSites, notchPanelStyle: .custom)
         vm.notchPanelStyle = .glass
@@ -177,7 +171,6 @@ struct SettingsViewModelTests {
         let vm = SettingsViewModel(
             sites: baseSites,
             hiddenMenuLaunchTypes: [.finder],
-            notchLauncherEnabled: true,
             notchPanelStyle: .glass,
             notchGlassAppearance: .dark,
             notchPanelOpacity: 0.8,
@@ -187,7 +180,6 @@ struct SettingsViewModelTests {
         let config = SettingsConfigTransfer.exportConfigValue(vm: vm)
 
         #expect(config.hiddenMenuLaunchTypes == [.finder])
-        #expect(config.notchLauncherEnabled)
         #expect(config.notchPanelStyle == .glass)
         #expect(config.notchGlassAppearance == .dark)
         #expect(config.notchPanelOpacity == 0.8)
@@ -200,7 +192,7 @@ struct SettingsViewModelTests {
         let vm = SettingsViewModel(sites: baseSites)
         let imported = Config(
             showGuideWindow: false, launchAtLogin: true, optionShortcutsEnabled: false,
-            hiddenMenuLaunchTypes: [.finder], notchLauncherEnabled: true,
+            hiddenMenuLaunchTypes: [.finder],
             notchPanelStyle: .glass, notchGlassAppearance: .dark,
             notchPanelOpacity: 0.7, notchPanelColorHex: "#123456",
             notchMirrorEnabled: false, notchQuickNoteEnabled: false,
@@ -221,14 +213,12 @@ struct SettingsViewModelTests {
     @Test func globalsConfigUsesSavedSitesAndCurrentGlobalValues() {
         let vm = SettingsViewModel(sites: baseSites)
         vm.sites[0].name = ""
-        vm.notchLauncherEnabled = true
         vm.coverScreensMessage = "Back soon"
 
         let config = vm.globalsConfig
 
         #expect(config.sites == vm.originalSites)
         #expect(config.sites[0].name == baseSites[0].name)
-        #expect(config.notchLauncherEnabled)
         #expect(config.coverScreensMessage == "Back soon")
         #expect(validateConfig(config).isValid)
         #expect(vm.sites[0].name.isEmpty)
@@ -237,7 +227,6 @@ struct SettingsViewModelTests {
     @Test func markGlobalsSavedClearsNotchChangesButPreservesSiteDraft() {
         let vm = SettingsViewModel(sites: baseSites)
         vm.sites[0].name = "Unsaved Site Draft"
-        vm.notchLauncherEnabled = true
         vm.notchPanelStyle = .glass
         vm.notchGlassAppearance = .dark
         vm.notchPanelOpacity = 0.8
@@ -246,7 +235,6 @@ struct SettingsViewModelTests {
 
         vm.markGlobalsSaved()
 
-        #expect(vm.originalNotchLauncherEnabled)
         #expect(vm.originalNotchPanelStyle == .glass)
         #expect(vm.originalNotchGlassAppearance == .dark)
         #expect(vm.originalNotchPanelOpacity == 0.8)
