@@ -127,7 +127,7 @@ Apple 공식 API는 연속 강도를 제공하지 않고 `Glass.clear`와
 
 `resolvedMaterial` 정책은 더 이상 없다. 렌더러(`glassMaterialProvider`)는
 `config.notchGlassMaterial`을 직접 전달하고, Settings의 Glass 줄은
-Glass 스타일일 때 밝기(System/Light/Dark 아이콘 셋)와 재질(Clear/Regular) 피커를 각각 한 줄로 보여준다.
+Glass 스타일일 때 재질(Clear/Regular)과 밝기(System/Light/Dark) 세그먼트를 각각 한 줄로 보여준다.
 
 노치 UI는 Settings와 별도 `NSPanel`이므로 SwiftUI `colorScheme`만 바꾸지 않고
 패널 자체에 appearance를 적용한다. Settings에서 재질 또는 appearance를 바꾸면
@@ -210,7 +210,7 @@ Workspaces 칸(뒤에 Layouts, 2.23에서 없앰)은 Apps(이미 Apps가 있으�
 **선반 칸 고정**: 앞 두 칸은 선반 자리로 주인이 정해져 있다. 1번 칸 Screenshots, 2번 칸 Downloads
 (`NotchWidget.shelfSlots`, `fits(slot:)`). 다른 위젯은 3~6번 칸에만 놓인다. 선반은 접으면 검정 띠 **왼쪽** 아이콘이
 되므로 펼쳐지는 자리도 늘 맨 왼쪽이어야 아이콘과 칸이 같은 쪽에 있다. 설정 화면 순서는 Slots(Screenshots·Downloads의 잠금 표시를 포함해 실제 순서대로 붙인 단일 6칸 rail, 아래에 아직 안 놓은 위젯만 한 줄),
-Notch Icons 행(설명 왼쪽, Mirror·Quick Note·Cover Screens 64×34 아이콘 선택 버튼 오른쪽, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기)과 Screenshot Folder 행을 제목 없는 한 묶음으로, Notch Style(Custom/Glass·재질·밝기, 노치 도커 패널에만 적용되므로 General이 아닌 Notch에 둔다)이다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
+Dock(Slots rail·CPU & Memory·Screenshot Folder), Notch Strip(Show Icons 한 줄에 Mirror·Quick Note·Cover Screens 체크박스, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기), Notch Style(Custom/Glass·재질·밝기, 노치 도커 패널에만 적용되므로 General이 아닌 Notch에 둔다)이다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
 달린 켜기/끄기 버튼이라 끌어 옮기거나 서로 바꾸거나 다른 위젯을 놓을 수 없고, 팔레트에도 선반이 없다. 이전 배치는 읽을
 때 선반을 고정 칸으로 옮기고 나머지 순서(빈 칸 포함)는 그대로 둔다(`normalizedSlots`). 기본 배치(처음 받은 사람)는 Screenshots · Downloads · Apps · To-do · Keep Awake · Launchers로 여섯 칸을 모두 채운다(`NotchWidget.defaultSlots`).
 Downloads 칸이 기본으로 놓이므로 노치 런처를 켜고 처음 열 때 macOS가 다운로드 폴더 접근을 한 번 묻는다.
@@ -235,7 +235,7 @@ Drop 상자(또는 배지) 오른쪽으로 `stripToolPitch`(28pt) 간격, 순서
 - **Cover Screens**(`NotchCoverScreensStripButton`, `moon.fill`): 누르면 도커를 접고 가림막을 친다(메뉴바 항목과 같은 경로).
   가림막이 노치까지 덮으므로 끄는 것은 이 아이콘이 아니라 ⌥ 한 번(또는 아무 키 10연타)이다. 이미 켜져 있으면 무시한다.
   걷고 돌아오면 화면 가운데에 "Welcome back"을 잠깐 띄운다(깨어 꼬리를 든 물범, Keep Awake·Timer와 같은 HUD).
-  Notch Icons의 선택 버튼(`notchCoverScreensEnabled`, 기본 켬)은 띠 아이콘만 숨긴다. ⌥ 키(`coverScreensShortcut`, 기본 L)와
+  Notch Strip의 Cover Screens 체크박스(`notchCoverScreensEnabled`, 기본 켬)은 띠 아이콘만 숨긴다. ⌥ 키(`coverScreensShortcut`, 기본 L)와
   가림막 문구는 Settings → Tools에 있고, 아이콘을 꺼도 ⌥L과 메뉴바 항목은 그대로 쓴다.
 
 ## 상단 띠 왼쪽: 접힌 선반 · 마스코트

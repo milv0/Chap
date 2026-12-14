@@ -4,7 +4,7 @@
 
 > *chap* (n., British) — a friend, a good fellow · *chap* — the snap of a window landing in place. See [BRAND.md](BRAND.md) for Chap's identity and voice.
 
-![Version](https://img.shields.io/badge/version-2.29.2-orange)
+![Version](https://img.shields.io/badge/version-2.30.0-orange)
 ![macOS](https://img.shields.io/badge/macOS-14.0+-blue)
 ![Swift](https://img.shields.io/badge/Swift-5.9+-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -14,7 +14,7 @@
 - **Notch Launcher** — An optional six-slot command surface that expands from the MacBook notch; on a Mac without a notch it opens when you point at the middle of the menu bar, and the classic status menu always remains available
 - **Chap Drop** — Drag files to the notch to keep them at hand (Chap remembers the originals; only temporary items are copied), reconnects items from an ejected drive when it returns, and lets you drag them back out from the dock's Finder-style file row
 - **Liquid Glass or Custom** — Use Apple Clear/Regular Liquid Glass on macOS 26+, or a custom color and opacity on every supported macOS version
-- **Notch Glow** — The notch glows once with soft, flowing color when Keep Awake or a timer starts or ends (brightest when a timer finishes), and the dock glows while you drop files on it. It can also light up once when a new screenshot or download lands in a shelf on the notch, when a launcher puts a window in place, or at the top of every hour. Pick Colorful or Chap Blue, or turn it off, in Settings → Notch → Notch Style
+- **Notch Glow** — The notch glows once with soft, flowing color when Keep Awake or a timer starts or ends (brightest when a timer finishes), and the dock glows while you drop files on it. It can also light up once when a new screenshot or download lands in a shelf on the notch, when a launcher puts a window in place, or at the top of every hour. Pick Colorful or Accent, or turn it off, in Settings → Notch → Notch Style
 - **Chap the Seal** — The app icon, and the same pixel seal rests on the left of the notch's black strip: it flicks its tail when you open the notch, splashes into the water and back when Keep Awake starts, wags its tail while Keep Awake runs, and flicks it when you check off a to-do
 - **To-do** — A short checklist in a notch slot: click Add (or anywhere in an empty slot) and type, Enter to add the next, click a circle to check it off (double-click to edit, hover and click × to delete); finished items stay in place, checked off, until you click Clear. When everything is done the slot says "All done." with Back and Clear. Up to four items, so the list fits at a glance, and the slot widens to fit your longest item (it settles each time you open the notch); clear finished ones to make room. Kept only on this Mac (no permissions, no sync)
 - **CPU & Memory** — One thin line at the bottom of the notch dock with CPU and memory usage (a bar turns orange above 85%), core count, and memory used of total. Chap reads it only while the notch is open, every 2 seconds, with public macOS APIs; nothing is recorded and no permission is needed. On by default; turn it off in Settings → Notch → CPU & Memory
@@ -171,9 +171,9 @@ Custom style supports a background color and opacity. On macOS 26+, Glass uses A
 
 The **Apps** widget shows up to six apps as a grid of icons (two columns for up to four, three for five or six); with no apps registered, the slot isn't shown. Shortcut keys on Sites and Apps show just the key (`1`, `N`) and are pressed with Option (`⌥1`, `⌥N`); hover for the name and click to launch. Sites and Finder stay as lists. Point at the current tab's name (or the Apps title) and click the › beside it to edit that list in Settings; the name itself doesn't open anything, so switching tabs never pops Settings open by mistake.
 
-**Mirror** sits as a webcam icon in the black strip beside the notch, just right of the Drop box (the open notch always shows the box; the count appears only when files are kept). Click it and your built-in camera, flipped like a mirror, pops open just below the strip; it turns off when you close the dock or click ×. Turn the icon off under **Notch Icons** in Settings → Notch. The green camera light shows while it runs; nothing is recorded or saved. Chap asks for camera access only the first time you click the Mirror icon.
+**Mirror** sits as a webcam icon in the black strip beside the notch, just right of the Drop box (the open notch always shows the box; the count appears only when files are kept). Click it and your built-in camera, flipped like a mirror, pops open just below the strip; it turns off when you close the dock or click ×. Turn the icon off under **Notch Strip** in Settings → Notch. The green camera light shows while it runs; nothing is recorded or saved. Chap asks for camera access only the first time you click the Mirror icon.
 
-**Cover Screens** is a moon icon right of Quick Note. Click it and the dock folds while every screen goes black; tap ⌥ Option to come back. When you come back, Chap says "Welcome back" for a moment. Once the screens are covered the notch is covered too, so come back with ⌥, not the icon. The icon switch is in Settings → Notch → Notch Icons; the ⌥L shortcut and the message are in Settings → Tools, and turning the icon off keeps ⌥L and the menu bar item.
+**Cover Screens** is a moon icon right of Quick Note. Click it and the dock folds while every screen goes black; tap ⌥ Option to come back. When you come back, Chap says "Welcome back" for a moment. Once the screens are covered the notch is covered too, so come back with ⌥, not the icon. The icon switch is in Settings → Notch → Notch Strip; the ⌥L shortcut and the message are in Settings → Tools, and turning the icon off keeps ⌥L and the menu bar item.
 
 **Quick Note** is a note icon right of Mirror in the black strip. Click it, or press **⌥N** anywhere, and the dock folds away while a floating, resizable note window opens attached just below the notch; drag it anywhere afterwards (Chap remembers its size, and it stays open while the notch is closed). Pressing ⌥N again while it's open brings it back under the notch. The note has seven pages, one for each rainbow dot at the top (red, orange, yellow, green, blue, indigo, purple): click a dot or press **⌘1**–**⌘7** to switch, and Chap reopens the last page you used. A solid dot means its page has text; an empty page shows just an outline. The window also has a copy button and **Show Backups**. Press **Esc** to close it; whatever you typed is saved first. Change or clear the shortcut under **Settings → Tools**; it works whether or not the notch launcher is on, and if a site already uses the key, the site keeps it. The note saves as you type, and right away when you click anywhere else; the bottom-right corner shows "Saved" with the time or date. Page 1 lives at `~/Library/Application Support/Chap/QuickNote.txt` and pages 2–7 beside it as `QuickNote 2.txt` … `QuickNote 7.txt` (up to 20,000 characters each); none are part of config export.
 
@@ -213,11 +213,11 @@ Daily development stays on `dev`: commit and push only that branch. The local re
 
 ```bash
 # Read-only preflight: validates release prerequisites and prints the plan.
-Scripts/release.sh 2.29.2
+Scripts/release.sh 2.30.0
 
 # Production release: version bump, validation, dev → main promotion, tag,
 # signed/notarized PKG + DMG, GitHub Release upload, and Pages verification.
-Scripts/release.sh 2.29.2 --publish
+Scripts/release.sh 2.30.0 --publish
 ```
 
 `--publish` must start from a clean `dev` branch that matches `origin/dev`. It uses only local signing identities and the `ChapNotary` keychain profile; credentials are never stored in the repository. The release command is intentionally manual because it changes protected release surfaces.
