@@ -856,7 +856,6 @@ struct NotchLauncherPanelView: View {
             ) { entry in
                 NotchAppIconTile(
                     entry: entry,
-                    isOptionHeld: reveal.isOptionHeld,
                     primaryForeground: primaryForeground,
                     badgeForeground: keycapForeground,
                     badgeBackground: keycapBackground,
@@ -881,7 +880,6 @@ struct NotchLauncherPanelView: View {
             ) { entry in
                 NotchLauncherRow(
                     entry: entry,
-                    isOptionHeld: reveal.isOptionHeld,
                     primaryForeground: primaryForeground,
                     shortcutForeground: keycapForeground,
                     textShadowOpacity: textShadowOpacity,

@@ -209,7 +209,7 @@ struct QAView: View {
                 ),
                 (
                     "노치의 숫자·글자 키캡은 무엇인가요?",
-                    "⌥ 단축키입니다. 가독성을 위해 평소에는 키만 보이고, 노치가 열린 채 ⌥를 누르고 있으면 키캡이 파랗게 바뀌며 ⌥1처럼 전체 조합을 보여줍니다."
+                    "⌥ 단축키입니다. 읽기 쉽게 키만 보여 주며, 키캡이 1이면 ⌥1을 누르면 됩니다. 마우스를 올리면 전체 조합이 툴팁으로 보입니다."
                 ),
                 (
                     "타이머는 어떻게 쓰나요?",
@@ -486,7 +486,7 @@ struct QAView: View {
                 ),
                 (
                     "What do the number and letter keycaps in the notch mean?",
-                    "They are Option shortcuts. The notch shows just the key for readability; hold Option while it is open and the keycaps turn blue and show the full combination, such as ⌥1."
+                    "They are Option shortcuts. The notch shows just the key for readability: a keycap that reads 1 means ⌥1. Hover over it to see the full combination."
                 ),
                 (
                     "How does the timer work?",

@@ -60,8 +60,6 @@ final class NotchRevealModel: ObservableObject {
     @Published var glowPalette: NotchGlowPalette?
     /// 파일 드래그가 노치에 닿아 "Drop here" 레이어를 덮어야 하는 상태.
     @Published var isDropTargetActive = false
-    /// ⌥를 누르고 있는 동안. 키캡이 강조되고 "⌥1"처럼 수식키를 함께 보여준다.
-    @Published var isOptionHeld = false
     /// 어깨 아이콘으로 접힌 위젯. 도커를 열 때 config에서 채우고, 접고 펼 때마다 저장한다.
     @Published var collapsedWidgets: [NotchWidget] = []
     /// 지금 검정 띠 테두리를 두르는 노치 빛(한 번 빛나는 순간). nil이면 없다.
