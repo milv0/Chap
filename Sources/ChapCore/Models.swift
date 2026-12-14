@@ -5,7 +5,7 @@ public enum Defaults {
     /// Info.plist / MARKETING_VERSION과 단일 소스로 유지된다.
     public static let appVersion: String =
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-        ?? "2.26.0"
+        ?? "2.27.0"
     public static let configPath = NSString(string: "~/.chap.json").expandingTildeInPath
     /// 새로 추가한 사이트의 기본 이름 겸 "아직 미완성" 판별용 센티넬.
     /// placeholder 폐기·필수필드 검증·자동 네이밍 로직이 이 값을 기준으로 동작한다.
@@ -378,8 +378,6 @@ public enum NotchWidget: String, Codable, CaseIterable {
     case todo = "todo"
     /// 목록 칸: Sites·Finder 목록을 제목 줄 탭으로 바꿔 본다. Apps(아이콘)는 `apps` 칸이다.
     case launchers = "launchers"
-    /// System 칸: CPU·메모리 사용률. 도커가 열려 있는 동안만 잰다. 처음 배치에는 없고 설정에서 놓는다.
-    case system = "system"
     /// 빈 칸.
     case none = "none"
 
@@ -387,7 +385,7 @@ public enum NotchWidget: String, Codable, CaseIterable {
     public var launchType: LaunchType? {
         switch self {
         case .apps: return .app
-        case .screenshots, .downloads, .awake, .drop, .todo, .launchers, .system, .none:
+        case .screenshots, .downloads, .awake, .drop, .todo, .launchers, .none:
             return nil
         }
     }
@@ -402,12 +400,15 @@ public enum NotchWidget: String, Codable, CaseIterable {
     public static let formerListRawValues: Set<String> = ["sites", "folders"]
     /// 따로 있던 Workspaces 칸(뒤에 Layouts, 2.23에서 없앰)의 저장 문자열(2.15). 읽으면 Apps 칸으로 옮긴다.
     public static let formerWorkspacesRawValue = "workspaces"
+    /// 칸 위젯이었던 System(2.25)의 저장 문자열. 이제 도커 아래 한 줄(`Config.notchSystemBar`)이라
+    /// 칸에서 빼고 그 자리는 빈 칸으로 둔다(다른 칸 자리는 그대로).
+    public static let formerSystemRawValue = "system"
 
     /// 2.1에서 제거된 Scripts 위젯의 저장 문자열. 마이그레이션 판별에만 쓴다.
     public static let removedScriptsRawValue = "scripts"
 
-    /// 노치 패널의 고정 칸 수. 선반 2칸 + 위젯 4칸. 위젯(Launchers·Apps·Keep Awake·To-do·System)이 칸보다 많아
-    /// 놓지 않은 위젯은 설정 Slots의 Add 줄에 남는다.
+    /// 노치 패널의 고정 칸 수. 선반 2칸 + 위젯 4칸(Launchers·Apps·Keep Awake·To-do). 비운 칸의 위젯은
+    /// 설정 Slots의 Add 줄에 남는다.
     public static let slotCount = 6
 
     /// 앞쪽 선반 전용 칸 수. 선반(Screenshots·Downloads)은 접으면 검정 띠 **왼쪽** 아이콘이 되므로,
@@ -449,6 +450,8 @@ public enum NotchWidget: String, Codable, CaseIterable {
             case removedScriptsRawValue: return merged(into: .screenshots)
             case formerTimerRawValue: return merged(into: .awake)
             case formerWorkspacesRawValue: return merged(into: .apps)
+            // System 칸은 도커 아래 한 줄이 됐다. 칸은 비워 다른 칸이 옮겨 가지 않게 한다.
+            case formerSystemRawValue: return NotchWidget.none
             case _ where formerListRawValues.contains(raw): return merged(into: .launchers)
             // Mirror·Quick Note 칸은 빼고 뒤 위젯을 한 칸씩 당긴다(띠 아이콘으로 옮겨졌다).
             case formerMirrorRawValue, formerNoteRawValue: return nil
@@ -543,6 +546,8 @@ public struct Config: Codable {
     /// 가림막 시계 아래에 보이는 사용자 문구. nil이면 없음. `CoverScreensPolicy.cleanedMessage`로 정리한다.
     public var coverScreensMessage: String?
     public var notchWidgets: [NotchWidget]
+    /// 도커 맨 아래 얇은 한 줄에 CPU·메모리 사용률을 보여 줄지(Settings → Notch → CPU & Memory). 누락 시 true.
+    public var notchSystemBar: Bool
     /// 어깨 아이콘으로 접어 둔 위젯(Screenshots·Downloads). 노치에서 접고 펴며, 이 Mac의
     /// 표시 선택이라 설정창 저장·가져오기가 바꾸지 않는다. `NotchShoulderPolicy.normalized`로 정리한다.
     /// 처음에는 두 선반 모두 접힌 채 시작한다(`defaultCollapsedWidgets`).
@@ -593,7 +598,7 @@ public struct Config: Codable {
         case statusBarIcon, statusBarSealCPU, accentColor, hiddenMenuLaunchTypes,
             notchLauncherEnabled, notchPanelStyle
         case notchGlassAppearance, notchGlassMaterial
-        case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchMirrorEnabled
+        case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchSystemBar, notchMirrorEnabled
         case notchQuickNoteEnabled, notchQuickNoteShortcut, notchCollapsedWidgets
         case notchCoverScreensEnabled, coverScreensShortcut, coverScreensMessage
         case notchGlowEnabled, notchGlowPalette, notchGlowArrivals, notchGlowSnaps, notchGlowHourly
@@ -631,6 +636,7 @@ public struct Config: Codable {
         coverScreensShortcut: String? = CoverScreensPolicy.defaultShortcut,
         coverScreensMessage: String? = nil,
         notchWidgets: [NotchWidget] = NotchWidget.defaultSlots,
+        notchSystemBar: Bool = true,
         sites: [Site]
     ) {
         self.showGuideWindow = showGuideWindow
@@ -660,6 +666,7 @@ public struct Config: Codable {
         self.coverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
         self.coverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
         self.notchWidgets = NotchWidget.normalizedSlots(notchWidgets)
+        self.notchSystemBar = notchSystemBar
         self.sites = sites
     }
 
@@ -775,6 +782,8 @@ public struct Config: Codable {
         } else {
             notchWidgets = NotchWidget.defaultSlots
         }
+        notchSystemBar =
+            (try? container.decodeIfPresent(Bool.self, forKey: .notchSystemBar)) ?? true
         // 접힌 위젯: 알 수 없는 값·접을 수 없는 위젯·중복은 버린다 (관용 디코딩).
         notchCollapsedWidgets = NotchShoulderPolicy.normalized(
             ((try? container.decodeIfPresent([String].self, forKey: .notchCollapsedWidgets))
@@ -809,6 +818,7 @@ public struct Config: Codable {
         try container.encode(notchPanelOpacity, forKey: .notchPanelOpacity)
         try container.encode(notchPanelColorHex, forKey: .notchPanelColorHex)
         try container.encode(notchWidgets.map(\.rawValue), forKey: .notchWidgets)
+        try container.encode(notchSystemBar, forKey: .notchSystemBar)
         try container.encode(notchMirrorEnabled, forKey: .notchMirrorEnabled)
         try container.encode(notchQuickNoteEnabled, forKey: .notchQuickNoteEnabled)
         try container.encode(notchCoverScreensEnabled, forKey: .notchCoverScreensEnabled)

@@ -23,12 +23,6 @@ struct NotchSettingsView: View {
         (NSApp.delegate as? AppDelegate)?.notchLauncher
     }
 
-    /// 팔레트에 노출하는 위젯 (빈 칸 제외 — 비우기는 슬롯의 x 버튼).
-    /// 끌어다 놓는 위젯. 선반(Screenshots·Downloads)은 고정 칸에서 켜고 끄기만 하므로 팔레트에 없다.
-    private static let paletteWidgets: [NotchWidget] = [
-        .launchers, .apps, .awake, .todo, .system,
-    ]
-
     /// Liquid Glass는 macOS 26(Tahoe)+ 에서만 제공된다.
     static var supportsLiquidGlass: Bool {
         if #available(macOS 26, *) { return true }
@@ -70,19 +64,14 @@ struct NotchSettingsView: View {
         vm.notchWidgets.indices.contains(index) ? vm.notchWidgets[index] : .none
     }
 
-    /// 위젯을 슬롯에 배치한다. 같은 위젯이 다른 슬롯에 있으면 자리를 맞바꿔
-    /// 중복 배치를 막는다. 선반은 앞쪽 선반 칸에만, 다른 위젯은 뒤쪽 칸에만 놓인다(`fits(slot:)`).
+    /// 위젯을 슬롯에 배치한다. 같은 위젯이 다른 슬롯에 있으면 자리를 맞바꿔 중복 배치를 막는다
+    /// (`NotchSlotsBoard.assigning`).
     @discardableResult
     private func assign(_ widget: NotchWidget, to index: Int) -> Bool {
-        guard vm.notchWidgets.indices.contains(index), widget.fits(slot: index) else {
+        guard let next = NotchSlotsBoard.assigning(widget, to: index, in: vm.notchWidgets) else {
             return false
         }
-        if widget != .none, let existing = vm.notchWidgets.firstIndex(of: widget),
-            existing != index
-        {
-            vm.notchWidgets[existing] = vm.notchWidgets[index]
-        }
-        vm.notchWidgets[index] = widget
+        vm.notchWidgets = next
         return true
     }
 
@@ -94,7 +83,6 @@ struct NotchSettingsView: View {
         case .awake: return "Keep Awake"
         case .todo: return "To-do"
         case .launchers: return "Launchers"
-        case .system: return "System"
         case .drop: return "Drop"
         case .none: return "Empty"
         }
@@ -110,7 +98,6 @@ struct NotchSettingsView: View {
         case .awake: return "bolt.fill"
         case .todo: return "checklist"
         case .launchers: return "square.grid.2x2"
-        case .system: return "cpu"
         case .drop: return "tray.and.arrow.down.fill"
         default: return "square.dashed"
         }
@@ -157,9 +144,7 @@ struct NotchSettingsView: View {
                         }
 
                         // 아직 놓지 않은 위젯만 rail 아래에 둔다. 다 놓았으면 줄 자체가 없다.
-                        let unplaced = Self.paletteWidgets.filter {
-                            !vm.notchWidgets.contains($0)
-                        }
+                        let unplaced = NotchSlotsBoard.unplaced(in: vm.notchWidgets)
                         if !unplaced.isEmpty {
                             HStack(spacing: 6) {
                                 Text("Add")
@@ -180,7 +165,7 @@ struct NotchSettingsView: View {
                             + "drag or right-click slots 3–6.")
                 }
 
-                // 검정 띠 오른쪽 도구 아이콘과 스크린샷 폴더. 둘 다 한 행짜리라 제목 없는 한 묶음에 둔다.
+                // 검정 띠 오른쪽 도구 아이콘, CPU·메모리 한 줄, 스크린샷 폴더. 모두 한 행짜리라 제목 없는 한 묶음에 둔다.
                 Section {
                     SettingsRow(
                         title: "Notch Icons",
@@ -233,6 +218,16 @@ struct NotchSettingsView: View {
                             .controlSize(.small)
                         }
                     }
+
+                    // 도커 맨 아래 CPU·메모리 한 줄. 칸을 쓰지 않아 켜고 끄기만 한다.
+                    SettingsToggleRow(
+                        title: "CPU & Memory",
+                        subtitle: "One thin line at the bottom of the dock.",
+                        help: "Read every 2 seconds, only while the dock is open. "
+                            + "No permission needed; nothing is recorded.",
+                        isOn: $vm.notchSystemBar
+                    )
+                    .onChange(of: vm.notchSystemBar) { _, _ in saveAndPreviewNotchIcons() }
 
                     // 1번 칸 Screenshots 선반이 읽는 폴더. 한 행짜리라 따로 섹션을 두지 않는다.
                     ScreenshotFolderRow()
@@ -620,7 +615,7 @@ private struct WidgetSlotBox: View {
     /// 이 칸에 놓을 수 있는 위젯(메뉴·VoiceOver 동작).
     private var choices: [NotchWidget] {
         [
-            .launchers, .apps, .screenshots, .downloads, .awake, .todo, .system,
+            .launchers, .apps, .screenshots, .downloads, .awake, .todo,
         ].filter {
             $0.fits(slot: index)
         }

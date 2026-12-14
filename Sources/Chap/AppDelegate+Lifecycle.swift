@@ -221,6 +221,7 @@ extension AppDelegate {
             let previousNotchPanelOpacity = self.config.notchPanelOpacity
             let previousNotchPanelColorHex = self.config.notchPanelColorHex
             let previousNotchWidgets = self.config.notchWidgets
+            let previousNotchSystemBar = self.config.notchSystemBar
             let previousNotchMirrorEnabled = self.config.notchMirrorEnabled
             let previousNotchQuickNoteEnabled = self.config.notchQuickNoteEnabled
             let previousNotchCoverScreensEnabled = self.config.notchCoverScreensEnabled
@@ -280,6 +281,7 @@ extension AppDelegate {
                 || previousNotchPanelOpacity != newConfig.notchPanelOpacity
                 || previousNotchPanelColorHex != newConfig.notchPanelColorHex
                 || previousNotchWidgets != newConfig.notchWidgets
+                || previousNotchSystemBar != newConfig.notchSystemBar
                 || previousNotchMirrorEnabled != newConfig.notchMirrorEnabled
                 || previousNotchQuickNoteEnabled != newConfig.notchQuickNoteEnabled
                 || previousNotchCoverScreensEnabled != newConfig.notchCoverScreensEnabled

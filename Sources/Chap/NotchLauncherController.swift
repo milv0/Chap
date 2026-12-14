@@ -92,6 +92,8 @@ final class NotchLauncherController {
     /// 상단 띠 Quick Note 아이콘 표시 여부.
     var quickNoteEnabledProvider: () -> Bool = { false }
     var coverScreensEnabledProvider: () -> Bool = { false }
+    /// System(CPU·메모리)을 도커 아래 한 줄로 보여 줄지.
+    var systemBarProvider: () -> Bool = { false }
     /// 패널 시각 스타일 공급자.
     var styleProvider: () -> NotchPanelStyle = { .custom }
     /// Liquid Glass System/Light/Dark appearance 공급자.
@@ -507,7 +509,7 @@ final class NotchLauncherController {
         guard
             NotchLauncherPolicy.shouldBuildPanel(
                 hasSlots: !slots.isEmpty || mirrorEnabledProvider() || coverScreensEnabledProvider()
-                    || quickNoteEnabledProvider(), forDrop: forDrop)
+                    || quickNoteEnabledProvider() || systemBarProvider(), forDrop: forDrop)
         else { return }
 
         // 노치보다 넓게 잡아야 "노치가 자라난" 실루엣이 된다.
@@ -532,6 +534,7 @@ final class NotchLauncherController {
             showsMirror: mirrorEnabledProvider(),
             showsNote: quickNoteEnabledProvider(),
             showsCoverScreens: coverScreensEnabledProvider(),
+            showsSystemBar: systemBarProvider(),
             onLaunch: { [weak self] siteIndex in
                 self?.hidePanel()
                 self?.onLaunch(siteIndex)

@@ -106,27 +106,14 @@ struct AppsSlotTests {
         #expect(NotchSlotContent.slots(widgets: [.apps], sites: []).isEmpty)
     }
 
-    @Test("the first layout fills six slots and leaves System to add from Settings")
-    func defaultLayoutLeavesSystemToAdd() {
+    @Test("the first layout fills six slots with every placeable widget")
+    func defaultLayoutFillsEverySlot() {
         let all: [NotchWidget] = [.screenshots, .downloads, .launchers, .apps, .awake, .todo]
         #expect(NotchWidget.normalizedSlots(all) == all)
-        #expect(!NotchWidget.defaultSlots.contains(.system))
-        // 칸에 놓을 수 있는 위젯(빈 칸·Drop 제외)은 기본 배치의 여섯과 System이다.
+        // 칸에 놓을 수 있는 위젯(빈 칸·Drop 제외)은 기본 배치의 여섯이다. CPU·메모리는 칸이 아니라 아래 한 줄이다.
         let placeable = Set(NotchWidget.allCases).subtracting([.none, .drop])
-        #expect(placeable == Set(all).union([.system]))
-    }
-
-    @Test("System fits any widget slot but not a shelf slot, and keeps its place")
-    func systemSlot() {
-        #expect(!NotchWidget.system.fits(slot: 0))
-        #expect(!NotchWidget.system.fits(slot: 1))
-        #expect((2..<NotchWidget.slotCount).allSatisfy { NotchWidget.system.fits(slot: $0) })
-        let layout: [NotchWidget] = [.screenshots, .downloads, .apps, .system, .awake, .none]
-        #expect(NotchWidget.normalizedSlots(layout) == layout)
-        guard case .system = NotchSlotContent.slots(widgets: [.system], sites: []).first else {
-            Issue.record("expected a System slot")
-            return
-        }
+        #expect(placeable == Set(all))
+        #expect(NotchSlotsBoard.unplaced(in: NotchWidget.defaultSlots).isEmpty)
     }
 }
 

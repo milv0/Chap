@@ -14,15 +14,13 @@ enum NotchSlotContent {
     case awake
     /// 할 일 목록 위젯.
     case todo
-    /// CPU·메모리 사용률 위젯.
-    case system
 
     /// 어깨로 접을 수 있는 칸이면 그 위젯. 런처·Keep Awake 칸은 nil.
     var collapsibleWidget: NotchWidget? {
         switch self {
         case .screenshots: return .screenshots
         case .downloads: return .downloads
-        case .launcherTabs, .apps, .awake, .todo, .system: return nil
+        case .launcherTabs, .apps, .awake, .todo: return nil
         }
     }
 
@@ -40,7 +38,6 @@ enum NotchSlotContent {
             case .downloads: return .downloads
             case .awake: return .awake
             case .todo: return .todo
-            case .system: return .system
             case .apps:
                 return sections.first { $0.launchType == .app }.map(NotchSlotContent.apps)
             case .launchers:

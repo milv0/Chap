@@ -32,6 +32,7 @@ public struct SettingsPayload {
     public var coverScreensShortcut: String? { config.coverScreensShortcut }
     public var coverScreensMessage: String? { config.coverScreensMessage }
     public var notchWidgets: [NotchWidget] { config.notchWidgets }
+    public var notchSystemBar: Bool { config.notchSystemBar }
 }
 
 public final class SettingsViewModel: ObservableObject {
@@ -61,6 +62,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var coverScreensShortcut: String?
     @Published public var coverScreensMessage: String?
     @Published public var notchWidgets: [NotchWidget]
+    @Published public var notchSystemBar: Bool
     @Published public var originalSites: [Site]
     @Published public var originalGuide: Bool
     @Published public var originalLogin: Bool
@@ -76,6 +78,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalNotchPanelOpacity: Double
     @Published public var originalNotchPanelColorHex: String
     @Published public var originalNotchWidgets: [NotchWidget]
+    @Published public var originalNotchSystemBar: Bool
     @Published public var originalNotchMirrorEnabled: Bool
     @Published public var originalNotchQuickNoteEnabled: Bool
     @Published public var originalNotchCoverScreensEnabled: Bool
@@ -108,6 +111,7 @@ public final class SettingsViewModel: ObservableObject {
             || notchPanelOpacity != originalNotchPanelOpacity
             || notchPanelColorHex != originalNotchPanelColorHex
             || notchWidgets != originalNotchWidgets
+            || notchSystemBar != originalNotchSystemBar
             || notchMirrorEnabled != originalNotchMirrorEnabled
             || notchQuickNoteEnabled != originalNotchQuickNoteEnabled
             || notchCoverScreensEnabled != originalNotchCoverScreensEnabled
@@ -149,6 +153,7 @@ public final class SettingsViewModel: ObservableObject {
         coverScreensShortcut = config.coverScreensShortcut
         coverScreensMessage = config.coverScreensMessage
         notchWidgets = config.notchWidgets
+        notchSystemBar = config.notchSystemBar
         markSaved()
         DispatchQueue.main.async { [weak self] in self?.isApplyingImportedConfig = false }
     }
@@ -175,6 +180,7 @@ public final class SettingsViewModel: ObservableObject {
         originalNotchPanelOpacity = notchPanelOpacity
         originalNotchPanelColorHex = notchPanelColorHex
         originalNotchWidgets = notchWidgets
+        originalNotchSystemBar = notchSystemBar
         originalNotchMirrorEnabled = notchMirrorEnabled
         originalNotchQuickNoteEnabled = notchQuickNoteEnabled
         originalNotchCoverScreensEnabled = notchCoverScreensEnabled
@@ -243,6 +249,7 @@ public final class SettingsViewModel: ObservableObject {
             coverScreensShortcut: coverScreensShortcut,
             coverScreensMessage: coverScreensMessage,
             notchWidgets: notchWidgets,
+            notchSystemBar: notchSystemBar,
             sites: sites)
     }
 
@@ -283,6 +290,7 @@ public final class SettingsViewModel: ObservableObject {
             coverScreensShortcut: config.coverScreensShortcut,
             coverScreensMessage: config.coverScreensMessage,
             notchWidgets: config.notchWidgets,
+            notchSystemBar: config.notchSystemBar,
             saveDebouncer: saveDebouncer)
     }
 
@@ -312,6 +320,7 @@ public final class SettingsViewModel: ObservableObject {
         coverScreensShortcut: String? = CoverScreensPolicy.defaultShortcut,
         coverScreensMessage: String? = nil,
         notchWidgets: [NotchWidget] = NotchWidget.defaultSlots,
+        notchSystemBar: Bool = true,
         saveDebouncer: SaveDebouncer = SaveDebouncer()
     ) {
         self.sites = sites
@@ -339,7 +348,10 @@ public final class SettingsViewModel: ObservableObject {
         self.notchQuickNoteShortcut = QuickNoteShortcutPolicy.normalized(notchQuickNoteShortcut)
         self.coverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
         self.coverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
-        self.notchWidgets = NotchWidget.normalizedSlots(notchWidgets)
+        let placed = NotchWidget.normalizedSlots(notchWidgets)
+        self.notchWidgets = placed
+        self.notchSystemBar = notchSystemBar
+        self.originalNotchSystemBar = notchSystemBar
         self.originalSites = sites
         self.originalGuide = showGuideWindow
         self.originalLogin = launchAtLogin
@@ -366,7 +378,7 @@ public final class SettingsViewModel: ObservableObject {
             notchQuickNoteShortcut)
         self.originalCoverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
         self.originalCoverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
-        self.originalNotchWidgets = NotchWidget.normalizedSlots(notchWidgets)
+        self.originalNotchWidgets = placed
         self.saveDebouncer = saveDebouncer
     }
 }
