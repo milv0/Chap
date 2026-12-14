@@ -234,7 +234,8 @@ extension AppDelegate {
                 for: self.config.sites,
                 optionShortcutsEnabled: self.config.optionShortcutsEnabled,
                 quickNoteKey: self.registeredQuickNoteKey,
-                coverScreensKey: self.registeredCoverScreensKey)
+                coverScreensKey: self.registeredCoverScreensKey,
+                centerWindowKey: self.registeredCenterWindowKey)
             do {
                 try self.configStore.save(newConfig)
             } catch {
@@ -263,7 +264,8 @@ extension AppDelegate {
                 for: newConfig.sites,
                 optionShortcutsEnabled: newConfig.optionShortcutsEnabled,
                 quickNoteKey: self.registeredQuickNoteKey,
-                coverScreensKey: self.registeredCoverScreensKey)
+                coverScreensKey: self.registeredCoverScreensKey,
+                centerWindowKey: self.registeredCenterWindowKey)
             let hotKeysChanged = previousHotKeys != newHotKeys
             let menuChanged =
                 previousMenu != newMenu

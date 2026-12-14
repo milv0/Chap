@@ -93,23 +93,45 @@ public enum SystemUsagePolicy {
     }
 }
 
-/// 메뉴 막대 물범이 CPU에 따라 꼬리를 흔드는 빠르기(RunCat처럼). 사용량을 몇 단계로 묶어
+/// 메뉴 막대 물범이 CPU·메모리에 따라 꼬리를 흔드는 빠르기(RunCat처럼). 사용량을 몇 단계로 묶어
 /// 측정마다 흔드는 박자가 조금씩 바뀌며 떨리지 않게 한다.
 public enum StatusSealPolicy {
-    /// 이보다 한가하면 쉰다(꼬리를 내린 채).
+    /// CPU가 이보다 한가하면 쉰다(꼬리를 내린 채). 메모리가 거의 찼으면 쉬지 않는다.
     public static let restBelow: Double = 0.10
 
     /// 사용량 상한(이 값 미만)과 한 프레임(꼬리 들기 또는 내리기) 길이(초). 흔들기 한 번은 두 프레임이다.
-    /// 메뉴 막대 단추를 다시 그릴 때마다 Chap CPU가 든다(1초에 한 번 바꿀 때 약 0.55%, 측정).
-    /// 한가할 때는 느리게(0.6초), 아주 바쁠 때만(75% 이상) 0.12초까지 빨라져 차이가 크게 느껴지게 한다.
-    /// 가장 빠른 단계는 Mac이 이미 바쁠 때만 쓰이고 Chap 약 5%다(0.0625초면 8.5%).
+    /// 메뉴 막대 단추를 다시 그릴 때마다 Chap CPU가 든다(2.27 측정: 0.5초 약 1.0%, 0.16초 약 2.7%, 0.1초 약 3.9%).
+    /// 한가할 때는 느리게(0.5초), 바쁠수록 크게 빨라져 75% 넘으면 0.1초(초당 10번)다.
+    /// 가장 빠른 단계는 Mac이 이미 아주 바쁠 때만 쓰인다.
     public static let steps: [(below: Double, frame: Double)] = [
-        (0.25, 0.6), (0.50, 0.35), (0.75, 0.2), (.infinity, 0.12),
+        (0.25, 0.5), (0.50, 0.28), (0.75, 0.16), (.infinity, 0.1),
     ]
 
-    /// CPU 사용률(0…1)에 맞는 프레임 길이. 쉴 때는 nil.
-    public static func frameDuration(cpu: Double?) -> Double? {
-        guard let cpu, cpu >= restBelow else { return nil }
-        return steps.first { cpu < $0.below }?.frame
+    /// 메모리가 이만큼 차면 CPU가 한가해도 바쁜 단계(50~75%)로 흔든다. 막대가 주황이 되는 선과 같다.
+    public static let memoryBusy: Double = SystemUsagePolicy.highUsage
+    /// 메모리가 이만큼 차면 가장 빠른 단계로 흔든다.
+    public static let memoryFull: Double = 0.95
+
+    /// 박자를 정할 사용량: CPU, 그리고 메모리가 거의 찼으면 그만큼 끌어올린 값 중 큰 쪽.
+    /// macOS는 한가해도 메모리를 60~80% 쓰므로 그 아래 메모리는 셈에 넣지 않는다.
+    public static func load(cpu: Double?, memory: Double?) -> Double? {
+        let memoryLoad: Double? =
+            switch memory {
+            case let memory? where memory >= memoryFull: 1
+            case let memory? where memory >= memoryBusy: 0.5
+            default: nil
+            }
+        switch (cpu, memoryLoad) {
+        case (let cpu?, let memoryLoad?): return max(cpu, memoryLoad)
+        case (let cpu?, nil): return cpu
+        case (nil, let memoryLoad?): return memoryLoad
+        case (nil, nil): return nil
+        }
+    }
+
+    /// CPU(·메모리) 사용률(0…1)에 맞는 프레임 길이. 쉴 때는 nil.
+    public static func frameDuration(cpu: Double?, memory: Double? = nil) -> Double? {
+        guard let load = load(cpu: cpu, memory: memory), load >= restBelow else { return nil }
+        return steps.first { load < $0.below }?.frame
     }
 }

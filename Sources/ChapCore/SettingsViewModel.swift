@@ -30,6 +30,7 @@ public struct SettingsPayload {
     public var notchGlowHourly: Bool { config.notchGlowHourly }
     public var notchQuickNoteShortcut: String? { config.notchQuickNoteShortcut }
     public var coverScreensShortcut: String? { config.coverScreensShortcut }
+    public var centerWindowShortcut: String? { config.centerWindowShortcut }
     public var coverScreensMessage: String? { config.coverScreensMessage }
     public var notchWidgets: [NotchWidget] { config.notchWidgets }
     public var notchSystemBar: Bool { config.notchSystemBar }
@@ -60,6 +61,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var notchGlowHourly: Bool
     @Published public var notchQuickNoteShortcut: String?
     @Published public var coverScreensShortcut: String?
+    @Published public var centerWindowShortcut: String?
     @Published public var coverScreensMessage: String?
     @Published public var notchWidgets: [NotchWidget]
     @Published public var notchSystemBar: Bool
@@ -89,6 +91,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalNotchGlowHourly: Bool
     @Published public var originalNotchQuickNoteShortcut: String?
     @Published public var originalCoverScreensShortcut: String?
+    @Published public var originalCenterWindowShortcut: String?
     @Published public var originalCoverScreensMessage: String?
     /// 저장 성공 시 true를 반환해야 함. 실패(false) 시 markSaved가 호출되지 않음.
     public var onSave: ((SettingsPayload) -> Bool)?
@@ -122,6 +125,7 @@ public final class SettingsViewModel: ObservableObject {
             || notchGlowHourly != originalNotchGlowHourly
             || notchQuickNoteShortcut != originalNotchQuickNoteShortcut
             || coverScreensShortcut != originalCoverScreensShortcut
+            || centerWindowShortcut != originalCenterWindowShortcut
             || coverScreensMessage != originalCoverScreensMessage
     }
 
@@ -151,6 +155,7 @@ public final class SettingsViewModel: ObservableObject {
         notchGlowHourly = config.notchGlowHourly
         notchQuickNoteShortcut = config.notchQuickNoteShortcut
         coverScreensShortcut = config.coverScreensShortcut
+        centerWindowShortcut = config.centerWindowShortcut
         coverScreensMessage = config.coverScreensMessage
         notchWidgets = config.notchWidgets
         notchSystemBar = config.notchSystemBar
@@ -191,6 +196,7 @@ public final class SettingsViewModel: ObservableObject {
         originalNotchGlowHourly = notchGlowHourly
         originalNotchQuickNoteShortcut = notchQuickNoteShortcut
         originalCoverScreensShortcut = coverScreensShortcut
+        originalCenterWindowShortcut = centerWindowShortcut
         originalCoverScreensMessage = coverScreensMessage
     }
 
@@ -247,6 +253,7 @@ public final class SettingsViewModel: ObservableObject {
             notchGlowHourly: notchGlowHourly,
             notchQuickNoteShortcut: notchQuickNoteShortcut,
             coverScreensShortcut: coverScreensShortcut,
+            centerWindowShortcut: centerWindowShortcut,
             coverScreensMessage: coverScreensMessage,
             notchWidgets: notchWidgets,
             notchSystemBar: notchSystemBar,
@@ -288,6 +295,7 @@ public final class SettingsViewModel: ObservableObject {
             notchGlowHourly: config.notchGlowHourly,
             notchQuickNoteShortcut: config.notchQuickNoteShortcut,
             coverScreensShortcut: config.coverScreensShortcut,
+            centerWindowShortcut: config.centerWindowShortcut,
             coverScreensMessage: config.coverScreensMessage,
             notchWidgets: config.notchWidgets,
             notchSystemBar: config.notchSystemBar,
@@ -318,6 +326,7 @@ public final class SettingsViewModel: ObservableObject {
         notchGlowHourly: Bool = false,
         notchQuickNoteShortcut: String? = QuickNoteShortcutPolicy.defaultKey,
         coverScreensShortcut: String? = CoverScreensPolicy.defaultShortcut,
+        centerWindowShortcut: String? = CenterWindowPolicy.defaultKey,
         coverScreensMessage: String? = nil,
         notchWidgets: [NotchWidget] = NotchWidget.defaultSlots,
         notchSystemBar: Bool = true,
@@ -347,6 +356,7 @@ public final class SettingsViewModel: ObservableObject {
         self.notchGlowHourly = notchGlowHourly
         self.notchQuickNoteShortcut = QuickNoteShortcutPolicy.normalized(notchQuickNoteShortcut)
         self.coverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
+        self.centerWindowShortcut = QuickNoteShortcutPolicy.normalized(centerWindowShortcut)
         self.coverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
         let placed = NotchWidget.normalizedSlots(notchWidgets)
         self.notchWidgets = placed
@@ -377,6 +387,7 @@ public final class SettingsViewModel: ObservableObject {
         self.originalNotchQuickNoteShortcut = QuickNoteShortcutPolicy.normalized(
             notchQuickNoteShortcut)
         self.originalCoverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
+        self.originalCenterWindowShortcut = QuickNoteShortcutPolicy.normalized(centerWindowShortcut)
         self.originalCoverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
         self.originalNotchWidgets = placed
         self.saveDebouncer = saveDebouncer

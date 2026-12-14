@@ -122,7 +122,8 @@ struct GeneralSettingsView: View {
                         subtitle: vm.statusBarIcon == .seal
                             ? "The busier your Mac, the faster Chap's tail."
                             : "Pick the seal icon to use this.",
-                        help: "Checks CPU every 2 seconds. Below 10% Chap rests. "
+                        help: "Checks CPU and memory every 2 seconds. Chap rests below 10% CPU "
+                            + "unless memory is nearly full. "
                             + "No permission needed; nothing is recorded.",
                         isOn: $vm.statusBarSealCPU
                     )

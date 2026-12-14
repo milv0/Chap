@@ -42,8 +42,8 @@ struct SettingsGuideSheet: View {
                         guideRow(
                             icon: "keyboard",
                             text: isGuideEnglish
-                                ? "⌥. menu, ⌥ custom key launch, ⌥, settings"
-                                : "⌥. 메뉴, ⌥ 커스텀키 실행, ⌥, 설정")
+                                ? "⌥. menu, ⌥ custom key launch, ⌥, settings, ⌥/ center the front window"
+                                : "⌥. 메뉴, ⌥ 커스텀키 실행, ⌥, 설정, ⌥/ 맨 앞 창 가운데로")
                         guideRow(
                             icon: "checkmark.shield",
                             text: isGuideEnglish

@@ -40,7 +40,7 @@ struct QAView: View {
             [
                 (
                     "단축키는 어떻게 설정하나요?",
-                    "Settings → Launchers에서 각 사이트의 Shortcut 칸에 원하는 키 하나를 입력하면 됩니다. 예: T 입력 → ⌥T로 실행. Quick Note나 Cover Screens에 배정된 키는 런처에 쓸 수 없고, 충돌하면 빨간 안내가 나옵니다."
+                    "Settings → Launchers에서 각 사이트의 Shortcut 칸에 원하는 키 하나를 입력하면 됩니다. 예: T 입력 → ⌥T로 실행. Quick Note, Cover Screens, Center Window에 배정된 키는 런처에 쓸 수 없고, 충돌하면 빨간 안내가 나옵니다."
                 ),
                 (
                     "단축키를 안 넣어도 되나요?",
@@ -53,6 +53,10 @@ struct QAView: View {
                 (
                     "⌥., ⌥, 는 바꿀 수 있나요?",
                     "아니요. ⌥.(메뉴 열기)와 ⌥,(설정 열기)는 시스템 단축키로 고정입니다."
+                ),
+                (
+                    "⌥/는 뭔가요?",
+                    "Center Window입니다. 어느 앱이든 맨 앞 창을 지금 크기 그대로, 마우스가 있는 화면 가운데로 옮깁니다(창이 화면보다 크면 화면에 맞게 줄입니다). 메뉴바 메뉴의 Center Window도 같습니다. 창을 옮기는 데 손쉬운 사용 권한을 쓰고, 창 내용은 읽지 않습니다. 키는 Settings → Tools에서 바꾸거나 끌 수 있고, 예전부터 ⌥/를 쓰던 런처가 있으면 런처가 먼저입니다."
                 ),
             ]
         ),
@@ -313,7 +317,7 @@ struct QAView: View {
             [
                 (
                     "How do I set up shortcuts?",
-                    "In Settings → Launchers, enter a single key in each site's Shortcut field. For example: enter T → press ⌥T to launch. Keys assigned to Quick Note or Cover Screens cannot be used by a launcher; a conflict shows a red warning."
+                    "In Settings → Launchers, enter a single key in each site's Shortcut field. For example: enter T → press ⌥T to launch. Keys assigned to Quick Note, Cover Screens, or Center Window cannot be used by a launcher; a conflict shows a red warning."
                 ),
                 (
                     "Is a shortcut required?",
@@ -326,6 +330,10 @@ struct QAView: View {
                 (
                     "Can I change ⌥. and ⌥, shortcuts?",
                     "No. ⌥. (open menu) and ⌥, (open settings) are fixed system shortcuts."
+                ),
+                (
+                    "What does ⌥/ do?",
+                    "It's Center Window. It moves the front window of any app, at its current size, to the middle of the screen under the pointer (a window bigger than the screen shrinks to fit). Center Window in the menu bar menu does the same. It uses the Accessibility permission to move the window and never reads what's in it. Change or turn off the key in Settings → Tools; a launcher that already used ⌥/ keeps it."
                 ),
             ]
         ),

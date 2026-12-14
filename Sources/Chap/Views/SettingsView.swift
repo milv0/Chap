@@ -325,6 +325,7 @@ struct SettingsView: View {
                     isNew: isAddingNew,
                     quickNoteShortcut: vm.notchQuickNoteShortcut,
                     coverScreensShortcut: vm.coverScreensShortcut,
+                    centerWindowShortcut: vm.centerWindowShortcut,
                     otherSites: vm.sites.filter { $0.id != selectedSite.id },
                     onSave: {
                         vm.cancelPendingSave()

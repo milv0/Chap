@@ -5,7 +5,7 @@ public enum Defaults {
     /// Info.plist / MARKETING_VERSION과 단일 소스로 유지된다.
     public static let appVersion: String =
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-        ?? "2.27.0"
+        ?? "2.28.0"
     public static let configPath = NSString(string: "~/.chap.json").expandingTildeInPath
     /// 새로 추가한 사이트의 기본 이름 겸 "아직 미완성" 판별용 센티넬.
     /// placeholder 폐기·필수필드 검증·자동 네이밍 로직이 이 값을 기준으로 동작한다.
@@ -543,6 +543,9 @@ public struct Config: Codable {
     /// 디스크에는 끔을 ""로 적어 '키 없음(기본값)'과 구분한다. 2.10.1까지는 `lightsOutShortcut`.
     /// 걷는 법은 ⌥ 한 번이라 설정할 키가 없다(예전 `lightsOutUnlockKey`는 읽지 않고 버린다).
     public var coverScreensShortcut: String?
+    /// Center Window(맨 앞 창을 가운데로)를 부르는 ⌥ 키(한 글자). nil이면 끔. 키가 없던 설정은 기본 ⌥/.
+    /// 디스크에는 끔을 ""로 적는다.
+    public var centerWindowShortcut: String?
     /// 가림막 시계 아래에 보이는 사용자 문구. nil이면 없음. `CoverScreensPolicy.cleanedMessage`로 정리한다.
     public var coverScreensMessage: String?
     public var notchWidgets: [NotchWidget]
@@ -601,6 +604,7 @@ public struct Config: Codable {
         case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchSystemBar, notchMirrorEnabled
         case notchQuickNoteEnabled, notchQuickNoteShortcut, notchCollapsedWidgets
         case notchCoverScreensEnabled, coverScreensShortcut, coverScreensMessage
+        case centerWindowShortcut
         case notchGlowEnabled, notchGlowPalette, notchGlowArrivals, notchGlowSnaps, notchGlowHourly
         case sites
     }
@@ -634,6 +638,7 @@ public struct Config: Codable {
         notchGlowHourly: Bool = false,
         notchQuickNoteShortcut: String? = QuickNoteShortcutPolicy.defaultKey,
         coverScreensShortcut: String? = CoverScreensPolicy.defaultShortcut,
+        centerWindowShortcut: String? = CenterWindowPolicy.defaultKey,
         coverScreensMessage: String? = nil,
         notchWidgets: [NotchWidget] = NotchWidget.defaultSlots,
         notchSystemBar: Bool = true,
@@ -664,6 +669,7 @@ public struct Config: Codable {
         self.notchGlowHourly = notchGlowHourly
         self.notchQuickNoteShortcut = QuickNoteShortcutPolicy.normalized(notchQuickNoteShortcut)
         self.coverScreensShortcut = QuickNoteShortcutPolicy.normalized(coverScreensShortcut)
+        self.centerWindowShortcut = QuickNoteShortcutPolicy.normalized(centerWindowShortcut)
         self.coverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
         self.notchWidgets = NotchWidget.normalizedSlots(notchWidgets)
         self.notchSystemBar = notchSystemBar
@@ -763,6 +769,12 @@ public struct Config: Codable {
         } else {
             coverScreensShortcut = CoverScreensPolicy.defaultShortcut
         }
+        // 키가 없으면(이전 버전 설정) 기본 ⌥/, ""이면 끔.
+        if let stored = try? container.decodeIfPresent(String.self, forKey: .centerWindowShortcut) {
+            centerWindowShortcut = QuickNoteShortcutPolicy.normalized(stored)
+        } else {
+            centerWindowShortcut = CenterWindowPolicy.defaultKey
+        }
         coverScreensMessage = CoverScreensPolicy.cleanedMessage(
             try? container.decodeIfPresent(String.self, forKey: .coverScreensMessage))
         // 알 수 없는 위젯 이름은 버리고 항상 6칸으로 정규화한다 (관용 디코딩).
@@ -829,6 +841,7 @@ public struct Config: Codable {
         try container.encode(notchGlowHourly, forKey: .notchGlowHourly)
         try container.encode(notchQuickNoteShortcut ?? "", forKey: .notchQuickNoteShortcut)
         try container.encode(coverScreensShortcut ?? "", forKey: .coverScreensShortcut)
+        try container.encode(centerWindowShortcut ?? "", forKey: .centerWindowShortcut)
         try container.encodeIfPresent(coverScreensMessage, forKey: .coverScreensMessage)
         try container.encode(
             notchCollapsedWidgets.map(\.rawValue), forKey: .notchCollapsedWidgets)

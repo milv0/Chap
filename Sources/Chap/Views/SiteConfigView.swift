@@ -8,6 +8,7 @@ struct SiteConfigView: View {
     /// Tools에서 이미 배정한 키. 런처 입력에서는 이 키를 쓸 수 없다.
     var quickNoteShortcut: String?
     var coverScreensShortcut: String?
+    var centerWindowShortcut: String?
     /// 지금 고치는 런처를 뺀 나머지 런처. 같은 ⌥ 키를 두 런처가 쓰지 못하게 한다.
     var otherSites: [Site] = []
     @State private var hoveredSizeSelection: Int?
@@ -42,6 +43,7 @@ struct SiteConfigView: View {
         .task(id: appIconPath) { await loadAppIcon() }
         .onChange(of: quickNoteShortcut) { _, _ in clearRejectedShortcutMessageIfResolved() }
         .onChange(of: coverScreensShortcut) { _, _ in clearRejectedShortcutMessageIfResolved() }
+        .onChange(of: centerWindowShortcut) { _, _ in clearRejectedShortcutMessageIfResolved() }
         .onChange(of: otherSites.map(\.shortcut)) { _, _ in
             clearRejectedShortcutMessageIfResolved()
         }
@@ -143,7 +145,8 @@ struct SiteConfigView: View {
             for: key,
             otherSites: otherSites,
             quickNoteKey: quickNoteShortcut,
-            coverScreensKey: coverScreensShortcut)
+            coverScreensKey: coverScreensShortcut,
+            centerWindowKey: centerWindowShortcut)
     }
 
     private var activeShortcutConflict: QuickNoteShortcutPolicy.Conflict? {

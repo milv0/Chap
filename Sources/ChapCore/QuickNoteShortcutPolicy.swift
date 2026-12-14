@@ -43,11 +43,13 @@ public enum QuickNoteShortcutPolicy {
     }
 
     /// 런처가 이 키를 쓸 수 없는 이유. 다른 런처가 먼저 쓰는 키와 Tools에 배정된 키는 가져가지 못한다.
-    /// 다른 런처를 먼저 보이고, 그다음 Quick Note, Cover Screens 순으로 안내한다.
+    /// 다른 런처를 먼저 보이고, 그다음 Quick Note, Cover Screens, Center Window 순으로 안내한다.
     /// - Parameter otherSites: 지금 고치는 런처를 뺀 나머지 런처.
+    /// - Parameter centerWindowKey: 편집 화면에서만 넘긴다. 저장 검증은 이 키를 보지 않아, 예전부터 ⌥/를 쓰던
+    ///   런처가 있어도 설정이 막히지 않는다(그때는 런처가 이기고 Center Window가 비켜 간다).
     public static func launcherConflict(
         for key: String?, otherSites: [Site] = [], quickNoteKey: String?,
-        coverScreensKey: String?
+        coverScreensKey: String?, centerWindowKey: String? = nil
     ) -> Conflict? {
         guard let key = normalized(key) else { return nil }
         if let site = otherSites.first(where: { normalized($0.shortcut) == key }) {
@@ -55,6 +57,7 @@ public enum QuickNoteShortcutPolicy {
         }
         if normalized(quickNoteKey) == key { return .feature(name: "Quick Note") }
         if normalized(coverScreensKey) == key { return .feature(name: "Cover Screens") }
+        if normalized(centerWindowKey) == key { return .feature(name: "Center Window") }
         return nil
     }
 
