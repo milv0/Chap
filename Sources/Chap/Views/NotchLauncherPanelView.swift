@@ -91,6 +91,9 @@ struct NotchLauncherPanelView: View {
     private let shelfRefreshTimer = Timer.publish(every: 2, on: .main, in: .common)
         .autoconnect()
 
+    /// Mirror 미리보기가 열려 있는지(띠 도구가 알린다). 열려 있으면 도커를 그 높이만큼 늘린다.
+    @State private var isStripPopupOpen = false
+
     /// 읽어 보니 비어 있는 선반. 비면 칸이 제목 폭(+ 접기 버튼)으로 좁아진다.
     @State private var emptyShelves: Set<NotchWidget> = []
 
@@ -257,7 +260,10 @@ struct NotchLauncherPanelView: View {
                     showsEmptyDropBox: dropFiles.isEmpty,
                     showsMirror: showsMirror,
                     showsNote: showsNote,
-                    showsCoverScreens: showsCoverScreens)
+                    showsCoverScreens: showsCoverScreens,
+                    onPopupChange: { open in
+                        withAnimation(.smooth(duration: 0.18)) { isStripPopupOpen = open }
+                    })
             }
             .overlay(alignment: .topLeading) {
                 if showsShoulderGuides { shoulderGuides }
@@ -536,7 +542,15 @@ struct NotchLauncherPanelView: View {
         .padding(.bottom, showsSystemBar ? NotchSystemBar.inset : DS.paddingSmall)
         // 칸을 접으면 도커는 남은 칸에 맞춰 줄어든다. 최소 폭이 검정 띠(노치 + 좌우 상태 영역 + 곡선)를
         // 늘 감싸므로 띠 아이콘·물범은 노치 기준 제자리를 지킨다.
-        .frame(minWidth: minWidth)
+        // Mirror 미리보기가 열려 있으면 칸이 없어 낮은 도커도 미리보기 높이만큼 늘린다.
+        .frame(
+            minWidth: minWidth,
+            minHeight: isStripPopupOpen
+                ? NotchLauncherPolicy.stripPopupMinimumHeight(
+                    stripHeight: topInset,
+                    popupHeight: NotchMirrorStripControl.previewSize.height) : nil,
+            alignment: .top
+        )
         .onAppear {
             refreshDropFiles()
             refreshShelves()
@@ -723,7 +737,9 @@ struct NotchLauncherPanelView: View {
             let w = geo.size.width
             let flare = NotchGeometry.dockFlareRadius
             let plateauLeft = w / 2 - stripPlateauHalfWidth
-            let curveLeft = plateauLeft - NotchGeometry.stripFalloff
+            let falloff = NotchLauncherPolicy.stripFalloff(
+                dockWidth: w, plateauHalfWidth: stripPlateauHalfWidth)
+            let curveLeft = plateauLeft - falloff
             let iconStart = flare + 8
             ZStack(alignment: .topLeading) {
                 ForEach([false, true], id: \.self) { mirrored in
@@ -732,8 +748,8 @@ struct NotchLauncherPanelView: View {
                     }
                     guide(.red, width: curveLeft - flare, height: topInset)
                         .offset(x: place(flare, curveLeft - flare))
-                    guide(.orange, width: NotchGeometry.stripFalloff, height: topInset)
-                        .offset(x: place(curveLeft, NotchGeometry.stripFalloff))
+                    guide(.orange, width: falloff, height: topInset)
+                        .offset(x: place(curveLeft, falloff))
                     Rectangle().fill(Color.red.opacity(0.5)).frame(width: 1, height: topInset)
                         .offset(x: mirrored ? w - iconStart : iconStart)
                     Text("\(Int(curveLeft - flare))pt")

@@ -386,11 +386,29 @@ struct NotchToolWidgetDecodingTests {
 
 @Suite("Notch dock width")
 struct NotchDockWidthTests {
-    @Test("the dock never shrinks below 640pt or the notch plus both status areas")
+    @Test("with few slots the dock narrows to the black strip it must hold")
     func minimumWidth() {
-        #expect(NotchLauncherPolicy.dockMinWidth(notchWidth: 185) == 640)
+        // 노치 185 + 상태 영역 110×2 + (최소 곡선 40 + 플레어 10)×2.
+        #expect(NotchLauncherPolicy.dockMinWidth(notchWidth: 185) == 505)
         let wide = NotchLauncherPolicy.dockMinWidth(notchWidth: 520)
-        #expect(wide == 820, "got \(wide)")
+        #expect(wide == 840, "got \(wide)")
+    }
+
+    @Test("the strip curve keeps its full length on wide docks and shortens on narrow ones")
+    func stripFalloff() {
+        let plateau: CGFloat = 92.5 + 110
+        #expect(NotchLauncherPolicy.stripFalloff(dockWidth: 900, plateauHalfWidth: plateau) == 90)
+        #expect(NotchLauncherPolicy.stripFalloff(dockWidth: 505, plateauHalfWidth: plateau) == 40)
+        #expect(NotchLauncherPolicy.stripFalloff(dockWidth: 545, plateauHalfWidth: plateau) == 60)
+        // 아무리 좁아도 최소 곡선은 남긴다.
+        #expect(NotchLauncherPolicy.stripFalloff(dockWidth: 300, plateauHalfWidth: plateau) == 40)
+    }
+
+    @Test("an open Mirror preview keeps a short dock tall enough to show it")
+    func mirrorPreviewHeight() {
+        // 띠 32 + 간격 8 + 미리보기 108 + 그림자 14.
+        #expect(
+            NotchLauncherPolicy.stripPopupMinimumHeight(stripHeight: 32, popupHeight: 108) == 162)
     }
 }
 

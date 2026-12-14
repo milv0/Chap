@@ -151,6 +151,8 @@ struct NotchStripTools: View {
     let showsNote: Bool
     /// Cover Screens 아이콘. Quick Note 오른쪽(띠 도구의 끝)에 둔다.
     var showsCoverScreens = false
+    /// Mirror 미리보기를 열거나 닫았다. 도커가 그만큼 높아져 미리보기가 잘리지 않게 한다.
+    var onPopupChange: (Bool) -> Void = { _ in }
 
     private enum Tool: Equatable { case mirror, note, coverScreens }
     @State private var openTool: Tool?
@@ -193,6 +195,7 @@ struct NotchStripTools: View {
                     }
                 }
             }
+            .onChange(of: openTool) { _, tool in onPopupChange(tool == .mirror) }
             // 팝업 바깥을 누르거나 패널이 key를 잃으면 접는다.
             .onReceive(
                 NotificationCenter.default.publisher(for: NotchLauncherController.didClickPanel)
