@@ -54,7 +54,7 @@
 | I23 | root `statusItem.menu`는 `menuWillOpen`부터 `menuDidClose`까지 교체하지 않는다. rebuild 요청은 닫힌 다음 main tick에 1회만 수행 | 열린 메뉴와 새 메뉴 참조가 갈라져 상태·동작이 어긋난다 |
 | I24 | Drop 북마크의 볼륨 UUID가 현재 mount 목록에 없으면 참조를 숨기되 **삭제하지 않는다**. 다시 연결하면 재검사한다 | 외장 디스크를 뺐다는 이유만으로 Drop 항목을 영구 분실한다 |
 | I25 | App launch의 AX baseline 캡처는 serial preparation queue에서 하고, 각 baseline 뒤 main에서 open 요청을 제출한 다음 다음 요청으로 간다 | 메인 UI가 멈추거나 연속 실행 baseline 순서가 뒤섞인다 |
-| I26 | Center Window(⌥/)는 사용자가 누른 순간의 **맨 앞 앱 포커스 창 하나만** 옮긴다(I14의 예외는 이 기능뿐). 보통 창·Office 창만, 전체 화면·Dock으로 내린 창은 건드리지 않고, 크기는 화면보다 클 때만 줄인다. AX는 전용 serial queue | 다른 창이 옮겨지거나, 응답 없는 앱이 메인 스레드를 막는다 |
+| I26 | Center Window(⌥/)는 사용자가 누른 순간의 **맨 앞 앱 포커스 창 하나만** 옮긴다(I14의 예외는 이 기능뿐). 보통 창·Office 창만, 전체 화면·Dock으로 내린 창은 건드리지 않고, 크기는 화면보다 클 때만 줄인다(크기를 바꿀 수 없는 창은 자리만 옮긴다). AX는 전용 serial queue | 다른 창이 옮겨지거나, 응답 없는 앱이 메인 스레드를 막는다 |
 
 ---
 
@@ -658,9 +658,10 @@ Chap 종료 → 프로세스와 함께 창·어써션 사라짐 (최후 수단)
       └ WindowCenterer.centerFrontWindow(on: cursorScreen)   [main: frontmostApplication, visibleFrame]
           └ serial com.mingyupark.Chap.center-window:
               ├ AXFocusedWindow(없으면 AXMainWindow) — I26
-              ├ AXStandardWindow(또는 Office) + position/size settable + !AXFullScreen + !AXMinimized
-              ├ CenterWindowPolicy.centeredFrame: 크기 유지, visibleFrame보다 크면 줄임, 정수 pt
-              ├ axApplyBounds(size → position → size, 읽어 확인, 클램프면 중앙 보정)
+              ├ AXStandardWindow(또는 Office) + position settable + !AXFullScreen + !AXMinimized
+              ├ CenterWindowPolicy.centeredFrame: 크기 유지, visibleFrame보다 크면 줄임(크기 고정 창은 크기 그대로, 넘치는 축은 왼쪽·위에 붙임), 정수 pt
+              ├ size settable: axApplyBounds(size → position → size, 읽어 확인, 클램프면 중앙 보정)
+              │   아니면(계산기 등): axSetPosition만 하고 position 읽어 확인
               └ fullyApplied → main: 노치 빛 .snap (Also Glow When → Windows)
 ```
 

@@ -104,4 +104,24 @@ struct CenterWindowPolicyTests {
         #expect(frame.size == CGSize(width: 1512, height: 949))
         #expect(frame.origin == CGPoint(x: 0, y: 33))
     }
+
+    @Test("a fixed-size window keeps its size and lands in the middle")
+    func fixedSizeWindowKeepsSize() {
+        let visible = CGRect(x: 0, y: 0, width: 1512, height: 949)
+        let frame = CenterWindowPolicy.centeredFrame(
+            windowSize: CGSize(width: 230, height: 408), visibleFrame: visible,
+            primaryHeight: 982, canResize: false)
+        #expect(frame.size == CGSize(width: 230, height: 408))
+        #expect(frame.origin == CGPoint(x: 641, y: 303))
+    }
+
+    @Test("a fixed-size window bigger than the screen pins to the top left of the visible frame")
+    func fixedSizeWindowBiggerThanScreenPinsTopLeft() {
+        let visible = CGRect(x: 0, y: 0, width: 1512, height: 949)
+        let frame = CenterWindowPolicy.centeredFrame(
+            windowSize: CGSize(width: 2000, height: 1200), visibleFrame: visible,
+            primaryHeight: 982, canResize: false)
+        #expect(frame.size == CGSize(width: 2000, height: 1200))
+        #expect(frame.origin == CGPoint(x: 0, y: 33))
+    }
 }

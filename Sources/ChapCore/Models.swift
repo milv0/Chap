@@ -5,7 +5,7 @@ public enum Defaults {
     /// Info.plist / MARKETING_VERSION과 단일 소스로 유지된다.
     public static let appVersion: String =
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-        ?? "2.29.0"
+        ?? "2.29.1"
     public static let configPath = NSString(string: "~/.chap.json").expandingTildeInPath
     /// 새로 추가한 사이트의 기본 이름 겸 "아직 미완성" 판별용 센티넬.
     /// placeholder 폐기·필수필드 검증·자동 네이밍 로직이 이 값을 기준으로 동작한다.
@@ -491,7 +491,7 @@ public struct Config: Codable {
     public var showGuideWindow: Bool
     public var launchAtLogin: Bool
     public var optionShortcutsEnabled: Bool
-    /// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔들지(RunCat처럼). 물범 아이콘일 때만 쓴다. 누락 시 false.
+    /// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔들지(RunCat처럼). 누락 시 false.
     public var statusBarSealCPU: Bool
     /// 앱 대표 색(버튼·선택·노치 아이콘·Keep Awake). 누락·알 수 없는 값이면 지금까지의 블루.
     public var accentColor: AccentColorChoice

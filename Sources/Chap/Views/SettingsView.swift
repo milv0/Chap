@@ -696,7 +696,7 @@ struct SettingsView: View {
         return vm.persistCurrentState()
     }
 
-    /// 전역 설정(Guide Window, Login, Option Shortcuts, Status Bar Icon)만 저장.
+    /// 전역 설정(General·Notch·Tools 탭)만 저장.
     /// 편집 중인 사이트의 검증 상태와 무관하게 항상 저장되도록
     /// 사이트 목록은 마지막 저장 시점(originalSites)을 사용한다.
     private func saveGlobals() {

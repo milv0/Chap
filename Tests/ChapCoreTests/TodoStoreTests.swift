@@ -131,6 +131,26 @@ struct TodoStoreTests {
         #expect(loaded.first?.id == items.first?.id)
     }
 
+    @Test("an unreadable list is moved aside so the next save cannot overwrite it")
+    func preservesUnreadableFile() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ChapTodoTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let fileURL = directory.appendingPathComponent("Todos.json")
+        let original = Data("not json".utf8)
+        try original.write(to: fileURL)
+        let store = TodoStore(fileURL: fileURL)
+
+        let loaded = store.load(now: start)
+
+        #expect(loaded.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: fileURL.path))
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        let preserved = try #require(names.first { $0.hasPrefix("Todos.unreadable-") })
+        #expect(try Data(contentsOf: directory.appendingPathComponent(preserved)) == original)
+    }
+
     @Test("To-do is a placeable widget slot that older versions can skip")
     func widgetSlot() throws {
         #expect(NotchWidget.todo.fits(slot: 2) && !NotchWidget.todo.fits(slot: 0))

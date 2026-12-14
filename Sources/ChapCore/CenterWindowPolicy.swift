@@ -31,14 +31,24 @@ public enum CenterWindowPolicy {
 
     /// 창을 옮길 자리(AX 좌표: 주 화면 왼쪽 위 원점, y는 아래로). 크기는 그대로 두되 화면의 보이는 영역
     /// (메뉴 막대·Dock 제외)보다 크면 그만큼 줄인다. 정수 pt로 맞춘다.
+    ///
+    /// 크기를 바꿀 수 없는 창(`canResize == false`, 계산기 등)은 크기를 그대로 두고 자리만 옮긴다.
+    /// 보이는 영역보다 큰 축은 가운데 대신 보이는 영역의 왼쪽·위에 붙여 제목 막대가 메뉴 막대 아래로
+    /// 숨지 않게 한다.
     public static func centeredFrame(
-        windowSize: CGSize, visibleFrame: CGRect, primaryHeight: CGFloat
+        windowSize: CGSize, visibleFrame: CGRect, primaryHeight: CGFloat, canResize: Bool = true
     ) -> CGRect {
-        let width = Int(min(windowSize.width, visibleFrame.width).rounded(.down))
-        let height = Int(min(windowSize.height, visibleFrame.height).rounded(.down))
+        let fittedWidth = canResize ? min(windowSize.width, visibleFrame.width) : windowSize.width
+        let fittedHeight =
+            canResize ? min(windowSize.height, visibleFrame.height) : windowSize.height
+        let width = Int(fittedWidth.rounded(.down))
+        let height = Int(fittedHeight.rounded(.down))
         let bounds = centeredBounds(
             fittedWidth: width, fittedHeight: height, visibleFrame: visibleFrame,
             primaryHeight: primaryHeight)
-        return CGRect(x: bounds.left, y: bounds.top, width: width, height: height)
+        let minLeft = Int(visibleFrame.minX)
+        let minTop = Int(primaryHeight - visibleFrame.maxY)
+        return CGRect(
+            x: max(bounds.left, minLeft), y: max(bounds.top, minTop), width: width, height: height)
     }
 }
