@@ -53,6 +53,7 @@ Sources/
 │   │   ├── AppLauncherSupport.swift      ← 관찰 정책/결과/레지스트리/컨텍스트 타입
 │   │   ├── FinderLauncher.swift   ← Finder (단일 AppleScript)
 │   │   ├── LauncherUtils.swift    ← 공용 AX API, showAlert
+│   │   ├── WindowCenterer.swift   ← Center Window(⌥/): 맨 앞 앱 포커스 창을 크기 그대로 커서 화면 가운데로 (전용 serial queue, FLOW I26)
 │   │   ├── AXResizePolicy.swift   ← Rectangle 기반 AX 리사이즈 순수 정책 (size→position→size·timeout·재중앙)
 │   │   ├── AXWindowIntrospection.swift ← AX 요소 메타데이터·settable 검사·창 상태 스냅샷·public CGWindowID 매칭
 │   │   ├── ResizeLogger.swift     ← CSV 성능 로그 (DEBUG 전용, 14일 초과분 자동 정리)
@@ -134,6 +135,7 @@ Sources/
 │   ├── AccentColorChoice.swift ← 앱 대표 색 7개(기본 블루 #3664FF)와 어두운 바탕용 밝은 변형
 │   ├── TabSwipePolicy.swift   ← 탭 칸 트랙패드 가로 스와이프(한 제스처 한 칸, 관성 무시)·옆 탭 계산 (순수 로직)
 │   ├── LauncherListPolicy.swift  ← 메뉴/노치 공유 런처 그룹핑 정책·Launchers·Apps 탭 선택(AppsSlotTab)·칸 폭·Apps 격자 열 수
+│   ├── CenterWindowPolicy.swift ← Center Window 키 규칙(기본 /, 사이트·Quick Note·Cover Screens 우선)과 가운데 자리 계산 (순수 로직)
 │   ├── NotchSlotsBoard.swift   ← Settings Slots 판 배치 규칙 (칸 맞바꾸기, Add 줄) (순수 로직)
 │   ├── SystemUsagePolicy.swift ← CPU·메모리 한 줄의 CPU 틱 차이·메모리 페이지 계산·표시 문구, 메뉴 막대 물범 박자(StatusSealPolicy) (순수 로직)
 │   ├── SiteCountLimitPolicy.swift ← launch type별 상한(URL·Finder 4, App 6) 추가·검증 정책
@@ -294,6 +296,7 @@ Config 모델 필드:
   - notchGlowHourly: Bool       매시 정각에 노치를 한 번 빛낼지. 누락 시 false
   - notchQuickNoteShortcut: String?  Quick Note ⌥ 키(한 글자 대문자). 누락 시 "N", ""는 끔
   - coverScreensShortcut: String?  Cover Screens를 켜는 ⌥ 키. 누락 시 "L", ""는 끔
+  - centerWindowShortcut: String?  Center Window ⌥ 키. 누락 시 "/", ""는 끔
   - coverScreensMessage: String?  가림막 시계 아래 문구. 한 줄·80자, 없으면 키를 쓰지 않는다
   ※ 2.10.1까지의 lightsOutShortcut·notchLightsOutEnabled는 읽을 때 cover… 이름으로 옮기고,
     lightsOutUnlockKey는 버린다(걷는 법이 ⌥ 탭으로 고정)
@@ -455,6 +458,7 @@ Config 모델 필드:
   Timer ▸  (돌면 "Timer — 12:34 left", Stop Timer + 5·10·15·25·30·45분·1시간)
   Cover Screens / Uncover Screens  (⌥L 등 등록된 키 표시. 화면 가림막. Keep Awake와 독립)
   Quick Note  (⌥N 등 등록된 키 표시. 노치를 꺼도 메뉴로 연다)
+  Center Window  (⌥/ 등 등록된 키 표시. 맨 앞 앱의 창을 가운데로)
   ────────
   Settings…   (⌥,)
   Check for Updates…  (설정 미완료 시 비활성화)
@@ -482,6 +486,8 @@ Config 모델 필드:
   ⌥(커스텀키)  사이트 실행 (사이트별 설정, optional)
   ⌥,         설정 열기
   ⌥L         Cover Screens 가림막 (Settings → Tools에서 키 변경·끄기. 사이트·Quick Note 키가 우선)
+  ⌥/         Center Window: 맨 앞 창을 크기 그대로 마우스가 있는 화면 가운데로 (Settings → Tools에서 키 변경·끄기.
+             사이트·Quick Note·Cover Screens 키가 우선)
   ⌥N         Quick Note 창 열기 (Settings → Tools에서 키 변경·끄기. 노치 상태와 무관하게 등록,
              사이트 단축키와 겹치면 사이트가 우선)
 

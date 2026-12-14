@@ -54,6 +54,7 @@
 | I23 | root `statusItem.menu`는 `menuWillOpen`부터 `menuDidClose`까지 교체하지 않는다. rebuild 요청은 닫힌 다음 main tick에 1회만 수행 | 열린 메뉴와 새 메뉴 참조가 갈라져 상태·동작이 어긋난다 |
 | I24 | Drop 북마크의 볼륨 UUID가 현재 mount 목록에 없으면 참조를 숨기되 **삭제하지 않는다**. 다시 연결하면 재검사한다 | 외장 디스크를 뺐다는 이유만으로 Drop 항목을 영구 분실한다 |
 | I25 | App launch의 AX baseline 캡처는 serial preparation queue에서 하고, 각 baseline 뒤 main에서 open 요청을 제출한 다음 다음 요청으로 간다 | 메인 UI가 멈추거나 연속 실행 baseline 순서가 뒤섞인다 |
+| I26 | Center Window(⌥/)는 사용자가 누른 순간의 **맨 앞 앱 포커스 창 하나만** 옮긴다(I14의 예외는 이 기능뿐). 보통 창·Office 창만, 전체 화면·Dock으로 내린 창은 건드리지 않고, 크기는 화면보다 클 때만 줄인다. AX는 전용 serial queue | 다른 창이 옮겨지거나, 응답 없는 앱이 메인 스레드를 막는다 |
 
 ---
 
@@ -131,7 +132,10 @@ globalHotKeyRegistrations()
 ├─ optionShortcutsEnabled == false → 빈 등록 목록
 ├─ "." → openMenu
 ├─ "," → openSettings
-└─ sanitized site.shortcut → launchSite(original index)
+├─ sanitized site.shortcut → launchSite(original index)
+├─ Quick Note 키(기본 N) → openQuickNote
+├─ Cover Screens 키(기본 L) → coverScreens
+└─ Center Window 키(기본 /) → centerWindow (사이트·Quick Note·Cover Screens와 겹치면 미등록)
 
 configure()
 ├─ 이전 EventHotKeyRef 전부 UnregisterEventHotKey
@@ -145,6 +149,7 @@ configure()
   메뉴의 Option key equivalent가 모두 즉시 해제된다. 사이트별 shortcut 설정값 자체는 유지된다.
 - `.`/`,`를 사이트 단축키로 쓸 수는 없다 (I7 + `validateConfig`가 차단).
 - Tools의 Quick Note·Cover Screens에 배정된 키는 런처 입력에서 즉시 거부되고, 이미 들어온 값은 `validateConfig`가 저장·import에서 차단한다.
+  Center Window 키는 런처 입력에서만 거부한다. 예전부터 같은 키를 쓰던 런처는 그대로 유효하고, 그때는 Center Window가 등록되지 않는다.
 - 문자→keyCode는 `TISCopyCurrentASCIICapableKeyboardLayoutInputSource` + `UCKeyTranslate`를 쓴다.
   한글/일본어 IME 활성 상태에서도 ASCII 레이아웃을 얻고 AZERTY/Dvorak 물리 배열도 반영한다.
 - `kTISNotifySelectedKeyboardInputSourceChanged`를 받아도 ASCII keyboard layout ID가 실제로
@@ -645,6 +650,20 @@ Chap 종료 → 프로세스와 함께 창·어써션 사라짐 (최후 수단)
 - 잠금이 아니다. 암호를 묻지 않고, 화면 공유·녹화는 덮인 검정을 그대로 담는다.
 - 상태는 메모리에만 둔다. 다음 실행은 늘 꺼진 상태로 시작한다.
 
+### 9.7 Center Window (맨 앞 창 가운데로)
+
+```
+⌥/(GlobalHotKeyAction.centerWindow, CenterWindowPolicy.registeredKey)  또는  메뉴바 Center Window
+  └ centerFrontWindow(): accessibility refresh(showAlert) → 권한 없으면 끝
+      └ WindowCenterer.centerFrontWindow(on: cursorScreen)   [main: frontmostApplication, visibleFrame]
+          └ serial com.mingyupark.Chap.center-window:
+              ├ AXFocusedWindow(없으면 AXMainWindow) — I26
+              ├ AXStandardWindow(또는 Office) + position/size settable + !AXFullScreen + !AXMinimized
+              ├ CenterWindowPolicy.centeredFrame: 크기 유지, visibleFrame보다 크면 줄임, 정수 pt
+              ├ axApplyBounds(size → position → size, 읽어 확인, 클램프면 중앙 보정)
+              └ fullyApplied → main: 노치 빛 .snap (Also Glow When → Windows)
+```
+
 ---
 
 ## 10. 스레드 · 큐 지도
@@ -659,6 +678,7 @@ Chap 종료 → 프로세스와 함께 창·어써션 사라짐 (최후 수단)
 | Finder `Process` | `global()` | `waitUntilExit` 전에 파이프를 읽는다 |
 | `ResizeLogger` 파일 쓰기 | 호출한 큐 그대로 | DEBUG 전용. `NSLock`으로 디렉터리/헤더/append 전체를 직렬화 |
 | `GuideWindow` show/dismiss | 내부에서 main으로 hop | 토큰으로 소유권 판별 |
+| Center Window AX (`WindowCenterer`) | serial `com.mingyupark.Chap.center-window` | 화면 값은 main에서 읽어 넘기고, 끝나면 노치 빛만 main으로 |
 | Cover Screens 창·키 모니터 (`CoverScreensController`) | main | 화면마다 창 1개, 로컬 keyDown 모니터 1개. 자체 IOKit 어써션을 들고 Keep Awake와 독립 |
 | 카운트다운 타이머 (`ChapTimerController`) | main | 돌 때만 `DispatchSourceTimer` `wallDeadline` 1개. wake·메뉴 열기 때 재확인. 끝나면 소리·HUD 후 메뉴·노치 배지 갱신 |
 | Keep Awake 만료 타이머 (`KeepAwakeController`) | main | 세션 활성 중에만 1개. `DispatchSourceTimer` `wallDeadline`이라 잠든 시간도 센다. wake 알림·메뉴 열기 때 벽시계로 재확인해 지난 세션을 즉시 정리하고, 잠든 사이 끝난 세션은 사운드·HUD 없이 끝낸다. 만료·해제 시 어써션 해제 후 메뉴 재구성 |

@@ -346,6 +346,15 @@ extension AppDelegate {
         quickNote.target = self
         setOptionKey(registeredQuickNoteKey, on: quickNote)
         menu.addItem(quickNote)
+
+        // Center Window — 메뉴를 열어도 맨 앞 앱은 그대로라 그 앱의 창을 가운데로 옮긴다.
+        let centerWindow = NSMenuItem(
+            title: "Center Window", action: #selector(centerFrontWindow), keyEquivalent: "")
+        centerWindow.image = NSImage(
+            systemSymbolName: "macwindow", accessibilityDescription: "Center Window")
+        centerWindow.target = self
+        setOptionKey(registeredCenterWindowKey, on: centerWindow)
+        menu.addItem(centerWindow)
         menu.addItem(.separator())
 
         // 앱 관리 묶음은 아이콘 없이 한 묶음으로 둔다(macOS 앱 메뉴 관례).
@@ -459,13 +468,21 @@ extension AppDelegate {
             config.coverScreensShortcut, sites: config.sites, quickNoteKey: registeredQuickNoteKey)
     }
 
+    /// Center Window 단축키로 실제 등록할 키 (예약키·사이트·Quick Note·Cover Screens와 겹치지 않을 때만).
+    var registeredCenterWindowKey: String? {
+        CenterWindowPolicy.registeredKey(
+            config.centerWindowShortcut, sites: config.sites,
+            quickNoteKey: registeredQuickNoteKey, coverScreensKey: registeredCoverScreensKey)
+    }
+
     func configureGlobalHotKeys() {
         guard !isRunningTests else { return }
         globalHotKeyManager.configure(
             sites: config.sites,
             optionShortcutsEnabled: config.optionShortcutsEnabled,
             quickNoteKey: registeredQuickNoteKey,
-            coverScreensKey: registeredCoverScreensKey
+            coverScreensKey: registeredCoverScreensKey,
+            centerWindowKey: registeredCenterWindowKey
         ) { [weak self] action in
             self?.handleGlobalHotKeyAction(action)
         }
@@ -491,6 +508,18 @@ extension AppDelegate {
         case .coverScreens:
             // 덮여 있는 동안에는 위에서 이미 돌아왔다. 걷는 것은 ⌥ 한 번(또는 10연타)이 맡는다.
             toggleCoverScreens()
+        case .centerWindow:
+            centerFrontWindow()
+        }
+    }
+
+    /// 맨 앞 창을 지금 크기 그대로 마우스가 있는 화면 가운데로 옮긴다(Center Window, 기본 ⌥/).
+    /// 손쉬운 사용 권한이 없으면 런처처럼 안내만 하고 아무것도 옮기지 않는다.
+    @objc func centerFrontWindow() {
+        accessibilityController.refresh(reason: "center window", showAlert: true)
+        guard AccessibilityPermission.isTrusted, let screen = cursorScreen else { return }
+        WindowCenterer.centerFrontWindow(on: screen) { [weak self] in
+            self?.flashNotchGlow(.snap)
         }
     }
 

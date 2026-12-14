@@ -8,6 +8,7 @@ enum GlobalHotKeyAction: Equatable {
     case launchSite(index: Int)
     case openQuickNote
     case coverScreens
+    case centerWindow
 }
 
 struct GlobalHotKeyRegistration: Equatable {
@@ -21,7 +22,8 @@ func globalHotKeyRegistrations(
     for sites: [Site],
     optionShortcutsEnabled: Bool,
     quickNoteKey: String? = nil,
-    coverScreensKey: String? = nil
+    coverScreensKey: String? = nil,
+    centerWindowKey: String? = nil
 ) -> [GlobalHotKeyRegistration] {
     guard optionShortcutsEnabled else { return [] }
     let sanitizedSites = sanitizedShortcuts(for: sites)
@@ -42,6 +44,10 @@ func globalHotKeyRegistrations(
     if let coverScreensKey {
         registrations.append(
             GlobalHotKeyRegistration(character: coverScreensKey, action: .coverScreens))
+    }
+    if let centerWindowKey {
+        registrations.append(
+            GlobalHotKeyRegistration(character: centerWindowKey, action: .centerWindow))
     }
     return registrations
 }
@@ -75,6 +81,7 @@ final class GlobalHotKeyManager: NSObject {
         optionShortcutsEnabled: Bool,
         quickNoteKey: String? = nil,
         coverScreensKey: String? = nil,
+        centerWindowKey: String? = nil,
         actionHandler: @escaping (GlobalHotKeyAction) -> Void
     ) {
         precondition(Thread.isMainThread)
@@ -84,7 +91,8 @@ final class GlobalHotKeyManager: NSObject {
         }
         let nextRegistrations = globalHotKeyRegistrations(
             for: sites, optionShortcutsEnabled: optionShortcutsEnabled,
-            quickNoteKey: quickNoteKey, coverScreensKey: coverScreensKey)
+            quickNoteKey: quickNoteKey, coverScreensKey: coverScreensKey,
+            centerWindowKey: centerWindowKey)
         self.actionHandler = actionHandler
         guard
             !isConfigured || registeredKeyboardLayoutIdentifier == nil

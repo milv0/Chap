@@ -3,7 +3,8 @@ import SwiftUI
 
 // MARK: - Tools Tab
 
-/// Settings > Tools 탭. 노치 없이도 쓰는 기능(⌥ 단축키·메뉴바로 여는 것)의 설정: Quick Note, Cover Screens.
+/// Settings > Tools 탭. 노치 없이도 쓰는 기능(⌥ 단축키·메뉴바로 여는 것)의 설정: Center Window, Quick Note,
+/// Cover Screens.
 /// 노치에서만 쓰는 기능(Mirror, Screenshots 선반 폴더 등)은 Notch 탭에 둔다. 빈 섹션은 만들지 않는다.
 struct ToolsSettingsView: View {
     static let flushPendingSave = Notification.Name("ChapToolsFlushPendingSave")
@@ -23,6 +24,15 @@ struct ToolsSettingsView: View {
         guard let key = vm.coverScreensShortcut,
             let conflict = CoverScreensPolicy.conflict(
                 for: key, sites: vm.sites, quickNoteKey: vm.notchQuickNoteShortcut)
+        else { return nil }
+        return QuickNoteShortcutPolicy.conflictMessage(conflict, key: key)
+    }
+
+    private var centerWindowConflictMessage: String? {
+        guard let key = vm.centerWindowShortcut,
+            let conflict = CenterWindowPolicy.conflict(
+                for: key, sites: vm.sites, quickNoteKey: vm.notchQuickNoteShortcut,
+                coverScreensKey: vm.coverScreensShortcut)
         else { return nil }
         return QuickNoteShortcutPolicy.conflictMessage(conflict, key: key)
     }
@@ -53,6 +63,22 @@ struct ToolsSettingsView: View {
 
     var body: some View {
         SettingsFormPage {
+            // 한 행짜리라 제목 없이 둔다. 설명은 행 부제와 툴팁에.
+            Section {
+                SettingsRow(
+                    title: "Center Window",
+                    subtitle: "Snaps the front window to the middle of your screen.",
+                    conflictMessage: centerWindowConflictMessage,
+                    help: "Press ⌥ and this key anywhere. The window keeps its size and moves to "
+                        + "the screen under the pointer. Clear the key to turn it off."
+                ) {
+                    OptionKeyField(
+                        key: $vm.centerWindowShortcut,
+                        accessibilityLabel: "Center Window shortcut key")
+                }
+                .onChange(of: vm.centerWindowShortcut) { _, _ in onSave() }
+            }
+
             Section {
                 SettingsRow(
                     title: "Shortcut", subtitle: "Opens the note window under the notch.",

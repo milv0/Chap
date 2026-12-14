@@ -26,6 +26,7 @@
 - **3 Launch Types** — URL (Chrome --app), macOS App, Finder folder
 - **Multi-Monitor** — UUID-based display selection, with Auto using the cursor screen
 - **Auto-Center** — Windows always open centered on the target display
+- **Center Window** — Press `⌥/` to snap the front window of any app to the middle of the screen under the pointer, keeping its size (it shrinks only if it is bigger than the screen). Also in the menu bar menu; change or turn off the key in Settings → Tools
 - **Size Presets** — Pick a window-shape thumbnail: a landscape row (Compact, Standard, Comfortable, Wide, Workspace, Max — Max fills the full height left by the menu bar and Dock) and a portrait row (Sidebar, Tall, Document, Half), or Custom
 - **Display Minimap** — In normal mode, click a display to select the site target; in Follow Cursor, click a display to configure that monitor's size
 - **Global Hotkeys** — Only registered `⌥` combinations reach Chap; normal typing bypasses it
@@ -86,6 +87,7 @@ causes the next launch to create and link a new window.
 | `⌥,` | Open Settings |
 | `⌥N` | Open Quick Note (change or turn off in Settings → Tools; launcher shortcuts cannot use this key) |
 | `⌥L` | Cover Screens (change or turn off in Settings → Tools; launcher shortcuts cannot use this key) |
+| `⌥/` | Center Window: move the front window, at its current size, to the middle of the screen under the pointer (change or turn off in Settings → Tools) |
 | `⌘1`~`⌘9` | Select launcher in Settings sidebar |
 | `⌘N` | Add a launcher |
 | `⌘S` | Save changes |
