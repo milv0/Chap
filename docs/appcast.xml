@@ -6,6 +6,15 @@
         <description>Appcast feed for Chap macOS updates.</description>
         <language>en</language>
         <item>
+            <title>2.28.0</title>
+            <pubDate>Mon, 14 Dec 2026 14:49:03 +0900</pubDate>
+            <sparkle:version>128</sparkle:version>
+            <sparkle:shortVersionString>2.28.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://milv0.github.io/Chap/Chap-2.28.0-128.md</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/milv0/Chap/releases/download/v2.28.0/Chap-2.28.0-128.dmg" length="3756960" type="application/octet-stream" sparkle:edSignature="GjhQlEqFKQmK9NiATn321kk0xgsDPqeYIm+UkJiIApGs1mX4UbeSHt2QWiO+5dG+cNW33K0L9NEG6ujQ6G08Bg=="/>
+        </item>
+        <item>
             <title>2.27.0</title>
             <pubDate>Mon, 14 Dec 2026 13:28:32 +0900</pubDate>
             <sparkle:version>127</sparkle:version>
@@ -22,15 +31,6 @@
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:releaseNotesLink>https://milv0.github.io/Chap/Chap-2.26.0-126.md</sparkle:releaseNotesLink>
             <enclosure url="https://github.com/milv0/Chap/releases/download/v2.26.0/Chap-2.26.0-126.dmg" length="3727455" type="application/octet-stream" sparkle:edSignature="hbheamaWftFTEgTsTlRI9CUJ35FJwp7yZ7GnVZlG0Uhwnpm0d2utldomMoKS5aTcRkGfI6R2DpiP2cZwK+UDBw=="/>
-        </item>
-        <item>
-            <title>2.25.3</title>
-            <pubDate>Mon, 14 Dec 2026 00:54:11 +0900</pubDate>
-            <sparkle:version>125</sparkle:version>
-            <sparkle:shortVersionString>2.25.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:releaseNotesLink>https://milv0.github.io/Chap/Chap-2.25.3-125.md</sparkle:releaseNotesLink>
-            <enclosure url="https://github.com/milv0/Chap/releases/download/v2.25.3/Chap-2.25.3-125.dmg" length="3715767" type="application/octet-stream" sparkle:edSignature="++wWOsgbYJEcl/eCfiT7Mj3hbtf/vbvI16RMgeSn2zr5ThzGzQIpw96UTxT2t9YMxLKnDdk8+6Mzqc0JaA/GBg=="/>
         </item>
     </channel>
 </rss>
