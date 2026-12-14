@@ -85,12 +85,6 @@ struct SettingsViewModelTests {
         #expect(vm.hasChanges == true)
     }
 
-    @Test func hasChangesDetectsNotchGlassMaterialChange() {
-        let vm = SettingsViewModel(sites: baseSites, notchGlassMaterial: .clear)
-        vm.notchGlassMaterial = .regular
-        #expect(vm.hasChanges == true)
-    }
-
     @Test func hasChangesDetectsNotchPanelOpacityChange() {
         let vm = SettingsViewModel(sites: baseSites, notchPanelOpacity: 0.6)
         vm.notchPanelOpacity = 0.9
@@ -186,7 +180,6 @@ struct SettingsViewModelTests {
             notchLauncherEnabled: true,
             notchPanelStyle: .glass,
             notchGlassAppearance: .dark,
-            notchGlassMaterial: .regular,
             notchPanelOpacity: 0.8,
             notchPanelColorHex: "#123456",
             notchWidgets: [.screenshots, .launchers, .none, .none])
@@ -197,7 +190,6 @@ struct SettingsViewModelTests {
         #expect(config.notchLauncherEnabled)
         #expect(config.notchPanelStyle == .glass)
         #expect(config.notchGlassAppearance == .dark)
-        #expect(config.notchGlassMaterial == .regular)
         #expect(config.notchPanelOpacity == 0.8)
         #expect(config.notchPanelColorHex == "#123456")
         #expect(
@@ -209,7 +201,7 @@ struct SettingsViewModelTests {
         let imported = Config(
             showGuideWindow: false, launchAtLogin: true, optionShortcutsEnabled: false,
             hiddenMenuLaunchTypes: [.finder], notchLauncherEnabled: true,
-            notchPanelStyle: .glass, notchGlassAppearance: .dark, notchGlassMaterial: .clear,
+            notchPanelStyle: .glass, notchGlassAppearance: .dark,
             notchPanelOpacity: 0.7, notchPanelColorHex: "#123456",
             notchMirrorEnabled: false, notchQuickNoteEnabled: false,
             notchCoverScreensEnabled: false, notchQuickNoteShortcut: "Q",
@@ -248,7 +240,6 @@ struct SettingsViewModelTests {
         vm.notchLauncherEnabled = true
         vm.notchPanelStyle = .glass
         vm.notchGlassAppearance = .dark
-        vm.notchGlassMaterial = .regular
         vm.notchPanelOpacity = 0.8
         vm.notchPanelColorHex = "#123456"
         vm.notchWidgets = [.screenshots, .launchers, .none, .none]
@@ -258,7 +249,6 @@ struct SettingsViewModelTests {
         #expect(vm.originalNotchLauncherEnabled)
         #expect(vm.originalNotchPanelStyle == .glass)
         #expect(vm.originalNotchGlassAppearance == .dark)
-        #expect(vm.originalNotchGlassMaterial == .regular)
         #expect(vm.originalNotchPanelOpacity == 0.8)
         #expect(vm.originalNotchPanelColorHex == "#123456")
         #expect(vm.originalNotchWidgets == [.screenshots, .launchers, .none, .none])

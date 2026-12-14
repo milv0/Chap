@@ -221,7 +221,7 @@ struct QAView: View {
                 ),
                 (
                     "Custom과 Glass의 차이는?",
-                    "Custom은 macOS 14 이상에서 색상과 불투명도를 조절합니다. Glass는 macOS 26 이상에서 Apple Liquid Glass를 사용합니다. 모양(System/Light/Dark)과 재질(Clear/Regular)을 각각 고를 수 있고, System은 macOS 테마를 따릅니다. 새 설정의 기본 재질은 더 선명한 Regular입니다."
+                    "Custom은 macOS 14 이상에서 색상과 불투명도를 조절합니다. Glass는 macOS 26 이상에서 Apple Liquid Glass를 사용합니다. 모양(System/Light/Dark)을 고를 수 있고, System은 macOS 테마를 따릅니다. 어떤 배경에서도 글자가 읽히도록 유리는 늘 Regular 재질입니다."
                 ),
                 (
                     "노치가 빛나는 건 뭔가요?",
@@ -498,7 +498,7 @@ struct QAView: View {
                 ),
                 (
                     "What is the difference between Custom and Glass?",
-                    "Custom provides color and opacity on macOS 14 or later. Glass uses Apple Liquid Glass on macOS 26 or later. Appearance (System, Light, or Dark) and material (Clear or Regular) are chosen independently, and System follows the macOS appearance. New setups default to the more legible Regular."
+                    "Custom provides color and opacity on macOS 14 or later. Glass uses Apple Liquid Glass on macOS 26 or later. Pick the appearance (System, Light, or Dark); System follows the macOS appearance. The glass always uses the Regular material so text stays legible over any background."
                 ),
                 (
                     "Why does the notch glow?",

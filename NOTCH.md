@@ -105,8 +105,8 @@
 
 ## 스타일
 
-Style 피커는 **Custom / Glass** 두 가지만 제공한다. Custom은 색상·불투명도
-설정을, Glass는 System/Light/Dark appearance와 Clear/Regular 재질을 각각 노출한다.
+Style 피커는 **Glass / Custom** 두 가지만 제공한다. Custom은 색상·불투명도
+설정을, Glass는 System/Light/Dark appearance만 노출한다(재질은 늘 Regular).
 
 | 스타일 | 콘텐츠 박스 | 비고 |
 |---|---|---|
@@ -116,18 +116,14 @@ Style 피커는 **Custom / Glass** 두 가지만 제공한다. Custom은 색상�
 상단바 띠는 어떤 스타일에서도 순검정이다 — 노치와 융합해야 하므로
 유리·색이 침범하지 않는다.
 
-Apple 공식 API는 연속 강도를 제공하지 않고 `Glass.clear`와
-`Glass.regular` 두 재질 변형을 제공한다. appearance와 재질은 서로 독립적으로 고른다:
+Apple 공식 API는 `Glass.clear`와 `Glass.regular` 두 재질 변형을 제공하지만 Chap은
+`Glass.regular`만 쓴다. Clear는 뒤 화면이 그대로 비쳐 도커의 글자·썸네일이 배경에 따라
+읽히지 않는다(2.30.1에서 선택을 없앴다). appearance만 고른다:
 
 - appearance는 패널의 `NSAppearance`만 정한다 — `system`은 `NSPanel.appearance = nil`
   (macOS Light/Dark 자동 추적), `light`은 `NSAppearance(named: .aqua)`,
   `dark`는 `NSAppearance(named: .darkAqua)`
-- 재질은 appearance와 무관하게 `config.notchGlassMaterial` 값을 그대로 쓴다.
-  어떤 appearance에서도 Clear·Regular를 자유롭게 조합할 수 있다
-
-`resolvedMaterial` 정책은 더 이상 없다. 렌더러(`glassMaterialProvider`)는
-`config.notchGlassMaterial`을 직접 전달하고, Settings의 Glass 줄은
-Glass 스타일일 때 재질(Clear/Regular)과 밝기(System/Light/Dark) 세그먼트를 각각 한 줄로 보여준다.
+Settings는 Glass 스타일일 때 밝기(System/Light/Dark) 세그먼트 한 줄만 보여준다.
 
 노치 UI는 Settings와 별도 `NSPanel`이므로 SwiftUI `colorScheme`만 바꾸지 않고
 패널 자체에 appearance를 적용한다. Settings에서 재질 또는 appearance를 바꾸면

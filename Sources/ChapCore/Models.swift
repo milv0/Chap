@@ -346,14 +346,6 @@ public enum NotchGlowPalette: String, Codable, CaseIterable {
     }
 }
 
-/// Apple 공식 Liquid Glass 재질 변형. 연속 강도 값은 제공되지 않는다.
-public enum NotchGlassMaterial: String, Codable, CaseIterable {
-    /// 더 투명해 뒤 콘텐츠를 많이 드러내는 Glass.clear.
-    case clear = "clear"
-    /// 대비가 더 강한 표준 Glass.regular.
-    case regular = "regular"
-}
-
 /// 노치 패널의 한 칸에 배치할 수 있는 위젯.
 public enum NotchWidget: String, Codable, CaseIterable {
     /// 아이콘 칸: 등록한 앱의 아이콘 격자(Apps).
@@ -503,8 +495,6 @@ public struct Config: Codable {
     public var notchPanelStyle: NotchPanelStyle
     /// Liquid Glass 패널의 System/Light/Dark appearance.
     public var notchGlassAppearance: NotchGlassAppearance
-    /// Liquid Glass의 Clear/Regular 재질 변형.
-    public var notchGlassMaterial: NotchGlassMaterial
     /// 노치 패널 본체의 하단 불투명도 (0.2~1.0). 상단은 항상 완전 검정이다.
     public var notchPanelOpacity: Double
     /// 노치 패널 콘텐츠 박스(노치 하단 경계 아래)의 배경색. "#RRGGBB".
@@ -592,7 +582,7 @@ public struct Config: Codable {
         case showGuideWindow, showGhostWindow, launchAtLogin, optionShortcutsEnabled
         case statusBarSealCPU, accentColor, hiddenMenuLaunchTypes,
             notchLauncherEnabled, notchPanelStyle
-        case notchGlassAppearance, notchGlassMaterial
+        case notchGlassAppearance
         case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchSystemBar, notchMirrorEnabled
         case notchQuickNoteEnabled, notchQuickNoteShortcut, notchCollapsedWidgets
         case notchCoverScreensEnabled, coverScreensShortcut, coverScreensMessage
@@ -616,7 +606,6 @@ public struct Config: Codable {
         notchLauncherEnabled: Bool = false,
         notchPanelStyle: NotchPanelStyle = .custom,
         notchGlassAppearance: NotchGlassAppearance = .system,
-        notchGlassMaterial: NotchGlassMaterial = .regular,
         notchPanelOpacity: Double = Config.notchPanelOpacityDefault,
         notchPanelColorHex: String = Config.notchPanelColorHexDefault,
         notchMirrorEnabled: Bool = true,
@@ -644,7 +633,6 @@ public struct Config: Codable {
         self.notchLauncherEnabled = notchLauncherEnabled
         self.notchPanelStyle = notchPanelStyle
         self.notchGlassAppearance = notchGlassAppearance
-        self.notchGlassMaterial = notchGlassMaterial
         self.notchPanelOpacity = notchPanelOpacity
         self.notchPanelColorHex =
             Config.validNotchPanelColorHex(notchPanelColorHex)
@@ -698,11 +686,7 @@ public struct Config: Codable {
         notchGlassAppearance =
             (try? container.decodeIfPresent(String.self, forKey: .notchGlassAppearance))
             .flatMap(NotchGlassAppearance.init(rawValue:)) ?? .system
-        // 키가 없거나 알 수 없는 재질은 대비가 높은 Regular로 취급한다 (관용 디코딩).
-        // 이미 저장된 사용자 선택은 그대로 둔다.
-        notchGlassMaterial =
-            (try? container.decodeIfPresent(String.self, forKey: .notchGlassMaterial))
-            .flatMap(NotchGlassMaterial.init(rawValue:)) ?? .regular
+        // notchGlassMaterial(Clear/Regular)은 2.30.1에서 없앴다. 도커는 늘 Regular이고 예전 값은 읽지 않는다.
         // 범위 밖 값은 클램프, 타입이 어긋나면 기본값으로 취급한다 (관용 디코딩).
         let rawOpacity =
             (try? container.decodeIfPresent(Double.self, forKey: .notchPanelOpacity))
@@ -810,7 +794,6 @@ public struct Config: Codable {
         try container.encode(notchLauncherEnabled, forKey: .notchLauncherEnabled)
         try container.encode(notchPanelStyle.rawValue, forKey: .notchPanelStyle)
         try container.encode(notchGlassAppearance.rawValue, forKey: .notchGlassAppearance)
-        try container.encode(notchGlassMaterial.rawValue, forKey: .notchGlassMaterial)
         try container.encode(notchPanelOpacity, forKey: .notchPanelOpacity)
         try container.encode(notchPanelColorHex, forKey: .notchPanelColorHex)
         try container.encode(notchWidgets.map(\.rawValue), forKey: .notchWidgets)

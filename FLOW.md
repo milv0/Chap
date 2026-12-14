@@ -610,7 +610,7 @@ Settings → Notch Launcher on
   임시 위치(`/var/folders`, `/tmp`)에서 온 항목과 2.7 이전
   복사본만 Drop 폴더에 Chap 사본으로 둔다. **보관함에서 빼기는 참조만 지우고 원본 파일은 절대 삭제하지 않는다**(Chap 사본만 삭제).
 - Custom은 색·불투명도 페이드, Glass는 macOS 26+의 public `glassEffect` API.
-  appearance(System/Light/Dark)와 재질(Clear/Regular)을 서로 독립적으로 고르며, System은
+  재질은 늘 Regular이고 appearance(System/Light/Dark)만 고르며, System은
   macOS appearance를 따른다.
 - 디스플레이 파라미터 변경 알림은 150ms debounce 후 hotzone/배지를 재배치하거나 tearDown한다.
 

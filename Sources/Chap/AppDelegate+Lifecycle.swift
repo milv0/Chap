@@ -216,7 +216,6 @@ extension AppDelegate {
             let previousNotchLauncherEnabled = self.config.notchLauncherEnabled
             let previousNotchPanelStyle = self.config.notchPanelStyle
             let previousNotchGlassAppearance = self.config.notchGlassAppearance
-            let previousNotchGlassMaterial = self.config.notchGlassMaterial
             let previousNotchPanelOpacity = self.config.notchPanelOpacity
             let previousNotchPanelColorHex = self.config.notchPanelColorHex
             let previousNotchWidgets = self.config.notchWidgets
@@ -276,7 +275,6 @@ extension AppDelegate {
                 || previousNotchLauncherEnabled != newConfig.notchLauncherEnabled
                 || previousNotchPanelStyle != newConfig.notchPanelStyle
                 || previousNotchGlassAppearance != newConfig.notchGlassAppearance
-                || previousNotchGlassMaterial != newConfig.notchGlassMaterial
                 || previousNotchPanelOpacity != newConfig.notchPanelOpacity
                 || previousNotchPanelColorHex != newConfig.notchPanelColorHex
                 || previousNotchWidgets != newConfig.notchWidgets
