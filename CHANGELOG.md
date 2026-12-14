@@ -2,13 +2,13 @@
 
 All notable changes to Chap are documented in this file.
 
-## [Unreleased]
+## [2.29.0] — 2026-12-14
 
 ### Changed
 
 - **One menu bar icon** — The menu bar icon is always Chap the Seal; the
   lightning bolt option is gone. When Chap needs the Accessibility permission,
-  the seal wears a small warning triangle instead of turning into a bolt.
+  the seal wears a warning triangle instead of turning into a bolt.
 - **A dock that fits** — With fewer slots, or none, the notch dock narrows to
   fit them instead of staying 640 points wide. Opening Mirror in a short dock
   makes the dock tall enough to show the whole preview.
