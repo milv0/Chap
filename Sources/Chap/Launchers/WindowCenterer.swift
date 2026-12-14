@@ -28,16 +28,41 @@ enum WindowCenterer {
                 Log.launcher.info("Center Window: no movable front window")
                 return
             }
+            let canResize = AXIntrospection.isAttributeSettable(
+                window, kAXSizeAttribute as CFString)
             let frame = CenterWindowPolicy.centeredFrame(
-                windowSize: size, visibleFrame: visibleFrame, primaryHeight: primaryHeight)
-            let result = LauncherUtils.axApplyBounds(
-                window, position: frame.origin, size: frame.size)
-            Log.launcher.info(
-                "Center Window: level=\(result.level.rawValue, privacy: .public) pos=\(result.positionWithinTolerance) size=\(result.sizeWithinTolerance)"
-            )
-            guard result.level == .fullyApplied else { return }
+                windowSize: size, visibleFrame: visibleFrame, primaryHeight: primaryHeight,
+                canResize: canResize)
+            let isPlaced =
+                canResize
+                ? applyBounds(window, frame: frame) : moveOnly(window, to: frame.origin)
+            guard isPlaced else { return }
             DispatchQueue.main.async(execute: onPlaced)
         }
+    }
+
+    /// 크기를 바꿀 수 있는 창: 크기·자리를 함께 맞추고 읽어 확인한다.
+    private static func applyBounds(_ window: AXUIElement, frame: CGRect) -> Bool {
+        let result = LauncherUtils.axApplyBounds(
+            window, position: frame.origin, size: frame.size)
+        Log.launcher.info(
+            "Center Window: level=\(result.level.rawValue, privacy: .public) pos=\(result.positionWithinTolerance) size=\(result.sizeWithinTolerance)"
+        )
+        return result.level == .fullyApplied
+    }
+
+    /// 크기를 바꿀 수 없는 창(계산기 등): 자리만 옮기고 읽어 확인한다.
+    private static func moveOnly(_ window: AXUIElement, to origin: CGPoint) -> Bool {
+        let error = LauncherUtils.axSetPosition(window, origin)
+        usleep(20_000)
+        let isPlaced =
+            LauncherUtils.axGetPosition(window).map {
+                abs($0.x - origin.x) <= AXBoundsResult.defaultTolerance
+                    && abs($0.y - origin.y) <= AXBoundsResult.defaultTolerance
+            } ?? false
+        Log.launcher.info(
+            "Center Window: move-only error=\(error.rawValue, privacy: .public) pos=\(isPlaced)")
+        return isPlaced
     }
 
     /// 앱의 포커스 창. 없으면 메인 창.
@@ -48,14 +73,16 @@ enum WindowCenterer {
             if AXUIElementCopyAttributeValue(app, attribute as CFString, &value) == .success,
                 let value, let window = AXIntrospection.element(from: value)
             {
+                // 창 요소는 앱 요소의 제한 시간을 물려받지 않는다. 응답 없는 앱이 큐를 오래 막지 않게 한다.
+                AXUIElementSetMessagingTimeout(window, AXResizePolicy.messagingTimeoutSeconds)
                 return window
             }
         }
         return nil
     }
 
-    /// 옮겨도 되는 창인지: 보통 창(또는 Office 창)이고, 위치·크기를 바꿀 수 있고,
-    /// 전체 화면이나 Dock으로 내린 창이 아니다.
+    /// 옮겨도 되는 창인지: 보통 창(또는 Office 창)이고, 위치를 바꿀 수 있고,
+    /// 전체 화면이나 Dock으로 내린 창이 아니다. 크기는 바꿀 수 없어도 된다(그때는 자리만 옮긴다).
     private static func isMovable(_ window: AXUIElement, isMicrosoftOffice: Bool) -> Bool {
         var role: AnyObject?
         var subrole: AnyObject?
@@ -66,8 +93,8 @@ enum WindowCenterer {
                 role: role as? String, subrole: subrole as? String,
                 canSetPosition: AXIntrospection.isAttributeSettable(
                     window, kAXPositionAttribute as CFString),
-                canSetSize: AXIntrospection.isAttributeSettable(
-                    window, kAXSizeAttribute as CFString),
+                // 런처 리사이즈와 달리 Center Window는 크기를 못 바꾸는 창도 옮긴다.
+                canSetSize: true,
                 isMicrosoftOffice: isMicrosoftOffice)
         else { return false }
         return !boolAttribute(window, "AXFullScreen")
