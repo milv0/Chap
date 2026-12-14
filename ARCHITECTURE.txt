@@ -345,7 +345,7 @@ Config 모델 필드:
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
   띠 아이콘 Mirror·Quick Note·Cover Screens는 Notch → Notch Strip의 Show Icons 줄 체크박스 3개로 표시 여부를 정한다. 세 체크박스는 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
   Notch는 노치 런처 on/off, Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU & Memory, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄),
-  Notch Style(Custom/Glass 스타일, Glass 재질·appearance, Notch Glow 스위치, 켜져 있을 때만 Glow Color 세그먼트와 Also Glow When 체크박스 3개) 설정을
+  Notch Style(Glass/Custom 스타일, Glass 재질·appearance, Notch Glow 스위치, 켜져 있을 때만 Glow Color 세그먼트와 Also Glow When 체크박스 3개) 설정을
   제공한다. Glass appearance(System/Light/Dark)와 재질(Clear/Regular)은 서로 독립적으로
   고르며, 재질 picker는 appearance와 무관하게 항상 표시된다. 재질·appearance 변경 시 메인
   도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.

@@ -237,10 +237,10 @@ extension NotchSettingsView {
     fileprivate var styleSection: some View {
         Section {
             Picker("Style", selection: panelStyleBinding) {
-                Text("Custom").tag(NotchPanelStyle.custom)
                 if Self.supportsLiquidGlass {
                     Text("Glass").tag(NotchPanelStyle.glass)
                 }
+                Text("Custom").tag(NotchPanelStyle.custom)
             }
             .pickerStyle(.segmented)
             .onChange(of: vm.notchPanelStyle) { _, _ in
