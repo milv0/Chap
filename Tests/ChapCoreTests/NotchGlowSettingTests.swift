@@ -44,9 +44,19 @@ struct NotchGlowSettingTests {
     @Test("each palette has colors and the Chap palette is built around Chap blue")
     func palettes() {
         for palette in NotchGlowPalette.allCases {
-            #expect(palette.colors.count >= 5)
+            #expect(palette.colors().count >= 5)
         }
-        #expect(NotchGlowPalette.chap.colors.contains(0x3664FF))
+        #expect(NotchGlowPalette.chap.colors().contains(0x3664FF))
+        // Accent 빛은 고른 대표 색을 담고, Colorful은 대표 색과 무관하다.
+        for accent in AccentColorChoice.allCases {
+            let colors = NotchGlowPalette.chap.colors(accent: accent)
+            #expect(colors.count >= 5)
+            let hex = UInt32(accent.hex.dropFirst(), radix: 16)
+            #expect(hex.map(colors.contains) == true, "\(accent) glow holds its accent")
+            #expect(
+                NotchGlowPalette.colorful.colors(accent: accent)
+                    == NotchGlowPalette.colorful.colors())
+        }
     }
 }
 

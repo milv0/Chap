@@ -26,7 +26,6 @@ struct ConfigStoreTests {
 
         let config = try fixture.store.load(connectedDisplays: []).config
 
-        #expect(config.statusBarIcon == .seal)
         #expect(config.notchLauncherEnabled)
         #expect(config.sites.map(\.name) == ["Keep"])
     }

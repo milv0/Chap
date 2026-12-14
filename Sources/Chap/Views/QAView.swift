@@ -156,7 +156,7 @@ struct QAView: View {
                 ),
                 (
                     "Chap의 색을 바꿀 수 있나요?",
-                    "네. Settings → General → Accent Color에서 일곱 색 중 하나를 고르세요(기본은 블루. 크림슨은 경고용 빨강과 헷갈리지 않게 더 깊은 빨강입니다). 버튼·선택 표시·노치 아이콘·Keep Awake 다이얼과 상태바 아이콘이 그 색을 씁니다. 물범과 물 색, 앱 아이콘, Notch Glow 색은 그대로입니다."
+                    "네. Settings → General → Accent Color에서 일곱 색 중 하나를 고르세요(기본은 블루. 크림슨은 경고용 빨강과 헷갈리지 않게 더 깊은 빨강입니다). 버튼·선택 표시·노치 아이콘·Keep Awake 다이얼과 상태바 아이콘이 그 색을 씁니다. Notch Glow를 Accent로 두면 빛도 그 색 계열로 흐릅니다. 물범과 물 색, 앱 아이콘, Colorful 빛은 그대로입니다."
                 ),
                 (
                     "앱을 완전히 삭제하려면?",
@@ -433,7 +433,7 @@ struct QAView: View {
                 ),
                 (
                     "Can I change Chap's color?",
-                    "Yes. Pick one of seven colors in Settings → General → Accent Color (blue is the default; crimson is a deeper red so it never looks like a warning). Buttons, selections, notch icons, the Keep Awake dial, and the status bar icon use it. The seal and its water, the app icon, and Notch Glow keep their own colors."
+                    "Yes. Pick one of seven colors in Settings → General → Accent Color (blue is the default; crimson is a deeper red so it never looks like a warning). Buttons, selections, notch icons, the Keep Awake dial, and the status bar icon use it. With Notch Glow set to Accent, the glow flows in shades of it too. The seal and its water, the app icon, and the Colorful glow keep their own colors."
                 ),
                 (
                     "How do I completely uninstall?",

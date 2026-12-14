@@ -10,7 +10,6 @@ public struct SettingsPayload {
     public var showGuideWindow: Bool { config.showGuideWindow }
     public var launchAtLogin: Bool { config.launchAtLogin }
     public var optionShortcutsEnabled: Bool { config.optionShortcutsEnabled }
-    public var statusBarIcon: StatusBarIconChoice { config.statusBarIcon }
     public var statusBarSealCPU: Bool { config.statusBarSealCPU }
     public var accentColor: AccentColorChoice { config.accentColor }
     public var hiddenMenuLaunchTypes: Set<LaunchType> { config.hiddenMenuLaunchTypes }
@@ -41,7 +40,6 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var showGuideWindow: Bool
     @Published public var launchAtLogin: Bool
     @Published public var optionShortcutsEnabled: Bool
-    @Published public var statusBarIcon: StatusBarIconChoice
     @Published public var statusBarSealCPU: Bool
     @Published public var accentColor: AccentColorChoice
     @Published public var hiddenMenuLaunchTypes: Set<LaunchType>
@@ -69,7 +67,6 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalGuide: Bool
     @Published public var originalLogin: Bool
     @Published public var originalOptionShortcutsEnabled: Bool
-    @Published public var originalStatusBarIcon: StatusBarIconChoice
     @Published public var originalStatusBarSealCPU: Bool
     @Published public var originalAccentColor: AccentColorChoice
     @Published public var originalHiddenMenuLaunchTypes: Set<LaunchType>
@@ -103,7 +100,6 @@ public final class SettingsViewModel: ObservableObject {
         sites != originalSites || showGuideWindow != originalGuide
             || launchAtLogin != originalLogin
             || optionShortcutsEnabled != originalOptionShortcutsEnabled
-            || statusBarIcon != originalStatusBarIcon
             || statusBarSealCPU != originalStatusBarSealCPU
             || accentColor != originalAccentColor
             || hiddenMenuLaunchTypes != originalHiddenMenuLaunchTypes
@@ -135,7 +131,6 @@ public final class SettingsViewModel: ObservableObject {
         showGuideWindow = config.showGuideWindow
         launchAtLogin = config.launchAtLogin
         optionShortcutsEnabled = config.optionShortcutsEnabled
-        statusBarIcon = config.statusBarIcon
         statusBarSealCPU = config.statusBarSealCPU
         accentColor = config.accentColor
         hiddenMenuLaunchTypes = config.hiddenMenuLaunchTypes
@@ -174,7 +169,6 @@ public final class SettingsViewModel: ObservableObject {
         originalGuide = showGuideWindow
         originalLogin = launchAtLogin
         originalOptionShortcutsEnabled = optionShortcutsEnabled
-        originalStatusBarIcon = statusBarIcon
         originalStatusBarSealCPU = statusBarSealCPU
         originalAccentColor = accentColor
         originalHiddenMenuLaunchTypes = hiddenMenuLaunchTypes
@@ -233,7 +227,6 @@ public final class SettingsViewModel: ObservableObject {
             showGuideWindow: showGuideWindow,
             launchAtLogin: launchAtLogin,
             optionShortcutsEnabled: optionShortcutsEnabled,
-            statusBarIcon: statusBarIcon,
             statusBarSealCPU: statusBarSealCPU,
             accentColor: accentColor,
             hiddenMenuLaunchTypes: hiddenMenuLaunchTypes,
@@ -275,7 +268,6 @@ public final class SettingsViewModel: ObservableObject {
             showGuideWindow: config.showGuideWindow,
             launchAtLogin: config.launchAtLogin,
             optionShortcutsEnabled: config.optionShortcutsEnabled,
-            statusBarIcon: config.statusBarIcon,
             statusBarSealCPU: config.statusBarSealCPU,
             accentColor: config.accentColor,
             hiddenMenuLaunchTypes: config.hiddenMenuLaunchTypes,
@@ -306,7 +298,6 @@ public final class SettingsViewModel: ObservableObject {
         sites: [Site], showGuideWindow: Bool = true,
         launchAtLogin: Bool = false,
         optionShortcutsEnabled: Bool = true,
-        statusBarIcon: StatusBarIconChoice = .seal,
         statusBarSealCPU: Bool = false,
         accentColor: AccentColorChoice = .default,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
@@ -336,7 +327,6 @@ public final class SettingsViewModel: ObservableObject {
         self.showGuideWindow = showGuideWindow
         self.launchAtLogin = launchAtLogin
         self.optionShortcutsEnabled = optionShortcutsEnabled
-        self.statusBarIcon = statusBarIcon
         self.statusBarSealCPU = statusBarSealCPU
         self.accentColor = accentColor
         self.hiddenMenuLaunchTypes = hiddenMenuLaunchTypes
@@ -366,7 +356,6 @@ public final class SettingsViewModel: ObservableObject {
         self.originalGuide = showGuideWindow
         self.originalLogin = launchAtLogin
         self.originalOptionShortcutsEnabled = optionShortcutsEnabled
-        self.originalStatusBarIcon = statusBarIcon
         self.originalStatusBarSealCPU = statusBarSealCPU
         self.originalAccentColor = accentColor
         self.originalHiddenMenuLaunchTypes = hiddenMenuLaunchTypes

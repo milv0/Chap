@@ -211,7 +211,6 @@ extension AppDelegate {
             let previousLoginSetting = self.config.launchAtLogin
             let previousOptionShortcutsEnabled = self.config.optionShortcutsEnabled
             let previousHiddenMenuLaunchTypes = self.config.hiddenMenuLaunchTypes
-            let previousStatusBarIcon = self.config.statusBarIcon
             let previousStatusBarSealCPU = self.config.statusBarSealCPU
             let previousAccentColor = self.config.accentColor
             let previousNotchLauncherEnabled = self.config.notchLauncherEnabled
@@ -254,9 +253,7 @@ extension AppDelegate {
                 self.applyLoginItem(enabled: payload.launchAtLogin)
             }
             let accentChanged = previousAccentColor != newConfig.accentColor
-            if previousStatusBarIcon != newConfig.statusBarIcon
-                || previousStatusBarSealCPU != newConfig.statusBarSealCPU || accentChanged
-            {
+            if previousStatusBarSealCPU != newConfig.statusBarSealCPU || accentChanged {
                 self.refreshStatusIcon(accessible: self.accessibilityController.isAccessible)
             }
             let newMenu = MenuConfigurationSnapshot(sites: newConfig.sites)

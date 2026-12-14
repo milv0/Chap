@@ -9,7 +9,6 @@ struct ConfigImportProcessorTests {
     func validJSON() throws {
         let source = Config(
             showGuideWindow: false, launchAtLogin: true, optionShortcutsEnabled: false,
-            statusBarIcon: .lightning,
             hiddenMenuLaunchTypes: [.app, .finder],
             sites: [
                 Site(name: "Example", url: "https://example.com", width: 80, height: 600)
@@ -27,7 +26,6 @@ struct ConfigImportProcessorTests {
         #expect(processed.config.showGuideWindow == false)
         #expect(processed.config.launchAtLogin)
         #expect(!processed.config.optionShortcutsEnabled)
-        #expect(processed.config.statusBarIcon == .lightning)
         #expect(processed.config.hiddenMenuLaunchTypes == [.app, .finder])
         #expect(!processed.fixes.isEmpty)
     }

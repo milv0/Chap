@@ -67,12 +67,6 @@ struct SettingsViewModelTests {
         #expect(vm.hasChanges == true)
     }
 
-    @Test func hasChangesDetectsStatusBarIconChange() {
-        let vm = SettingsViewModel(sites: baseSites, statusBarIcon: .seal)
-        vm.statusBarIcon = .lightning
-        #expect(vm.hasChanges == true)
-    }
-
     @Test func hasChangesDetectsNotchLauncherToggle() {
         let vm = SettingsViewModel(sites: baseSites, notchLauncherEnabled: false)
         vm.notchLauncherEnabled = true
@@ -122,13 +116,11 @@ struct SettingsViewModelTests {
         var savedGuide: Bool?
         var savedLogin: Bool?
         var savedOptionShortcutsEnabled: Bool?
-        var savedStatusBarIcon: StatusBarIconChoice?
         vm.onSave = { payload in
             savedSites = payload.sites
             savedGuide = payload.showGuideWindow
             savedLogin = payload.launchAtLogin
             savedOptionShortcutsEnabled = payload.optionShortcutsEnabled
-            savedStatusBarIcon = payload.statusBarIcon
             return true
         }
 
@@ -137,7 +129,6 @@ struct SettingsViewModelTests {
         vm.showGuideWindow = false
         vm.launchAtLogin = true
         vm.optionShortcutsEnabled = false
-        vm.statusBarIcon = .lightning
         _ = vm.onSave?(
             SettingsPayload(config: vm.config))
 
@@ -145,7 +136,6 @@ struct SettingsViewModelTests {
         #expect(savedGuide == false)
         #expect(savedLogin == true)
         #expect(savedOptionShortcutsEnabled == false)
-        #expect(savedStatusBarIcon == .lightning)
     }
 
     @Test func scheduledAutoSavePersistsLatestValidState() {
@@ -218,7 +208,7 @@ struct SettingsViewModelTests {
         let vm = SettingsViewModel(sites: baseSites)
         let imported = Config(
             showGuideWindow: false, launchAtLogin: true, optionShortcutsEnabled: false,
-            statusBarIcon: .seal, hiddenMenuLaunchTypes: [.finder], notchLauncherEnabled: true,
+            hiddenMenuLaunchTypes: [.finder], notchLauncherEnabled: true,
             notchPanelStyle: .glass, notchGlassAppearance: .dark, notchGlassMaterial: .clear,
             notchPanelOpacity: 0.7, notchPanelColorHex: "#123456",
             notchMirrorEnabled: false, notchQuickNoteEnabled: false,

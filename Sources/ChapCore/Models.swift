@@ -290,15 +290,6 @@ public struct Site: Codable, Equatable, Identifiable {
     }
 }
 
-/// 상태바 아이콘 선택지. rawValue가 config JSON에 저장된다. 선언 순서가 설정 화면 버튼 순서다.
-/// 예전 "default"(StatusBarIcon.png) 아이콘은 없앴고, 저장된 값은 디코딩할 때 물범이 된다.
-public enum StatusBarIconChoice: String, Codable, CaseIterable {
-    /// 픽셀 물범 Chap 선 그림 (`ChapMascot.menuBarOutline`). 기본값.
-    case seal = "seal"
-    /// SF Symbols bolt.fill 아이콘.
-    case lightning = "lightning"
-}
-
 /// 노치 런처 패널의 시각 스타일.
 public enum NotchPanelStyle: String, Codable, CaseIterable {
     /// 사용자가 색상·불투명도를 고르는 커스텀 도크.
@@ -331,16 +322,18 @@ public enum NotchGlassAppearance: String, Codable, CaseIterable {
 public enum NotchGlowPalette: String, Codable, CaseIterable {
     /// 파랑·보라·분홍·산호·주황이 흐르는 여러 색(Apple Intelligence 테두리 느낌).
     case colorful = "colorful"
-    /// Chap 파랑을 중심으로 하늘색·남색·보라가 흐르는 색.
+    /// 대표 색(Accent Color)을 따라 흐르는 한 가지 색 계열. 기본 블루면 하늘색·Chap 파랑·남색·보라.
+    /// rawValue는 처음 저장한 "chap" 그대로다(2.29 전에는 "Chap Blue" 하나였다).
     case chap = "chap"
 
     /// 테두리를 따라 이어지는 색(0xRRGGBB). 비슷한 색끼리 이웃하게 둔다. 처음과 끝은 고리로 이어진다.
-    public var colors: [UInt32] {
+    /// Accent는 고른 대표 색의 계열을 쓴다.
+    public func colors(accent: AccentColorChoice = .default) -> [UInt32] {
         switch self {
         case .colorful:
             return [0x8D9FFF, 0xAA6EEE, 0xBC82F3, 0xC686FF, 0xF5B9EA, 0xFF6778, 0xFFBA71]
         case .chap:
-            return [0x9FD4FF, 0x6FA8FF, 0x3664FF, 0x4B4FE0, 0x7A6BF2, 0x89A3FF]
+            return accent.glowColors
         }
     }
 
@@ -348,7 +341,7 @@ public enum NotchGlowPalette: String, Codable, CaseIterable {
     public var title: String {
         switch self {
         case .colorful: return "Colorful"
-        case .chap: return "Chap Blue"
+        case .chap: return "Accent"
         }
     }
 }
@@ -498,7 +491,6 @@ public struct Config: Codable {
     public var showGuideWindow: Bool
     public var launchAtLogin: Bool
     public var optionShortcutsEnabled: Bool
-    public var statusBarIcon: StatusBarIconChoice
     /// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔들지(RunCat처럼). 물범 아이콘일 때만 쓴다. 누락 시 false.
     public var statusBarSealCPU: Bool
     /// 앱 대표 색(버튼·선택·노치 아이콘·Keep Awake). 누락·알 수 없는 값이면 지금까지의 블루.
@@ -598,7 +590,7 @@ public struct Config: Codable {
 
     private enum CodingKeys: String, CodingKey {
         case showGuideWindow, showGhostWindow, launchAtLogin, optionShortcutsEnabled
-        case statusBarIcon, statusBarSealCPU, accentColor, hiddenMenuLaunchTypes,
+        case statusBarSealCPU, accentColor, hiddenMenuLaunchTypes,
             notchLauncherEnabled, notchPanelStyle
         case notchGlassAppearance, notchGlassMaterial
         case notchPanelOpacity, notchPanelColorHex, notchWidgets, notchSystemBar, notchMirrorEnabled
@@ -618,7 +610,6 @@ public struct Config: Codable {
         showGuideWindow: Bool = true,
         launchAtLogin: Bool = false,
         optionShortcutsEnabled: Bool = true,
-        statusBarIcon: StatusBarIconChoice = .seal,
         statusBarSealCPU: Bool = false,
         accentColor: AccentColorChoice = .default,
         hiddenMenuLaunchTypes: Set<LaunchType> = [],
@@ -647,7 +638,6 @@ public struct Config: Codable {
         self.showGuideWindow = showGuideWindow
         self.launchAtLogin = launchAtLogin
         self.optionShortcutsEnabled = optionShortcutsEnabled
-        self.statusBarIcon = statusBarIcon
         self.statusBarSealCPU = statusBarSealCPU
         self.accentColor = accentColor
         self.hiddenMenuLaunchTypes = hiddenMenuLaunchTypes
@@ -685,12 +675,7 @@ public struct Config: Codable {
         launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
         optionShortcutsEnabled =
             try container.decodeIfPresent(Bool.self, forKey: .optionShortcutsEnabled) ?? true
-        // 알 수 없는 아이콘(새 버전에서 추가된 값)은 기본 아이콘(물범)으로 취급한다. 한 값 때문에 설정 전체를
-        // 못 읽으면 안 된다(2.6.0이 2.7.0의 "seal"을 못 읽어 설정이 초기화된 사고).
-        // 없앤 "default"(StatusBarIcon.png)도 여기서 물범이 된다.
-        statusBarIcon =
-            (try? container.decodeIfPresent(String.self, forKey: .statusBarIcon))
-            .flatMap { $0 }.flatMap(StatusBarIconChoice.init(rawValue:)) ?? .seal
+        // 2.29에서 메뉴 막대 아이콘 선택("statusBarIcon")을 없앴다. 늘 물범이고, 예전 값은 읽지 않는다.
         statusBarSealCPU =
             (try? container.decodeIfPresent(Bool.self, forKey: .statusBarSealCPU)) ?? false
         // 새 색이 생긴 뒤 옛 버전이 읽어도 설정 전체를 잃지 않도록 알 수 없는 값은 기본 블루로 둔다.
@@ -815,7 +800,6 @@ public struct Config: Codable {
         try container.encode(showGuideWindow, forKey: .showGuideWindow)
         try container.encode(launchAtLogin, forKey: .launchAtLogin)
         try container.encode(optionShortcutsEnabled, forKey: .optionShortcutsEnabled)
-        try container.encode(statusBarIcon, forKey: .statusBarIcon)
         try container.encode(statusBarSealCPU, forKey: .statusBarSealCPU)
         try container.encode(accentColor, forKey: .accentColor)
         // Set 순서 비결정성이 config 파일 diff를 만들지 않도록 고정 순서로 encode.

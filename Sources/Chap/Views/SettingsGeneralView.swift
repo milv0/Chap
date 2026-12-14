@@ -101,33 +101,14 @@ struct GeneralSettingsView: View {
                 }
 
                 Section {
-                    SettingsRow(
-                        title: "Status Bar Icon",
-                        subtitle: "Takes your accent color while Keep Awake runs."
-                    ) {
-                        HStack(spacing: 8) {
-                            ForEach(StatusBarIconChoice.allCases, id: \.self) { choice in
-                                StatusBarIconChoiceButton(
-                                    choice: choice,
-                                    isSelected: vm.statusBarIcon == choice,
-                                    action: { vm.statusBarIcon = choice })
-                            }
-                        }
-                    }
-                    .onChange(of: vm.statusBarIcon) { _, _ in onSave() }
-
-                    // 물범 아이콘일 때만 뜻이 있다. 다른 아이콘이면 흐리게 막아 두고 값은 그대로 둔다.
                     SettingsToggleRow(
                         title: "Wag With CPU",
-                        subtitle: vm.statusBarIcon == .seal
-                            ? "The busier your Mac, the faster Chap's tail."
-                            : "Pick the seal icon to use this.",
+                        subtitle: "The busier your Mac, the faster Chap's tail.",
                         help: "Checks CPU and memory every 2 seconds. Chap rests below 10% CPU "
                             + "unless memory is nearly full. "
                             + "No permission needed; nothing is recorded.",
                         isOn: $vm.statusBarSealCPU
                     )
-                    .disabled(vm.statusBarIcon != .seal)
                     .onChange(of: vm.statusBarSealCPU) { _, _ in onSave() }
 
                     SettingsRow(
@@ -236,7 +217,7 @@ private struct AccentColorDot: View {
     }
 }
 
-// MARK: - Status Bar Icon Controls
+// MARK: - Menu Bar Controls
 
 private struct MenuSectionChip: View {
     let title: String
@@ -266,75 +247,6 @@ private struct MenuSectionChip: View {
         .accessibilityLabel("\(title) menu section")
         .accessibilityValue(isOn ? "Shown" : "Hidden")
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .onHover { isHovered = $0 }
-    }
-}
-
-private struct StatusBarIconPreview: View {
-    let choice: StatusBarIconChoice
-    let color: Color
-
-    var body: some View {
-        Group {
-            switch choice {
-            case .lightning:
-                Image(systemName: "bolt.fill")
-                    .resizable()
-                    .scaledToFit()
-            case .seal:
-                // 메뉴 막대와 같은 실루엣을 1pt = 1칸 그대로(보간 없이) 보여 준다.
-                Image(nsImage: AppDelegate.sealStatusBarImage())
-                    .renderingMode(.template)
-                    .interpolation(.none)
-            }
-        }
-        .foregroundColor(color)
-        .frame(width: choice == .seal ? 26 : 20, height: 20)
-    }
-}
-
-private struct StatusBarIconChoiceButton: View {
-    let choice: StatusBarIconChoice
-    let isSelected: Bool
-    let action: () -> Void
-    @State private var isHovered = false
-
-    private var title: String {
-        switch choice {
-        case .lightning: return "Lightning icon"
-        case .seal: return "Seal icon"
-        }
-    }
-
-    private var backgroundColor: Color {
-        if isSelected { return DS.accentSoft }
-        if isHovered { return DS.border.opacity(0.25) }
-        return .clear
-    }
-
-    private var borderColor: Color {
-        isSelected ? DS.accent : DS.border
-    }
-
-    var body: some View {
-        Button(action: action) {
-            StatusBarIconPreview(
-                choice: choice,
-                color: isSelected ? DS.accent : DS.textSecondary
-            )
-            .frame(width: 64, height: 34)
-            .background(backgroundColor)
-            .overlay {
-                RoundedRectangle(cornerRadius: 6)
-                    .stroke(borderColor, lineWidth: 1)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(title)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .onHover { isHovered = $0 }
     }
 }
