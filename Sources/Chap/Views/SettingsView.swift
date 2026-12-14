@@ -154,6 +154,8 @@ struct SettingsView: View {
                 GeneralSettingsView(
                     vm: vm, updateController: updateController, onSave: saveGlobals,
                     onAppAction: handleAppAction)
+            case .appearance:
+                AppearanceSettingsView(vm: vm, onSave: saveGlobals)
             case .notch:
                 NotchSettingsView(vm: vm, onSave: saveGlobals)
             case .tools:
@@ -652,7 +654,6 @@ struct SettingsView: View {
             launchAtLogin: vm.launchAtLogin,
             optionShortcutsEnabled: vm.optionShortcutsEnabled,
             hiddenMenuLaunchTypes: vm.hiddenMenuLaunchTypes,
-            notchLauncherEnabled: vm.notchLauncherEnabled,
             notchQuickNoteShortcut: vm.notchQuickNoteShortcut,
             coverScreensShortcut: vm.coverScreensShortcut,
             sites: vm.sites)

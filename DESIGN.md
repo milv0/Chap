@@ -16,7 +16,7 @@ counterparts. App source remains authoritative.
 
 ## Accent color
 
-Settings → General → Accent Color picks one of seven colors; blue is the default.
+Settings → Appearance → Accent Color picks one of seven colors; blue is the default.
 `DS.accent`, `accentSoft`, `accentSurface`, `accentNSColor`, and `accentLight` all
 follow it (`AccentColorChoice` in ChapCore). The seal and water inks, the app icon,
 Notch Glow palettes, and Quick Note page dots never change. Every color clears the

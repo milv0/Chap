@@ -14,7 +14,7 @@ Chap is a macOS 14+ menu bar launcher written in Swift, AppKit, and SwiftUI. It
 launches URLs, macOS apps, and Finder folders (up to four URLs or folders
 and six apps), then centers resizable windows on the selected display.
 
-Beyond the always-present status menu it also offers an optional Notch Launcher
+Beyond the always-present status menu it also offers an always-on Notch Launcher
 (a six-slot panel that expands from the MacBook notch, with Chap Drop and a
 Screenshot Shelf), Keep Awake sessions, and Sparkle-based update checks.
 
@@ -107,7 +107,7 @@ sites and the `scripts` notch widget; the original file is backed up once to
 URL window reuse is session-scoped ownership, not URL matching. It must never
 search user tabs or fall back to the focused/frontmost Chrome window.
 
-Notch Launcher (optional, off by default): `NotchLauncherController` renders a
+Notch Launcher (always on since 2.31; no off switch): `NotchLauncherController` renders a
 `.nonactivatingPanel` under the hardware notch that expands on hover and holds
 six slots (Screenshots, Downloads, Launchers (Sites/Finder list tabs), Apps (app icons), Keep Awake (display-awake session or Timer on one dial), To-do, or System (CPU and memory, sampled only while the dock is open); Mirror, Quick Note, and Cover Screens are icons in the black top strip beside the Drop badge). On a screen without
 a notch it draws no window at the top: a 150ms pointer poll over the top-center

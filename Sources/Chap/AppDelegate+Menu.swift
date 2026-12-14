@@ -410,7 +410,7 @@ extension AppDelegate {
         }
         refreshArrivalWatchers()
         refreshHourlyGlow()
-        notchLauncher.update(enabled: config.notchLauncherEnabled)
+        notchLauncher.update()
     }
 
     /// Quick Note 단축키로 실제 등록할 키 (예약키·사이트와 겹치지 않을 때만. 노치 상태와 무관).

@@ -205,8 +205,8 @@ Workspaces 칸(뒤에 Layouts, 2.23에서 없앰)은 Apps(이미 Apps가 있으�
 
 **선반 칸 고정**: 앞 두 칸은 선반 자리로 주인이 정해져 있다. 1번 칸 Screenshots, 2번 칸 Downloads
 (`NotchWidget.shelfSlots`, `fits(slot:)`). 다른 위젯은 3~6번 칸에만 놓인다. 선반은 접으면 검정 띠 **왼쪽** 아이콘이
-되므로 펼쳐지는 자리도 늘 맨 왼쪽이어야 아이콘과 칸이 같은 쪽에 있다. 설정 화면 순서는 Slots(Screenshots·Downloads의 잠금 표시를 포함해 실제 순서대로 붙인 단일 6칸 rail, 아래에 아직 안 놓은 위젯만 한 줄),
-Dock(Slots rail·CPU & Memory·Screenshot Folder), Notch Strip(Show Icons 한 줄에 Mirror·Quick Note·Cover Screens 체크박스, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기), Notch Style(Glass/Custom·재질·밝기, 노치 도커 패널에만 적용되므로 General이 아닌 Notch에 둔다)이다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
+되므로 펼쳐지는 자리도 늘 맨 왼쪽이어야 아이콘과 칸이 같은 쪽에 있다. 설정 화면(Notch 탭) 순서는 Slots(Screenshots·Downloads의 잠금 표시를 포함해 실제 순서대로 붙인 단일 6칸 rail, 아래에 아직 안 놓은 위젯만 한 줄),
+Dock(Slots rail·CPU & Memory·Screenshot Folder), Notch Strip(Show Icons 한 줄에 Mirror·Quick Note·Cover Screens 체크박스, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기)이다. Notch Style(Glass/Custom·밝기)과 Notch Glow는 대표 색과 같은 꾸미기라 Appearance 탭에 둔다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
 달린 켜기/끄기 버튼이라 끌어 옮기거나 서로 바꾸거나 다른 위젯을 놓을 수 없고, 팔레트에도 선반이 없다. 이전 배치는 읽을
 때 선반을 고정 칸으로 옮기고 나머지 순서(빈 칸 포함)는 그대로 둔다(`normalizedSlots`). 기본 배치(처음 받은 사람)는 Screenshots · Downloads · Apps · To-do · Keep Awake · Launchers로 여섯 칸을 모두 채운다(`NotchWidget.defaultSlots`).
 Downloads 칸이 기본으로 놓이므로 노치 런처를 켜고 처음 열 때 macOS가 다운로드 폴더 접근을 한 번 묻는다.
@@ -295,7 +295,7 @@ Keep Awake 칸이 이미 있으면 빈 칸이라 다른 칸 자리는 그대로)
   노치 옆에 Drop·Timer 배지가 붙어 있으면 배지까지 합친 검정 띠를 두른다(배지 창이 빛보다 위라 노치만 두르면 그쪽
   모서리가 잘려 보였다, `NotchLauncherController.glowOutline`). 띠 한가운데를 노치 가장자리에
   두어(안쪽 절반은 픽셀이 없는 노치 속이라 보이지 않는다) 빛이 노치에 붙는다. 모서리는 하드웨어 노치와 같은 연속 곡률이다. 색은 가로 위치를 따라 고르게 칠한다(각도 그라데이션은 아랫변 가운데에 색이 몰려 끊겨 보였다).
-  Settings → Notch → Notch Style의 Notch Glow 줄에서 끄고, 색을 Colorful(파랑·보라·분홍·산호·주황)과 Accent(고른 대표 색 계열 여섯 색,
+  Settings → Appearance → Notch Glow의 스위치로 끄고, 색을 Colorful(파랑·보라·분홍·산호·주황)과 Accent(고른 대표 색 계열 여섯 색,
   `AccentColorChoice.glowColors`; 블루면 하늘색·Chap 파랑·남색·보라) 중에서 고른다. 바꾸면 노치(옆 배지 포함)에 시작 빛과 같은 1.4초 빛내 보인다.
   노치 런처가 꺼져 있거나 가림막이 있으면 띄우지 않는다. 동작 줄이기면 생략한다.
 - **그 밖에 한 번 빛나는 순간**(Also Glow When, 도커가 펼쳐져 있으면 검정 띠 테두리):

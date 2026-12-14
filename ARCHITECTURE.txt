@@ -63,13 +63,14 @@ Sources/
 │       ├── IntelligenceGlow.swift ← Apple Intelligence(Siri)식 테두리 빛(GlowLayerView, Core Animation): 띠 4겹 흐림은 한 번 그린 알파 마스크, 색은 가로 CAGradientLayer를 미는 반복 애니메이션(Chap CPU 약 1%). SwiftUI용 IntelligenceGlow는 그 래퍼, snapshot은 렌더 도구용(각도 그라데이션은 납작한 노치 아랫변 가운데에 색이 몰려 끊겨 보여 쓰지 않음, 타이머 없음). 노치 둘레(한 번)·Drop 도커(파일을 끌어오는 동안 계속)에 쓰고, 색은 NotchGlowPalette
 │       ├── Components.swift       ← 공용 뷰 (SidebarItem, Minimap, SettingsFormPage/SectionHeader/Row/ToggleRow, OptionKeyField 등)
 │       ├── SettingsView.swift     ← 탭별 본문(탭은 창 툴바), Launchers 전용 sidebar, 탭별 단일 본문, import/가이드 시트
-│       ├── SettingsGeneralView.swift ← General 탭 (App/Launching/Menu Bar: 앱 자체 설정만)
+│       ├── SettingsGeneralView.swift ← General 탭 (App/Launching: 앱 자체 설정만)
+│       ├── SettingsAppearanceView.swift ← Appearance 탭 (Accent Color·Notch Style(Glass/Custom)·Notch Glow: 꾸미기만)
 │       ├── SizePresetGrid.swift ← 항목 설정의 크기 프리셋 썸네일 격자 (가로형 줄 / 세로형 줄 + Custom)
-│       ├── SettingsToolsView.swift ← Tools 탭 (노치 없이도 쓰는 기능: Quick Note·Cover Screens)
+│       ├── SettingsToolsView.swift ← Tools 탭 (Center Window·Quick Note·Cover Screens·Menu Bar)
 │       ├── SettingsConfigTransfer.swift ← Settings config import/export/apply 로직
 │       ├── SettingsGuideSheet.swift ← 사용자 가이드 시트 (한/영 전환)
 │       ├── SettingsPasteJSONSheet.swift ← General More 메뉴 Paste JSON 시트
-│       ├── NotchSettingsView.swift ← Notch 탭 (위젯·Screenshots 폴더·띠 아이콘·스타일·Glass appearance)
+│       ├── NotchSettingsView.swift ← Notch 탭 (Dock: 칸·CPU & Memory·Screenshots 폴더, Notch Strip: 띠 아이콘)
 │       ├── NotchLauncherPanelView.swift ← 노치 메인 패널 뷰 (띠·칸 배치·단일 선반 timer·크기 보고)
 │       ├── NotchDropFileRow.swift ← 메인 도커 하단 Chap Drop 파일 행·제거 UI
 │       ├── NotchSlotModel.swift   ← NotchSlotContent(칸 내용)·NotchRevealModel(펼침 상태, 검정 띠 노치 빛 flashStripGlow)·NotchContentSizeKey
@@ -280,7 +281,7 @@ Config 모델 필드:
   - accentColor: AccentColorChoice  앱 대표 색 ("blue" | "purple" | "pink" | "red" | "orange" | "green" | "graphite"). 누락·알 수 없는 값은 "blue". Settings → General → Accent Color. AppDelegate.config didSet이 DS.accentChoice를 맞추고, 바뀌면 상태 아이콘·메뉴·노치를 다시 그린다
   - hiddenMenuLaunchTypes: Set<LaunchType>  메뉴에서 숨길 launch type 섹션.
     누락 시 빈 집합, 알 수 없는 문자열은 무시. 숨겨도 ⌥ 단축키는 동작
-  - notchLauncherEnabled: Bool  노치 런처 on/off. 누락 시 false (노치 없는 Mac에서도 쓸 수 있다)
+  - (notchLauncherEnabled는 2.31에서 없앴다. 노치 런처는 늘 켜져 있고, 예전 값은 읽고 버린다)
   - notchPanelStyle: NotchPanelStyle  custom | glass. 과거 black/iceberg는 custom으로 마이그레이션. Glass는 macOS 26+
   - notchGlassAppearance: NotchGlassAppearance  system | light | dark. 누락/unknown은 system
   - (notchGlassMaterial은 2.30.1에서 없앴다. Glass는 늘 Regular이고, 예전 값은 읽고 버린다)
@@ -332,28 +333,28 @@ Config 모델 필드:
 - URL/App AX 리사이즈 실패 시 권한 상태를 재확인하고, 권한이 빠진 경우 상태바 경고 + 1회 알림
 - Settings 저장: 선택 항목이 아닌 전체 sites 배열의 필수값·HTTP(S) URL·크기·preset·중복 검증
   - URL·Finder는 최대 4개, App은 최대 6개(노치 아이콘 격자: 4개까지 2열, 5~6개 3열 × 2줄). 추가 UI·저장·Import에서 동일하게 차단
-- Settings 툴바: macOS 설정 창 표준 툴바(NSToolbar, toolbarStyle .preference)에 Launchers·General·Notch·Tools 아이콘과 이름만 둔다.
+- Settings 툴바: macOS 설정 창 표준 툴바(NSToolbar, toolbarStyle .preference)에 Launchers·General·Appearance·Notch·Tools 아이콘과 이름만 둔다.
   창 제목은 고른 탭 이름이다. User Guide·Q&A·More(가져오기·내보내기·Report Bug·Restart·Uninstall)는 General 아래 버전 옆에 있다.
-  Launchers만 210pt 사이드바(URL/App/Finder 검색·추가·재정렬)를 보이고, 오른쪽 상세도 다른 탭과 같은 grouped Form을 쓴다. General·Notch·Tools는 560pt Form을
+  Launchers만 210pt 사이드바(URL/App/Finder 검색·추가·재정렬)를 보이고, 오른쪽 상세도 다른 탭과 같은 grouped Form을 쓴다. General·Appearance·Notch·Tools는 560pt Form을
   전체 폭 가운데에 둔다. 모든 launcher 필드는 live edit + debounce 자동 저장이고 별도 read-only/Editing 상태는 없다.
-  네 탭이 같은 줄 모양(SettingsRow: 제목·한 줄 설명 | 컨트롤)과 섹션 머리(SettingsSectionHeader: 아이콘·이름·한 줄 메모)를 쓴다.
-  Launchers는 실행 항목 편집, General은 App(로그인 실행·업데이트 확인)·Launching(Option 토글·가이드 창)·Menu Bar(상태바 아이콘·메뉴 섹션),
-  Tools는 노치 없이도 쓰는 기능의 설정(Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구)을 모아 둔다.
+  다섯 탭이 같은 줄 모양(SettingsRow: 제목·한 줄 설명 | 컨트롤)과 섹션 머리(SettingsSectionHeader: 아이콘·이름·한 줄 메모)를 쓴다.
+  Launchers는 실행 항목 편집, General은 App(로그인 실행·업데이트 확인)·Launching(Option 토글·가이드 창),
+  Appearance는 꾸미기(Accent Color, Notch Style: Glass/Custom과 Glass appearance 또는 Custom 불투명도·색, Notch Glow: 스위치·색·Also Glow When 체크박스),
+  Tools는 노치 없이도 쓰는 기능의 설정(Center Window ⌥키, Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구)과 Menu Bar(Wag With CPU·Menu Sections 체크박스)를 모아 둔다.
   Notch 탭의 Screenshot Folder 행(ScreenshotFolderRow, Dock 섹션 Slots·CPU & Memory 아래)은 시스템 스크린샷 폴더(`com.apple.screencapture location`, 없으면 ~/Desktop)를 읽기만 하고,
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
   띠 아이콘 Mirror·Quick Note·Cover Screens는 Notch → Notch Strip의 Show Icons 줄 체크박스 3개로 표시 여부를 정한다. 세 체크박스는 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
-  Notch는 노치 런처 on/off, Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU & Memory, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄),
-  Notch Style(Glass/Custom 스타일, Glass appearance, Notch Glow 스위치, 켜져 있을 때만 Glow Color 세그먼트와 Also Glow When 체크박스 3개) 설정을
-  제공한다. Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
+  Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU & Memory, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
+  Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
   고른다. appearance 변경 시 메인 도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.
-  General·Notch·Tools에서는 Launchers 사이드바를 만들지 않는다. General의 앱 아이콘을 클릭하면 About Chap을 연다
+  General·Appearance·Notch·Tools에서는 Launchers 사이드바를 만들지 않는다. General의 앱 아이콘을 클릭하면 About Chap을 연다
   (메뉴바에는 About Chap 항목이 없다).
 - Notch 파일 I/O: Chap Drop 참조 저장·빼기·목록/배지 count와 시스템 스크린샷 위치 스캔·썸네일 decode는
   utility queue에서 수행하며 UI 갱신·알림만 메인 큐로 복귀
 - Export: hidden menu와 노치 설정을 포함한 현재 Config 전체를 보존
 - Import: 현재 unsaved 변경이 있으면 교체 확인 후, 안전 정규화·전체 validation을 거쳐 Export에 포함된
-  Launchers·General·Notch·Tools 설정을 모두 복원한다. 차단 이슈 시 파일/VM 무변경, fixes/warnings 표시
+  Launchers·General·Appearance·Notch·Tools 설정을 모두 복원한다. 차단 이슈 시 파일/VM 무변경, fixes/warnings 표시
   - 차단/실패 알림에 "Show Expected Format" 버튼: 필수 필드 설명 + 예제 JSON 표시 (Copy 가능)
   - 성공 시 일반 저장 경로를 사용해 Login Item 상태와 메뉴를 즉시 반영
 - Legacy displayName: unique name만 UUID 보강; connected UUID는 displayName 보강/갱신;
@@ -369,7 +370,7 @@ Config 모델 필드:
 - Finder → 폴더 열기 + 리사이즈 (단일 AppleScript, 딜레이 없음)
 - 멀티 모니터 지원 + Display Picker로 고정 디스플레이 선택, Follow Cursor로 커서 화면 실행
   (Follow Cursor 중 Display Picker는 비활성, Preview 화면 클릭은 화면별 크기 편집으로 유지)
-- Notch master가 꺼져 있어도 Dock·Notch Strip·Notch Style은 사전 설정 가능하며 live preview만 생략
+- 노치 런처는 늘 켜져 있다(2.31). 상태바 메뉴와 Option 단축키도 함께 늘 동작한다
 - 윈도우 항상 대상 화면 중앙 배치 (centeredBounds 함수)
 - 항목 설정은 다른 Settings 탭과 같은 grouped Form의 두 섹션이다.
   첫 섹션 제목이 항목 종류(URL · App · Finder, 사이드바 섹션과 같은 이름)를 알린다. 아이콘은 URL `link`, Finder `folder.fill`이고, App은 경로가 실제 .app이면 그 앱 아이콘(노치와 같은 AppIconLoader, utility queue·캐시, 16pt)을, 읽지 못하면 `app.fill` 네모를 쓴다. 종류는 사이드바 섹션의 +로 만들 때 정해지며 편집 화면에서 바꾸지 않는다. 그 섹션에는 Name과 URL/App/Folder 대상 필드를 한 행에 둔다(인라인 레이블, 캡션 없음). Window는 Shortcut·Display+Follow Cursor·Reuse(URL만)·Size·Preview 행을 쓴다. 설명 문장은 툴팁(help)으로 보내 행에는 제목과 컨트롤만 둔다. Size는 이름을 유지한 6열×2줄 프리셋 격자이며 Preview 미니맵은 Size 바로 아래 행에서 디스플레이 선택·화면별 편집 동작을 유지한다. 모니터가 하나면 배치도 없이 110pt 상세 캔버스만 그린다.
