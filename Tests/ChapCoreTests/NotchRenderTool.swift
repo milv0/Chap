@@ -81,41 +81,40 @@ struct NotchRenderTool {
             DS.accentChoice = .default
         }
 
-        let variants: [(String, NotchPanelStyle, ColorScheme, Color, Bool)] = [
-            ("notch-glass-light", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-light-empty-drop", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-light-drop-target", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-drop-target", .glass, .dark, Color(white: 0.16), false),
-            ("notch-glass-light-focus-on", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-light-option", .glass, .light, Color(white: 0.92), true),
-            ("notch-glass-light-collapsed", .glass, .light, Color(white: 0.92), false),
-            ("notch-custom-collapsed", .custom, .dark, Color(white: 0.55), false),
-            ("notch-guides-collapsed", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-light-download-hover", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-light-empty-shelves", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-light-todo", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-todo", .glass, .dark, Color(white: 0.16), false),
-            ("notch-glass-light-todo-empty", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-todo-empty", .glass, .dark, Color(white: 0.16), false),
-            ("notch-glass-light-timer", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-timer-running", .glass, .dark, Color(white: 0.16), false),
-            ("notch-glass-light-timer-focus-on", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-light-launchers", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-launchers", .glass, .dark, Color(white: 0.16), false),
-            ("notch-glass-dark", .glass, .dark, Color(white: 0.16), false),
-            ("notch-custom", .custom, .dark, Color(white: 0.55), false),
+        let variants: [(String, NotchPanelStyle, ColorScheme, Color)] = [
+            ("notch-glass-light", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-light-empty-drop", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-light-drop-target", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-drop-target", .glass, .dark, Color(white: 0.16)),
+            ("notch-glass-light-focus-on", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-light-collapsed", .glass, .light, Color(white: 0.92)),
+            ("notch-custom-collapsed", .custom, .dark, Color(white: 0.55)),
+            ("notch-guides-collapsed", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-light-download-hover", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-light-empty-shelves", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-light-todo", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-todo", .glass, .dark, Color(white: 0.16)),
+            ("notch-glass-light-todo-empty", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-todo-empty", .glass, .dark, Color(white: 0.16)),
+            ("notch-glass-light-timer", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-timer-running", .glass, .dark, Color(white: 0.16)),
+            ("notch-glass-light-timer-focus-on", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-light-launchers", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-launchers", .glass, .dark, Color(white: 0.16)),
+            ("notch-glass-dark", .glass, .dark, Color(white: 0.16)),
+            ("notch-custom", .custom, .dark, Color(white: 0.55)),
             // 대표 색을 바꾼 모습 (Settings → General → Accent Color).
-            ("notch-glass-dark-accent-orange", .glass, .dark, Color(white: 0.16), false),
-            ("notch-glass-light-accent-green", .glass, .light, Color(white: 0.92), false),
+            ("notch-glass-dark-accent-orange", .glass, .dark, Color(white: 0.16)),
+            ("notch-glass-light-accent-green", .glass, .light, Color(white: 0.92)),
             // System을 칸 대신 도커 아래 한 줄로 (Settings → Notch → Slots → Bottom Line).
-            ("notch-glass-light-bottomline", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-bottomline-high", .glass, .dark, Color(white: 0.16), false),
-            ("notch-custom-bottomline", .custom, .dark, Color(white: 0.55), false),
+            ("notch-glass-light-bottomline", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-bottomline-high", .glass, .dark, Color(white: 0.16)),
+            ("notch-custom-bottomline", .custom, .dark, Color(white: 0.55)),
             // 칸을 두 개만 쓰거나 하나도 안 쓰면 도커가 검정 띠 폭까지 좁아진다.
-            ("notch-glass-light-two-slots", .glass, .light, Color(white: 0.92), false),
-            ("notch-glass-dark-no-slots", .glass, .dark, Color(white: 0.16), false),
+            ("notch-glass-light-two-slots", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-no-slots", .glass, .dark, Color(white: 0.16)),
         ]
-        for (name, style, scheme, backdrop, optionHeld) in variants {
+        for (name, style, scheme, backdrop) in variants {
             DS.accentChoice =
                 name.hasSuffix("-accent-orange")
                 ? .orange : name.hasSuffix("-accent-green") ? .green : .default
@@ -139,7 +138,6 @@ struct NotchRenderTool {
             }
             let reveal = NotchRevealModel()
             reveal.revealed = true
-            reveal.isOptionHeld = optionHeld
             // 파일을 끌어온 상태: Drop here 레이어와 테두리 빛 줄기.
             reveal.isDropTargetActive = name.hasSuffix("-drop-target")
             reveal.glowPalette = name.hasPrefix("notch-glass-dark") ? .chap : .colorful

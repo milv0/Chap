@@ -2,7 +2,6 @@ import SwiftUI
 
 struct NotchLauncherRow: View {
     let entry: LauncherListEntry
-    let isOptionHeld: Bool
     let primaryForeground: Color
     let shortcutForeground: Color
     let textShadowOpacity: Double
@@ -28,7 +27,7 @@ struct NotchLauncherRow: View {
                 Spacer(minLength: 8)
                 if let key = LauncherListPolicy.shortcutKey(for: entry.site) {
                     NotchKeycap(
-                        key: key, isOptionHeld: isOptionHeld,
+                        key: key,
                         foreground: shortcutForeground, background: keycapBackground)
                 }
             }
@@ -49,43 +48,30 @@ struct NotchLauncherRow: View {
     }
 }
 
-/// 단축키 키캡. 평소에는 키 글자만(`1`, `N`) 보여 읽기 쉽게 하고, ⌥를 누르고 있으면
-/// 액센트로 강조하며 `⌥1`로 바뀌어 어떤 조합인지 알려준다. 폭은 `⌥1` 기준으로 잡아
-/// 바뀌어도 줄이 움직이지 않는다.
+/// 단축키 키캡. 키 글자만(`1`, `N`) 보여 읽기 쉽게 한다. ⌥와 함께 누른다는 안내는 툴팁에 둔다.
 struct NotchKeycap: View {
     let key: String
-    let isOptionHeld: Bool
     let foreground: Color
     let background: Color
     var font: Font = DS.notchMeta.weight(.semibold)
-    /// 목록 줄은 `⌥1` 폭을 미리 잡아 줄이 움직이지 않게 한다. 아이콘 배지는 아이콘을
-    /// 덜 가리도록 글자 폭만 쓴다 (겹쳐 그리는 배지라 폭이 바뀌어도 배치가 움직이지 않는다).
-    var reservesModifierWidth = true
 
     var body: some View {
-        ZStack {
-            if reservesModifierWidth {
-                Text("⌥\(key)").font(font).hidden()
-            }
-            Text(isOptionHeld ? "⌥\(key)" : key)
-                .font(font)
-                .foregroundColor(isOptionHeld ? .white : foreground)
-        }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 1)
-        .background(
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(isOptionHeld ? DS.accent : background)
-        )
-        .animation(.easeOut(duration: 0.12), value: isOptionHeld)
-        .accessibilityHidden(true)
+        Text(key)
+            .font(font)
+            .foregroundColor(foreground)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 1)
+            .background(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(background)
+            )
+            .accessibilityHidden(true)
     }
 }
 
 /// Apps 칸의 아이콘 한 개. 호버 시 앱 이름 툴팁과 옅은 배경을 보여준다.
 struct NotchAppIconTile: View {
     let entry: LauncherListEntry
-    let isOptionHeld: Bool
     let primaryForeground: Color
     let badgeForeground: Color
     let badgeBackground: Color
@@ -96,12 +82,11 @@ struct NotchAppIconTile: View {
     @State private var isHovered = false
 
     init(
-        entry: LauncherListEntry, isOptionHeld: Bool, primaryForeground: Color,
+        entry: LauncherListEntry, primaryForeground: Color,
         badgeForeground: Color, badgeBackground: Color, hoverBackground: Color,
         action: @escaping () -> Void
     ) {
         self.entry = entry
-        self.isOptionHeld = isOptionHeld
         self.primaryForeground = primaryForeground
         self.badgeForeground = badgeForeground
         self.badgeBackground = badgeBackground
@@ -149,10 +134,9 @@ struct NotchAppIconTile: View {
                 if let key = LauncherListPolicy.shortcutKey(for: entry.site) {
                     // 목록과 같은 키캡. 아이콘 위에서도 읽히도록 반투명 재질을 깐다.
                     NotchKeycap(
-                        key: key, isOptionHeld: isOptionHeld,
+                        key: key,
                         foreground: badgeForeground, background: badgeBackground,
-                        font: DS.notchMeta.weight(.semibold),
-                        reservesModifierWidth: false
+                        font: DS.notchMeta.weight(.semibold)
                     )
                     .background(
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
