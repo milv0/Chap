@@ -2,6 +2,14 @@
 
 All notable changes to Chap are documented in this file.
 
+## [2.29.2] — 2026-12-14
+
+### Changed
+
+- **Calmer keycaps** — Shortcut keys on Sites and Apps in the notch always
+  show just the key. Holding Option no longer turns them blue; hover to see
+  the full combination, such as ⌥1.
+
 ## [2.29.1] — 2026-12-14
 
 ### Fixed
