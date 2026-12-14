@@ -97,7 +97,7 @@ struct StatusSealPolicyTests {
     func setting() throws {
         let missing = try JSONDecoder().decode(Config.self, from: Data(#"{"sites": []}"#.utf8))
         #expect(!missing.statusBarSealCPU)
-        let on = Config(statusBarIcon: .seal, statusBarSealCPU: true, sites: [])
+        let on = Config(statusBarSealCPU: true, sites: [])
         let decoded = try JSONDecoder().decode(Config.self, from: JSONEncoder().encode(on))
         #expect(decoded.statusBarSealCPU)
         let vm = SettingsViewModel(config: Config(sites: []))

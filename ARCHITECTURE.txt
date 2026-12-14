@@ -275,7 +275,7 @@ Config 모델 필드:
   - showGuideWindow: Bool     리사이즈 위치 가이드 윈도우 표시 여부
   - launchAtLogin: Bool       로그인 시 자동 실행
   - optionShortcutsEnabled: Bool  Option 글로벌 단축키 활성 여부. 누락 시 true
-  - statusBarIcon: StatusBarIconChoice  상태바 아이콘 ("seal" | "lightning"). 누락·알 수 없는 값·없앤 "default"는 "seal"
+  - (statusBarIcon은 2.29에서 없앴다. 상태바 아이콘은 늘 물범이고, 예전 값은 읽고 버린다)
   - statusBarSealCPU: Bool  물범 아이콘이 CPU에 따라 꼬리를 흔들지(Wag With CPU). 물범일 때만 쓴다. 누락 시 false
   - accentColor: AccentColorChoice  앱 대표 색 ("blue" | "purple" | "pink" | "red" | "orange" | "green" | "graphite"). 누락·알 수 없는 값은 "blue". Settings → General → Accent Color. AppDelegate.config didSet이 DS.accentChoice를 맞추고, 바뀌면 상태 아이콘·메뉴·노치를 다시 그린다
   - hiddenMenuLaunchTypes: Set<LaunchType>  메뉴에서 숨길 launch type 섹션.
@@ -343,7 +343,7 @@ Config 모델 필드:
   Notch 탭의 Screenshot Folder 행(ScreenshotFolderRow, Notch Icons 행 아래 같은 묶음)은 시스템 스크린샷 폴더(`com.apple.screencapture location`, 없으면 ~/Desktop)를 읽기만 하고,
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
-  노치에서만 쓰는 Mirror는 Notch → Notch Icons 행 오른쪽에 Status Bar Icon과 같은 64×34 선택 버튼으로 표시 여부를 정한다. 세 버튼은 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
+  노치에서만 쓰는 Mirror는 Notch → Notch Icons 행 오른쪽에 64×34 선택 버튼으로 표시 여부를 정한다. 세 버튼은 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
   Notch는 노치 런처 on/off, Slots(잠금 표시한 고정 선반 2칸 + 위젯 4칸을 실제 순서의 단일 6칸 rail로 표시), Notch Icons(Mirror·Quick Note·Cover Screens 아이콘 표시 여부만),
   Notch Style(Custom/Glass 스타일, Glass 재질·appearance, Notch Glow 켜기·색) 설정을
   제공한다. Glass appearance(System/Light/Dark)와 재질(Clear/Regular)은 서로 독립적으로
@@ -408,7 +408,7 @@ Config 모델 필드:
     빠른 연속 실행 시 stale한 dismiss 완료 핸들러가 새 창을 죽여 유령 창이 남던 레이스를 방지
 - 접근성 권한 안내 직후 자동 재시도 + 권한 제거 감지
 - Open at Login (SMAppService)
-- 상태바 아이콘 선택 (Seal/Lightning, 기본 Seal) — Settings > General > Menu Bar에서 변경, config에 저장·재시작 유지
+- 상태바 아이콘은 픽셀 물범 하나 (Keep Awake 중 대표 색, 손쉬운 사용 권한이 없으면 오른쪽 위 경고 삼각형 `ChapMascot.menuBarWarningBadge`)
   - Wag With CPU(물범일 때만, 기본 꺼짐): RunCat처럼 물범이 CPU에 따라 꼬리를 흔든다(StatusSealAnimator).
     2초마다 CPU를 재고 10% 미만이면 쉰다. 단계별 박자 0.6·0.35·0.2·0.12초(75% 이상에서만 가장 빠름).
     꼬리를 든 프레임은 몸 전체를 1pt 올려(ChapMascot.menuBarHopLift) 실루엣이 들썩인다. 꼬리는 노치와 같은 크기다.

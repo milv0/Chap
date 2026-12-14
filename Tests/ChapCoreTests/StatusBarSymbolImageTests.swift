@@ -3,71 +3,6 @@ import Testing
 
 @testable import Chap
 
-@Suite("StatusBarSymbolImage")
-struct StatusBarSymbolImageTests {
-    @Test func boltFillReturnsNonNilImage() {
-        let image = AppDelegate.statusBarSymbolImage(
-            name: "bolt.fill", accessibilityDescription: "Chap")
-
-        #expect(image != nil)
-    }
-
-    @Test func boltFillHasExplicit22x22Size() {
-        let image = AppDelegate.statusBarSymbolImage(
-            name: "bolt.fill", accessibilityDescription: "Chap")
-
-        #expect(image?.size == NSSize(width: 22, height: 22))
-    }
-
-    @Test func boltFillIsTemplate() {
-        let image = AppDelegate.statusBarSymbolImage(
-            name: "bolt.fill", accessibilityDescription: "Chap")
-
-        #expect(image?.isTemplate == true)
-    }
-
-    @Test func warningBadgeReturnsNonNilImage() {
-        let image = AppDelegate.statusBarSymbolImage(
-            name: "bolt.trianglebadge.exclamationmark",
-            accessibilityDescription: "Chap – accessibility required")
-
-        #expect(image != nil)
-    }
-
-    @Test func warningBadgeHasExplicit22x22Size() {
-        let image = AppDelegate.statusBarSymbolImage(
-            name: "bolt.trianglebadge.exclamationmark",
-            accessibilityDescription: "Chap – accessibility required")
-
-        #expect(image?.size == NSSize(width: 22, height: 22))
-    }
-
-    @Test func warningBadgeIsTemplate() {
-        let image = AppDelegate.statusBarSymbolImage(
-            name: "bolt.trianglebadge.exclamationmark",
-            accessibilityDescription: "Chap – accessibility required")
-
-        #expect(image?.isTemplate == true)
-    }
-
-    @Test func invalidSymbolNameReturnsNil() {
-        let image = AppDelegate.statusBarSymbolImage(
-            name: "nonexistent.symbol.name.xyz",
-            accessibilityDescription: nil)
-
-        #expect(image == nil)
-    }
-
-    @Test func consecutiveCallsProduceSameGeometry() {
-        let first = AppDelegate.statusBarSymbolImage(
-            name: "bolt.fill", accessibilityDescription: "Chap")
-        let second = AppDelegate.statusBarSymbolImage(
-            name: "bolt.fill", accessibilityDescription: "Chap")
-
-        #expect(first?.size == second?.size)
-    }
-}
-
 // MARK: - Keep Awake tint and seal icon
 
 @Suite("StatusBarImageTests")
@@ -188,6 +123,23 @@ struct StatusBarImageTests {
         let tinted = try #require(AppDelegate.cachedSealStatusBarImage(pose: .tailUp, tinted: true))
         #expect(!tinted.isTemplate)
         #expect(tinted !== first)
+    }
+
+    @Test("without permission the seal carries a warning triangle in its empty corner")
+    func warningSeal() throws {
+        let warning = AppDelegate.warningSealStatusBarImage
+        #expect(warning.isTemplate)
+        #expect(warning.size == AppDelegate.sealStatusBarImage().size)
+        #expect(warning.accessibilityDescription == "Chap – accessibility required")
+        // 삼각형 자리는 물범 윤곽과 겹치지 않는다(캔버스에서 격자 원점은 (1, 5)pt).
+        let badge = ChapMascot.menuBarWarningBadge
+        for cell in ChapMascot.menuBarOutline {
+            let rect = CGRect(x: 1 + CGFloat(cell.x), y: 5 + CGFloat(cell.y), width: 1, height: 1)
+            #expect(!rect.intersects(badge), "outline cell \(cell) under the badge")
+        }
+        #expect(CGRect(x: 0, y: 0, width: 26, height: 22).contains(badge))
+        // 권한이 없으면 Keep Awake 중이어도 경고 물범이다.
+        #expect(AppDelegate.statusIconImage(accessible: false, keepAwakeActive: true) === warning)
     }
 
     @Test("on a 1x screen the seal keeps one-pixel lines rather than going blurry")

@@ -151,7 +151,8 @@ struct PressedStripShape: Shape {
 
     func path(in rect: CGRect) -> Path {
         let edge = edgeDepth
-        let falloff = NotchGeometry.stripFalloff
+        let falloff = NotchLauncherPolicy.stripFalloff(
+            dockWidth: rect.width, plateauHalfWidth: plateauHalfWidth)
         let cx = rect.midX
 
         func depth(at x: CGFloat) -> CGFloat {

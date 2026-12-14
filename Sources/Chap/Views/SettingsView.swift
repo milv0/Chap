@@ -651,7 +651,6 @@ struct SettingsView: View {
             showGuideWindow: vm.showGuideWindow,
             launchAtLogin: vm.launchAtLogin,
             optionShortcutsEnabled: vm.optionShortcutsEnabled,
-            statusBarIcon: vm.statusBarIcon,
             hiddenMenuLaunchTypes: vm.hiddenMenuLaunchTypes,
             notchLauncherEnabled: vm.notchLauncherEnabled,
             notchQuickNoteShortcut: vm.notchQuickNoteShortcut,

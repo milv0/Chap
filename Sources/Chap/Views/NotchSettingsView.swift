@@ -467,7 +467,7 @@ private struct GlowPaletteButton: View {
 
     private var swatch: LinearGradient {
         LinearGradient(
-            colors: palette.colors.map { hex in
+            colors: palette.colors(accent: DS.accentChoice).map { hex in
                 Color(
                     red: Double((hex >> 16) & 0xFF) / 255,
                     green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
@@ -491,7 +491,7 @@ private struct GlowPaletteButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(palette.title)
+        .help(palette == .chap ? "Accent: follows your accent color" : palette.title)
         .accessibilityLabel("\(palette.title) glow")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .onHover { isHovered = $0 }

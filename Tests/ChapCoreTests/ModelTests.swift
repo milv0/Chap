@@ -138,7 +138,6 @@ struct ConfigModelTests {
             showGuideWindow: false,
             launchAtLogin: true,
             optionShortcutsEnabled: false,
-            statusBarIcon: .lightning,
             sites: [Site(name: "X", url: "https://x.com", width: 500, height: 300)]
         )
 
@@ -148,77 +147,21 @@ struct ConfigModelTests {
         #expect(decoded.showGuideWindow == original.showGuideWindow)
         #expect(decoded.launchAtLogin == original.launchAtLogin)
         #expect(decoded.optionShortcutsEnabled == original.optionShortcutsEnabled)
-        #expect(decoded.statusBarIcon == original.statusBarIcon)
         #expect(decoded.sites == original.sites)
     }
 }
 
-@Suite("StatusBarIconChoice")
-struct StatusBarIconChoiceTests {
-    @Test("a missing icon key defaults to the seal")
-    func defaultsToSealWhenKeyIsMissing() throws {
-        let json = #"{"sites":[]}"#
-        let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
-
-        #expect(config.statusBarIcon == .seal)
-    }
-
-    @Test func decodesLightningChoice() throws {
-        let json = #"{"statusBarIcon":"lightning","sites":[]}"#
-        let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
-
-        #expect(config.statusBarIcon == .lightning)
-    }
-
-    @Test func decodesSealChoice() throws {
-        let json = #"{"statusBarIcon":"seal","sites":[]}"#
-        let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
-
-        #expect(config.statusBarIcon == .seal)
-    }
-
-    @Test("the retired default icon becomes the seal")
-    func retiredDefaultChoiceBecomesSeal() throws {
-        let json = #"{"statusBarIcon":"default","sites":[]}"#
-        let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
-
-        #expect(config.statusBarIcon == .seal)
-    }
-
-    @Test("Settings offers the seal first, then lightning")
-    func choicesAreSealThenLightning() {
-        #expect(StatusBarIconChoice.allCases == [.seal, .lightning])
-    }
-
-    @Test func roundTripsLightningChoice() throws {
-        let original = Config(
-            statusBarIcon: .lightning,
-            sites: [Site(name: "A", url: "https://a.com", width: 800, height: 600)])
-
-        let data = try JSONEncoder().encode(original)
-        let decoded = try JSONDecoder().decode(Config.self, from: data)
-
-        #expect(decoded.statusBarIcon == .lightning)
-    }
-
-    @Test func roundTripsSealChoice() throws {
-        let original = Config(
-            statusBarIcon: .seal,
-            sites: [])
-
-        let data = try JSONEncoder().encode(original)
-        let decoded = try JSONDecoder().decode(Config.self, from: data)
-
-        #expect(decoded.statusBarIcon == .seal)
-    }
-
-    @Test func encodesStatusBarIconField() throws {
-        let config = Config(statusBarIcon: .lightning, sites: [])
-
-        let data = try JSONEncoder().encode(config)
-        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-
-        #expect(json?["statusBarIcon"] as? String == "lightning")
+@Suite("Retired status bar icon choice")
+struct RetiredStatusBarIconTests {
+    @Test("an old icon choice still reads and is no longer written")
+    func oldChoiceIsIgnored() throws {
+        for raw in ["lightning", "seal", "default", "from-the-future"] {
+            let json = #"{"statusBarIcon":"\#(raw)","sites":[]}"#
+            let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
+            let data = try JSONEncoder().encode(config)
+            let written = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            #expect(written?["statusBarIcon"] == nil)
+        }
     }
 }
 

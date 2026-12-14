@@ -54,40 +54,48 @@ extension AppDelegate {
         DispatchQueue.main.async { [weak self] in self?.buildMenu() }
     }
 
-    /// 상태바 아이콘. 권한이 없으면 경고 배지 심볼, 있으면 사용자가 선택한 아이콘.
-    /// Keep Awake 활성 중이면 선택된 아이콘을 테마 블루로 전환해 상태를 표시한다.
+    /// 상태바 아이콘: 늘 픽셀 물범. 손쉬운 사용 권한이 없으면 오른쪽 위에 경고 삼각형을 단 물범.
+    /// Keep Awake 활성 중이면 물범을 대표 색으로 물들여 상태를 보인다(경고가 먼저다).
     func statusIconImage(accessible: Bool) -> NSImage? {
-        statusIconImage(
-            accessible: accessible,
-            choice: config.statusBarIcon,
-            keepAwakeActive: keepAwake.isActive, sealPose: sealAnimator.pose)
+        Self.statusIconImage(
+            accessible: accessible, keepAwakeActive: keepAwake.isActive,
+            sealPose: sealAnimator.pose)
     }
 
-    /// `choice`에 따라 상태바 아이콘을 결정한다. 권한이 없으면 항상 경고 심볼.
-    /// `keepAwakeActive`는 두 아이콘 모두에 적용된다: Lightning은 심볼을 테마 블루로 렌더링하고,
-    /// 물범은 템플릿 그림의 알파 마스크를 테마 블루로 틴트한다.
-    func statusIconImage(
-        accessible: Bool, choice: StatusBarIconChoice, keepAwakeActive: Bool = false,
-        sealPose: ChapMascot.Pose = .rest
+    static func statusIconImage(
+        accessible: Bool, keepAwakeActive: Bool = false, sealPose: ChapMascot.Pose = .rest
     ) -> NSImage? {
-        guard accessible else {
-            return Self.statusBarSymbolImage(
-                name: "bolt.trianglebadge.exclamationmark",
-                accessibilityDescription: "Chap – accessibility required")
-        }
-        switch choice {
-        case .lightning:
-            guard keepAwakeActive else {
-                return Self.statusBarSymbolImage(
-                    name: "bolt.fill", accessibilityDescription: "Chap")
-            }
-            return Self.accentStatusBarSymbolImage(
-                name: "bolt.fill",
-                accessibilityDescription: "Chap – Keep Awake active")
-        case .seal:
-            return Self.cachedSealStatusBarImage(pose: sealPose, tinted: keepAwakeActive)
-        }
+        guard accessible else { return Self.warningSealStatusBarImage }
+        return Self.cachedSealStatusBarImage(pose: sealPose, tinted: keepAwakeActive)
     }
+
+    /// 권한이 없을 때의 물범: 쉬는 물범 + 오른쪽 위 빈자리(머리 뒤, 꼬리 위)에 작은 경고 삼각형.
+    /// 삼각형 안의 느낌표는 비워(투명) 템플릿 그대로 메뉴 막대 밝기를 따른다.
+    static let warningSealStatusBarImage: NSImage = {
+        let seal = sealStatusBarImage(pose: .rest)
+        let image = NSImage(size: seal.size, flipped: true) { rect in
+            seal.draw(in: rect)
+            guard let context = NSGraphicsContext.current?.cgContext else { return true }
+            let badge = ChapMascot.menuBarWarningBadge
+            context.setFillColor(NSColor.black.cgColor)
+            context.beginPath()
+            context.move(to: CGPoint(x: badge.midX, y: badge.minY))
+            context.addLine(to: CGPoint(x: badge.maxX, y: badge.maxY))
+            context.addLine(to: CGPoint(x: badge.minX, y: badge.maxY))
+            context.closePath()
+            context.fillPath()
+            // 느낌표: 세로 막대와 점을 지운다. 1pt 폭·정수 pt 자리라 Retina에서 2픽셀로 또렷하다.
+            context.setBlendMode(.clear)
+            let x = (badge.midX - 0.5).rounded()
+            context.fill(CGRect(x: x, y: (badge.minY + 2.75).rounded(), width: 1, height: 2.5))
+            context.fill(CGRect(x: x, y: (badge.minY + 5.75).rounded(), width: 1, height: 1))
+            return true
+        }
+        let rasterizedImage = rasterized(image)
+        rasterizedImage.isTemplate = true
+        rasterizedImage.accessibilityDescription = "Chap – accessibility required"
+        return rasterizedImage
+    }()
 
     /// 물범 아이콘은 꼬리를 흔드는 동안 1초에 여러 번 바뀌므로 자세·색별로 한 번만 그려 둔다.
     private static var sealImageCache: [String: NSImage] = [:]
@@ -169,37 +177,7 @@ extension AppDelegate {
     /// 앱 테마 색 (DS.accent와 동일). 사용자가 대표 색을 바꿀 수 있어 매번 읽는다.
     private static var accentColor: NSColor { DS.accentNSColor }
 
-    /// `statusBarSymbolImage`와 동일한 geometry로, 색만 테마 블루로 고정한
-    /// non-template 이미지를 만든다. 크기·baseline이 template 버전과 동일하도록
-    /// SymbolConfiguration에 색을 먼저 합성한 뒤 그려서 착시 없는 전환을 보장한다.
-    static func accentStatusBarSymbolImage(
-        name: String, accessibilityDescription: String?
-    ) -> NSImage? {
-        let sizeConfig = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        let colorConfig = NSImage.SymbolConfiguration(paletteColors: [accentColor])
-        let config = sizeConfig.applying(colorConfig)
-        guard
-            let symbol = NSImage(
-                systemSymbolName: name,
-                accessibilityDescription: accessibilityDescription)?
-                .withSymbolConfiguration(config)
-        else { return nil }
-        symbol.isTemplate = false
-
-        let canvas = NSSize(width: 22, height: 22)
-        let image = NSImage(size: canvas)
-        image.lockFocus()
-        let rect = NSRect(
-            x: (canvas.width - symbol.size.width) / 2,
-            y: (canvas.height - symbol.size.height) / 2,
-            width: symbol.size.width, height: symbol.size.height)
-        symbol.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
-        image.unlockFocus()
-        image.isTemplate = false
-        return image
-    }
-
-    /// Default PNG 아이콘의 알파 마스크를 테마 블루로 틴트한다.
+    /// 템플릿 그림(물범)의 알파 마스크를 대표 색으로 틴트한다.
     /// 원본과 동일한 22×22 canvas를 사용해 Keep Awake 시작/종료 시 geometry가 변하지 않는다.
     static func accentTintedStatusBarImage(
         _ source: NSImage, accessibilityDescription: String?
@@ -219,24 +197,6 @@ extension AppDelegate {
         return image
     }
 
-    /// 상태바에 사용할 SF Symbol 이미지를 고정된 geometry로 생성한다.
-    /// 명시적 pointSize/weight + isTemplate + 22×22 캔버스로 첫 프레임부터
-    /// 안정된 크기를 보장한다.
-    static func statusBarSymbolImage(
-        name: String, accessibilityDescription: String?
-    ) -> NSImage? {
-        let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        guard
-            let image = NSImage(
-                systemSymbolName: name,
-                accessibilityDescription: accessibilityDescription)?
-                .withSymbolConfiguration(config)
-        else { return nil }
-        image.isTemplate = true
-        image.size = NSSize(width: 22, height: 22)
-        return image
-    }
-
     func updateStatusIcon(accessible: Bool) {
         DispatchQueue.main.async { self.refreshStatusIcon(accessible: accessible) }
     }
@@ -244,7 +204,7 @@ extension AppDelegate {
     /// 상태 항목 그림을 지금 설정·상태에 맞추고, 물범 꼬리 흔들기를 켜거나 끈다.
     /// 물범 아이콘 + "CPU에 따라 흔들기" + 접근성 권한이 있을 때만 돈다(경고 아이콘이 늘 먼저다).
     func refreshStatusIcon(accessible: Bool) {
-        let animates = accessible && config.statusBarIcon == .seal && config.statusBarSealCPU
+        let animates = accessible && config.statusBarSealCPU
         sealAnimator.onPose = { [weak self] _ in
             guard let self else { return }
             self.statusItem.button?.image = self.statusIconImage(

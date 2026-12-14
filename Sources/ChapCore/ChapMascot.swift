@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// Chap 마스코트(아기 물범)의 24×12 픽셀 스프라이트. 이미지 에셋 대신 문자 격자로 두어
@@ -306,6 +307,11 @@ public enum ChapMascot {
     /// 꼬리만 들면 곁눈에 띄지 않아 실루엣 전체가 위아래로 들썩이게 한다. 꼬리는 노치와 같은 `tailUpRows`다
     /// (꼬리를 두 칸 더 높이 든 프레임은 사용자가 원래 크기가 낫다고 해 되돌렸다).
     public static let menuBarHopLift: CGFloat = 1
+
+    /// 손쉬운 사용 권한이 없을 때 메뉴 막대 물범(26×22pt 캔버스, 위가 0)에 다는 경고 삼각형 자리.
+    /// 물범 머리 뒤·꼬리 위의 빈 오른쪽 위 구석이라 윤곽과 겹치지 않는다(테스트로 고정).
+    /// 11×7.5pt: 머리 윗줄(y 8부터)에 닿기 직전까지 키웠다(처음 8×7에서 사용자 요청으로).
+    public static let menuBarWarningBadge = CGRect(x: 15, y: 0.25, width: 11, height: 7.5)
 
     /// 꼬리 자세별 메뉴 막대 선 그림. 얼굴은 두 자세에서 같다(꼬리 쪽만 다르다).
     public static func menuBarOutline(for pose: Pose) -> [(x: Int, y: Int)] {

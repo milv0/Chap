@@ -82,11 +82,32 @@ public enum NotchLauncherPolicy {
 
     /// 펼친 도커의 최소 폭. 위젯이 적어도 노치 양옆 상태 영역(Keep Awake 시계, Drop·Mirror·
     /// Quick Note 아이콘)을 넉넉히 감싸고, 칸이 두세 개뿐일 때 도커가 노치에 붙어 보이지 않게 한다.
-    public static let dockMinimumWidth: CGFloat = 640
+    /// 칸이 적을 때(0~3칸) 검정 띠의 곡선이 줄어들 수 있는 가장 짧은 길이. 이보다 짧으면 띠 끝이 꺾여 보인다.
+    public static let minimumStripFalloff: CGFloat = 40
 
-    /// 노치 폭 기준 최소 도커 폭: 노치 + 양쪽 상태 영역(110pt씩) + 여유, 그리고 `dockMinimumWidth` 중 큰 값.
+    /// 노치 폭 기준 최소 도커 폭: 노치 + 양쪽 상태 영역(110pt씩) + 양쪽 최소 곡선 + 위 모서리 플레어.
+    /// 검정 띠(노치·물범·띠 아이콘)는 늘 감싸고, 그보다 넓은 것은 칸 내용이 정한다. 칸을 비우거나
+    /// 두세 칸만 쓰면 도커가 그만큼 좁아진다(14" 노치 185pt면 505pt).
     public static func dockMinWidth(notchWidth: CGFloat) -> CGFloat {
-        max(notchWidth + 2 * NotchGeometry.stripPlateauSideWidth + 80, dockMinimumWidth)
+        notchWidth + 2 * NotchGeometry.stripPlateauSideWidth
+            + 2 * (minimumStripFalloff + NotchGeometry.dockFlareRadius)
+    }
+
+    /// 검정 띠 곡선 길이: 넓은 도커는 `stripFalloff`(90pt), 좁은 도커는 남는 폭만큼(최소 `minimumStripFalloff`).
+    public static func stripFalloff(dockWidth: CGFloat, plateauHalfWidth: CGFloat) -> CGFloat {
+        let room = dockWidth / 2 - plateauHalfWidth - NotchGeometry.dockFlareRadius
+        return min(NotchGeometry.stripFalloff, max(minimumStripFalloff, room))
+    }
+
+    /// 띠 팝업(Mirror 미리보기)이 열렸을 때 도커가 가져야 할 최소 높이(띠 포함). 칸이 없어 도커가 낮아도
+    /// 미리보기와 그림자가 창 밖으로 잘리지 않게 한다.
+    public static func stripPopupMinimumHeight(stripHeight: CGFloat, popupHeight: CGFloat)
+        -> CGFloat
+    {
+        stripPopupCenter(
+            iconCenterX: 0, popupSize: CGSize(width: 0, height: popupHeight),
+            containerWidth: 0, stripHeight: stripHeight
+        ).y + popupHeight / 2 + 14
     }
 
     /// 도커 창 크기를 바꿀 때 커지는 쪽은 바로, 작아지는 쪽은 내용 애니메이션이 끝난 뒤에 맞춘다.

@@ -111,6 +111,9 @@ struct NotchRenderTool {
             ("notch-glass-light-bottomline", .glass, .light, Color(white: 0.92), false),
             ("notch-glass-dark-bottomline-high", .glass, .dark, Color(white: 0.16), false),
             ("notch-custom-bottomline", .custom, .dark, Color(white: 0.55), false),
+            // 칸을 두 개만 쓰거나 하나도 안 쓰면 도커가 검정 띠 폭까지 좁아진다.
+            ("notch-glass-light-two-slots", .glass, .light, Color(white: 0.92), false),
+            ("notch-glass-dark-no-slots", .glass, .dark, Color(white: 0.16), false),
         ]
         for (name, style, scheme, backdrop, optionHeld) in variants {
             DS.accentChoice =
@@ -167,7 +170,10 @@ struct NotchRenderTool {
                 slots: name.hasSuffix("-todo") || name.hasSuffix("-todo-empty")
                     ? todoSlots
                     : name.hasSuffix("-launchers")
-                        ? launcherSlots : previewSlots,
+                        ? launcherSlots
+                        : name.hasSuffix("-two-slots")
+                            ? Array(previewSlots.suffix(2))
+                            : name.hasSuffix("-no-slots") ? [] : previewSlots,
                 showsMirror: config.notchMirrorEnabled,
                 showsNote: config.notchQuickNoteEnabled,
                 showsCoverScreens: config.notchCoverScreensEnabled,
@@ -423,7 +429,13 @@ struct NotchRenderTool {
                 NSColor(white: 0.92, alpha: 1)
             ),
             ("notch-glow-chap-dark", .chap, NSColor(white: 0.16, alpha: 1)),
+            // Accent 빛은 고른 대표 색을 따른다.
+            ("notch-glow-accent-orange-dark", .chap, NSColor(white: 0.16, alpha: 1)),
+            ("notch-glow-accent-green-light", .chap, NSColor(white: 0.92, alpha: 1)),
         ] {
+            DS.accentChoice =
+                name.contains("-orange-") ? .orange : name.contains("-green-") ? .green : .default
+            defer { DS.accentChoice = .default }
             let glow = NotchBeamFlash.makeGlowView(outlineSize: notch, palette: palette)
             let image = try #require(glow.snapshot())
             let size = glow.frame.size
@@ -564,10 +576,11 @@ struct NotchRenderTool {
     @MainActor
     func renderSealStatusIcon() throws {
         let directory = URL(fileURLWithPath: try #require(Self.outputDirectory), isDirectory: true)
-        for (pose, file) in [
-            (ChapMascot.Pose.rest, "status-seal.png"), (.tailUp, "status-seal-hop.png"),
+        for (template, file) in [
+            (AppDelegate.sealStatusBarImage(pose: .rest), "status-seal.png"),
+            (AppDelegate.sealStatusBarImage(pose: .tailUp), "status-seal-hop.png"),
+            (AppDelegate.warningSealStatusBarImage, "status-seal-warning.png"),
         ] {
-            let template = AppDelegate.sealStatusBarImage(pose: pose)
             #expect(template.isTemplate)
             // 실제 메뉴 막대처럼 Retina(2배)로 한 번 그린 뒤, 그 픽셀을 그대로 크게 늘려 보여 준다.
             let retina = try #require(

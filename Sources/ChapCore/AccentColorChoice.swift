@@ -45,6 +45,20 @@ public enum AccentColorChoice: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Notch Glow의 Accent 색(0xRRGGBB): 대표 색을 가운데 두고 밝은 쪽·어두운 쪽·이웃 색으로 흐른다.
+    /// 비슷한 색끼리 이웃하게 두어 고리 이음매가 보이지 않는다. 블루는 2.29 전의 Chap Blue 그대로다.
+    public var glowColors: [UInt32] {
+        switch self {
+        case .blue: return [0x9FD4FF, 0x6FA8FF, 0x3664FF, 0x4B4FE0, 0x7A6BF2, 0x89A3FF]
+        case .purple: return [0xD3C4FF, 0xB08CFF, 0x8B5CF6, 0x6D3FD9, 0xA052E8, 0xC9A8FF]
+        case .pink: return [0xFFC2E0, 0xFF8FC6, 0xE64C9A, 0xC2367F, 0xF06AB8, 0xFFA8D4]
+        case .red: return [0xFFB3C0, 0xFF7A90, 0xBE123C, 0x9E1035, 0xE03A5C, 0xFF8FA3]
+        case .orange: return [0xFFD5A8, 0xFFB46B, 0xE8730C, 0xC95F05, 0xF2913A, 0xFFC68A]
+        case .green: return [0xB8F0CF, 0x6FD89A, 0x1F9D55, 0x15803F, 0x3DBE76, 0x9BE6BB]
+        case .graphite: return [0xE2E5EA, 0xB4BAC6, 0x6B7280, 0x4B5563, 0x8A93A2, 0xCBD0D8]
+        }
+    }
+
     /// 어두운 바탕(검정 노치 띠·다크 패널)의 아이콘에 쓰는 밝은 변형. 블루는 지금까지의 `#89A3FF`.
     public var lightHex: String {
         switch self {

@@ -32,6 +32,10 @@ Notch Glow palettes, and Quick Note page dots never change. Every color clears t
 | Green | `#1F9D55` | `#6FD89A` |
 | Graphite | `#6B7280` | `#B4BAC6` |
 
+The Notch Glow "Accent" palette follows the same choice: six neighboring shades
+around each accent (`AccentColorChoice.glowColors`), so the flowing ring never
+shows a seam. Colorful stays the same for every accent.
+
 ## Notch icons
 
 Notch icons carry a soft brand blue so Chap feels like one product without the
@@ -99,7 +103,7 @@ shadow below) and bakes `Resources/AppIcon.icns` plus the website favicon.
 | Seal | mascot inks above (outline `#161A30`, body `#FFFFFF`, shade `#B0BED8`) |
 
 At 16px the sprite becomes a blur; that is accepted because the menu bar uses
-its own Seal and Lightning status icons, not this file.
+its own Seal status icon, not this file.
 
 ## Notch panel presets
 

@@ -143,7 +143,7 @@ final class GlowLayerView: NSView {
     private func rebuild(size: CGSize) {
         let path = flippedPath(in: size)
         let period = size.width / Self.cycleFraction
-        let colors = style.palette.colors.map(Self.cgColor)
+        let colors = style.palette.colors(accent: DS.accentChoice).map(Self.cgColor)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         clipLayer.frame = bounds
@@ -296,7 +296,7 @@ final class GlowLayerView: NSView {
                 data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                 space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return nil }
-        let colors = style.palette.colors.map(Self.cgColor)
+        let colors = style.palette.colors(accent: DS.accentChoice).map(Self.cgColor)
         let period = size.width / Self.cycleFraction * scale
         var stops = colors + [colors[0]]
         stops.append(contentsOf: colors)

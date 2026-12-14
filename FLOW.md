@@ -76,7 +76,7 @@ updater를 시작하며, 내장 스케줄러가 사용자의 자동 확인 설�
 4. stripLegacyConfigFields()    원본 JSON에 레거시 키가 남아 있으면 1회 덮어써 정리
 5. applyLoginItem()             목표 상태와 다를 때만 SMAppService register/unregister
 6. NSApp.setActivationPolicy(.accessory)
-7. statusItem 생성 (28pt, config.statusBarIcon에 따라 물범 또는 bolt.fill 심볼)
+7. statusItem 생성 (28pt, 픽셀 물범)
 8. keepAwake/chapTimer onEvent 연결 → Chrome reuse 설정 → buildMenu() (메뉴만) → configureGlobalHotKeys() → refreshNotchLauncher()
    → focusObservers 등록 (노치 Keep Awake·Timer 요청, Cover Screens 아이콘·변경, 선반 폴더 열기)
 9. didChangeScreenParameters observer 150ms debounce 후 노치 화면·프레임 재계산
@@ -110,7 +110,7 @@ updater를 시작하며, 내장 스케줄러가 사용자의 자동 확인 설�
 전이 결과:
 
 - **granted**: 폴링 중단, alert 플래그 리셋
-- **denied**: (프롬프트 요청 시) 프롬프트 + 30초 폴링 시작, 상태바 아이콘을 경고 심볼로 교체
+- **denied**: (프롬프트 요청 시) 프롬프트 + 30초 폴링 시작, 상태바 아이콘을 경고 삼각형 단 물범(`warningSealStatusBarImage`)으로 교체
 - **granted → denied (revoke)**: error 로그 + alert 1회 (`didShowAlert`로 중복 차단)
 
 > 리사이즈 실패는 권한 알림을 **오발**하지 않는다. `AccessibilityStateController › refresh`가 `AXIsProcessTrusted()`를 다시 확인하고 trusted면 즉시 return 하기 때문.
@@ -461,7 +461,7 @@ Settings는 macOS 표준 설정 툴바(`SettingsToolbarController`, `.preference
 AppKit이 최초 720×760 크기(가장 긴 Notch 탭 ≈720pt가 스크롤 없이 들어간다), 720×560 최소 크기와 사용자의 가로·세로 리사이즈를 소유하고, SettingsHostingController는 SwiftUI fitting size가 창 높이를 되돌리지 않게 한다.
 Launchers에서만 왼쪽 sidebar를 만들고, 나머지 탭은 Form의 스크롤 영역을 창 전체 폭으로 두어 스크롤바를 맨 오른쪽에 붙인다. 실제 설정 내용은 560pt 폭으로 가운데 정렬한다. 세로는 위 정렬이다(탭을 바꿔도 첫 섹션 위치가 같고 행이 생기거나 사라져도 내용이 움직이지 않는다). 각 탭은 switch로 하나만
 생성해 숨은 탭의 observer·onChange가 계속 살아 있지 않게 한다. Launchers는 실행 항목·창 설정을, General은 Option 단축키·Guide Window·로그인 실행·
-상태바 아이콘과 메뉴 섹션 표시 여부를, Notch는 런처 on/off·6칸 위젯·Screenshots 폴더·Custom/Glass를,
+Wag With CPU와 메뉴 섹션 표시 여부를, Notch는 런처 on/off·6칸 위젯·Screenshots 폴더·Custom/Glass를,
 Tools는 Quick Note와 Cover Screens를 관리한다. Launchers 상세도 같은 grouped Form 두 섹션을 쓴다. 첫 섹션 제목이 항목 종류(URL · App · Finder)를 알리고, 종류는 사이드바 섹션의 +로 만들 때 정해져 편집 화면에서 바꾸지 않는다. 행에는 제목과 컨트롤만 두고 설명은 툴팁으로 보낸다. Name+대상 필드와 Display+Follow Cursor는 각각 한 행으로 묶는다. Size 프리셋과 그 아래 Preview만 공간형 전체 폭 행을 사용하며, 모니터가 하나면 Preview는 배치도 없이 낮게 그린다.
 
 ### 9.1 로드 — `ConfigStore.load(connectedDisplays:)`
