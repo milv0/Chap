@@ -196,6 +196,10 @@ struct NotchStripTools: View {
                 }
             }
             .onChange(of: openTool) { _, tool in onPopupChange(tool == .mirror) }
+            // 열린 채로 Mirror 아이콘이 빠지면 미리보기도 닫아 도커가 늘어난 높이에 남지 않게 한다.
+            .onChange(of: showsMirror) { _, shows in
+                if !shows, openTool == .mirror { openTool = nil }
+            }
             // 팝업 바깥을 누르거나 패널이 key를 잃으면 접는다.
             .onReceive(
                 NotificationCenter.default.publisher(for: NotchLauncherController.didClickPanel)

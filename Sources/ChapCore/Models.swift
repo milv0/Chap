@@ -491,7 +491,7 @@ public struct Config: Codable {
     public var showGuideWindow: Bool
     public var launchAtLogin: Bool
     public var optionShortcutsEnabled: Bool
-    /// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔들지(RunCat처럼). 물범 아이콘일 때만 쓴다. 누락 시 false.
+    /// 메뉴 막대 물범이 CPU 사용량에 따라 꼬리를 흔들지(RunCat처럼). 누락 시 false.
     public var statusBarSealCPU: Bool
     /// 앱 대표 색(버튼·선택·노치 아이콘·Keep Awake). 누락·알 수 없는 값이면 지금까지의 블루.
     public var accentColor: AccentColorChoice

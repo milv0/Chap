@@ -62,11 +62,27 @@ public struct TodoStore: Sendable {
     // MARK: - 파일
 
     /// 파일이 없거나 읽을 수 없으면 빈 목록이다. 상한을 넘는 뒤쪽 항목은 버리지 않고 그대로 읽는다.
-    public func load() -> [TodoItem] {
+    /// 해석하지 못한 파일은 `Todos.unreadable-<시각>.json`으로 옮겨 둔다. 그대로 두면 다음 저장이
+    /// 빈 목록 기준으로 원본을 덮어쓴다.
+    public func load(now: Date = Date()) -> [TodoItem] {
         guard let data = try? Data(contentsOf: fileURL) else { return [] }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([TodoItem].self, from: data)) ?? []
+        if let items = try? decoder.decode([TodoItem].self, from: data) { return items }
+        preserveUnreadableFile(now: now)
+        return []
+    }
+
+    private func preserveUnreadableFile(now: Date) {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let name =
+            fileURL.deletingPathExtension().lastPathComponent + ".unreadable-"
+            + formatter.string(from: now) + ".json"
+        let destination = fileURL.deletingLastPathComponent().appendingPathComponent(name)
+        guard !FileManager.default.fileExists(atPath: destination.path) else { return }
+        try? FileManager.default.moveItem(at: fileURL, to: destination)
     }
 
     public func save(_ items: [TodoItem]) throws {

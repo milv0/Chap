@@ -140,17 +140,21 @@ struct SiteConfigView: View {
         }
     }
 
-    private func shortcutConflict(for key: String?) -> QuickNoteShortcutPolicy.Conflict? {
+    /// - Parameter includingCenterWindow: 새로 치는 키만 Center Window 키를 막는다. 이미 저장된 런처 키는
+    ///   Center Window보다 먼저라(그때는 Center Window가 비켜 간다) 충돌로 보이지 않는다.
+    private func shortcutConflict(for key: String?, includingCenterWindow: Bool = true)
+        -> QuickNoteShortcutPolicy.Conflict?
+    {
         QuickNoteShortcutPolicy.launcherConflict(
             for: key,
             otherSites: otherSites,
             quickNoteKey: quickNoteShortcut,
             coverScreensKey: coverScreensShortcut,
-            centerWindowKey: centerWindowShortcut)
+            centerWindowKey: includingCenterWindow ? centerWindowShortcut : nil)
     }
 
     private var activeShortcutConflict: QuickNoteShortcutPolicy.Conflict? {
-        shortcutConflict(for: site.shortcut)
+        shortcutConflict(for: site.shortcut, includingCenterWindow: false)
     }
 
     private var shortcutErrorMessage: String? {
