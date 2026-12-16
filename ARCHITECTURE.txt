@@ -45,6 +45,11 @@ Sources/
 │   ├── main.swift                 ← 엔트리포인트
 │   ├── AppMainMenu.swift          ← 숨은 Edit 메뉴: ⌘Z·⇧⌘Z·⌘X·⌘C·⌘V·⌘A를 텍스트 칸(Quick Note·설정·To-do)에 전달
 │   ├── Info.plist                 ← 앱 Info.plist 소스 (project.yml에서 사용)
+│   ├── TrackpadEdges/             ← Settings → Trackpad 가장자리 음량·밝기 (비공개 API는 이 폴더에만)
+│   │   ├── MultitouchSource.swift ← MultitouchSupport dlopen, 손가락 프레임 콜백(값만 복사), 못 쓰면 기능만 꺼짐
+│   │   ├── SystemLevelOutput.swift ← 음량(CoreAudio)·내장 화면 밝기(DisplayServices dlopen) 읽기·쓰기
+│   │   ├── TrackpadEdgeController.swift ← 판정·출력 전용 serial queue, 커서 고정·진동·HUD, 깨어나면 다시 열기 (FLOW I27)
+│   │   └── TrackpadEdgeHUD.swift  ← 조절하는 동안 노치 아래에 뜨는 음량·밝기 막대
 │   ├── Launchers/                 ← 런처별 실행 로직
 │   │   ├── ChromeLauncher.swift   ← URL (Chrome --app + AX API 리사이즈)
 │   │   ├── ChromeObservationPolicy.swift ← Chrome 프로세스 후보 중 현재 프로세스 선택 (relaunch overlap, 순수 로직)
@@ -67,6 +72,7 @@ Sources/
 │       ├── SettingsAppearanceView.swift ← Appearance 탭 (Accent Color·Notch Style(Glass/Custom)·Notch Glow: 꾸미기만)
 │       ├── SizePresetGrid.swift ← 항목 설정의 크기 프리셋 썸네일 격자 (가로형 줄 / 세로형 줄 + Custom)
 │       ├── SettingsToolsView.swift ← Tools 탭 (Center Window·Quick Note·Cover Screens·Menu Bar)
+│       ├── SettingsTrackpadView.swift ← Trackpad 탭 (Edge Controls·Edges·Feel, 기본 꺼짐, 못 쓰는 Mac에서는 켜는 줄을 막음)
 │       ├── SettingsConfigTransfer.swift ← Settings config import/export/apply 로직
 │       ├── SettingsGuideSheet.swift ← 사용자 가이드 시트 (한/영 전환)
 │       ├── SettingsPasteJSONSheet.swift ← General More 메뉴 Paste JSON 시트
@@ -143,6 +149,11 @@ Sources/
 │   ├── DropPolicy.swift          ← Chap Drop 표시 선택·상한 정책
 │   ├── DownloadsShelfPolicy.swift ← 다운로드 후보(받는 중·숨김·폴더 제외)·최근 12개(4개 표시)·가장 새 시각·짧은 시각
 │   ├── ScreenshotShelfPolicy.swift ← 스크린샷 후보·최신순 정책, 설정창 경로 표시(~ 축약)·데스크톱 판정
+│   ├── TrackpadEdges/             ← 트랙패드 가장자리 순수 로직 (테스트 대상)
+│   │   ├── TrackpadEdgeSettings.swift ← 왼쪽·오른쪽 역할·속도·Touch Guard·피드백 (관용 디코딩, 기본 꺼짐)
+│   │   ├── TrackpadEdgeRecognizer.swift ← 가장자리에서 처음 닿아 곧바로 위아래로 미는 것만 받는 상태 기계
+│   │   ├── TrackpadEdgeLevel.swift ← 시작 값 기준 상대 조절·0~1 제한·10단계 진동 눈금
+│   │   └── TrackpadContactLayout.swift ← 비공개 손가락 배열(96바이트 칸)에서 id·상태·x·y만 읽기
 │   └── Log.swift                  ← os.Logger 통합 진입점
 Tests/ChapCoreTests/               ← 유닛 테스트
     ├── ModelTests.swift
@@ -199,7 +210,8 @@ Tests/ChapCoreTests/               ← 유닛 테스트
     ├── NotchGlowSettingTests.swift ← Notch Glow 설정 기본값·왕복, 한 번 빛나는 순간(시작·끝·다 됨·새 파일·창 맞춤·정각)·새 파일 판정·다음 정각·정각 허용 오차
     ├── NotchContrastPolicyTests.swift
     ├── StatusBarSymbolImageTests.swift
-    └── ShellRemovalMigrationTests.swift
+    ├── ShellRemovalMigrationTests.swift
+    └── TrackpadEdgeRecognizerTests.swift ← 가장자리 판정·값 계산·설정 디코딩·손가락 배열 읽기
 Scripts/                            ← 릴리스·공증·appcast 스크립트
 ├── release.sh                     ← 릴리스 진입점 (기본 read-only preflight, --publish 시 실제 배포)
 ├── build-release-pkg.sh           ← Developer ID 서명 universal archive → 기본 PKG + 수동 설치 DMG
@@ -298,6 +310,9 @@ Config 모델 필드:
   - coverScreensShortcut: String?  Cover Screens를 켜는 ⌥ 키. 누락 시 "L", ""는 끔
   - centerWindowShortcut: String?  Center Window ⌥ 키. 누락 시 "/", ""는 끔
   - coverScreensMessage: String?  가림막 시계 아래 문구. 한 줄·80자, 없으면 키를 쓰지 않는다
+  - trackpadEdges: TrackpadEdgeSettings  Settings → Trackpad. { activation(off|always|holdingOption, 기본 off. 예전 enabled true는 always로 읽음), leftEdge(off|volume|brightness, 기본 brightness),
+    rightEdge(기본 volume), speed(precise|standard|fast), touchGuard(light|standard|strong),
+    zone(upperHalf|full|lowerHalf, 기본 full: 시작할 수 있는 높이), hud, haptics }. 값 하나가 틀려도 그 값만 기본
   ※ 2.10.1까지의 lightsOutShortcut·notchLightsOutEnabled는 읽을 때 cover… 이름으로 옮기고,
     lightsOutUnlockKey는 버린다(걷는 법이 ⌥ 탭으로 고정)
   - notchWidgets: [NotchWidget]  노치 패널 6칸 위젯 배치 (screenshots | downloads | launchers(Sites|Finder 탭) |
@@ -333,14 +348,15 @@ Config 모델 필드:
 - URL/App AX 리사이즈 실패 시 권한 상태를 재확인하고, 권한이 빠진 경우 상태바 경고 + 1회 알림
 - Settings 저장: 선택 항목이 아닌 전체 sites 배열의 필수값·HTTP(S) URL·크기·preset·중복 검증
   - URL·Finder는 최대 4개, App은 최대 6개(노치 아이콘 격자: 4개까지 2열, 5~6개 3열 × 2줄). 추가 UI·저장·Import에서 동일하게 차단
-- Settings 툴바: macOS 설정 창 표준 툴바(NSToolbar, toolbarStyle .preference)에 Launchers·General·Appearance·Notch·Tools 아이콘과 이름만 둔다.
+- Settings 툴바: macOS 설정 창 표준 툴바(NSToolbar, toolbarStyle .preference)에 Launchers·General·Appearance·Notch·Trackpad·Tools 아이콘과 이름만 둔다.
   창 제목은 고른 탭 이름이다. User Guide·Q&A·More(가져오기·내보내기·Report Bug·Restart·Uninstall)는 General 아래 버전 옆에 있다.
-  Launchers만 210pt 사이드바(URL/App/Finder 검색·추가·재정렬)를 보이고, 오른쪽 상세도 다른 탭과 같은 grouped Form을 쓴다. General·Appearance·Notch·Tools는 560pt Form을
+  Launchers만 210pt 사이드바(URL/App/Finder 검색·추가·재정렬)를 보이고, 오른쪽 상세도 다른 탭과 같은 grouped Form을 쓴다. General·Appearance·Notch·Trackpad·Tools는 560pt Form을
   전체 폭 가운데에 둔다. 모든 launcher 필드는 live edit + debounce 자동 저장이고 별도 read-only/Editing 상태는 없다.
-  다섯 탭이 같은 줄 모양(SettingsRow: 제목·한 줄 설명 | 컨트롤)과 섹션 머리(SettingsSectionHeader: 아이콘·이름·한 줄 메모)를 쓴다.
+  여섯 탭이 같은 줄 모양(SettingsRow: 제목·한 줄 설명 | 컨트롤)과 섹션 머리(SettingsSectionHeader: 아이콘·이름·한 줄 메모)를 쓴다.
   Launchers는 실행 항목 편집, General은 App(로그인 실행·업데이트 확인)·Launching(Option 토글·가이드 창),
   Appearance는 꾸미기(Accent Color, Notch Style: Glass/Custom과 Glass appearance 또는 Custom 불투명도·색, Notch Glow: 스위치·색·Also Glow When 체크박스),
   Tools는 노치 없이도 쓰는 기능의 설정(Center Window ⌥키, Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구)과 Menu Bar(Wag With CPU·Menu Sections 체크박스)를 모아 둔다.
+  Trackpad는 Edge Controls(Off·Always·Hold ⌥ 세그먼트, 기본 Off. Hold ⌥는 ⌥를 누른 채 들어올 때만 시작하고, 시작한 뒤에는 떼도 이어짐), Edges(트랙패드 그림: 띠를 눌러 왼쪽·오른쪽 Off/Volume/Brightness, 띠 높이는 Area·폭은 Touch Guard를 따름, 아래 Area: Top Half·Full·Bottom Half. 내장 화면이 없으면 Brightness 없음), Feel(Speed·Touch Guard 세그먼트, Level Bar·Haptics 체크박스).
   Notch 탭의 Screenshot Folder 행(ScreenshotFolderRow, Dock 섹션 Slots·CPU & Memory 아래)은 시스템 스크린샷 폴더(`com.apple.screencapture location`, 없으면 ~/Desktop)를 읽기만 하고,
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
@@ -348,13 +364,13 @@ Config 모델 필드:
   Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU & Memory, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
   Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
   고른다. appearance 변경 시 메인 도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.
-  General·Appearance·Notch·Tools에서는 Launchers 사이드바를 만들지 않는다. General의 앱 아이콘을 클릭하면 About Chap을 연다
+  General·Appearance·Notch·Trackpad·Tools에서는 Launchers 사이드바를 만들지 않는다. General의 앱 아이콘을 클릭하면 About Chap을 연다
   (메뉴바에는 About Chap 항목이 없다).
 - Notch 파일 I/O: Chap Drop 참조 저장·빼기·목록/배지 count와 시스템 스크린샷 위치 스캔·썸네일 decode는
   utility queue에서 수행하며 UI 갱신·알림만 메인 큐로 복귀
 - Export: hidden menu와 노치 설정을 포함한 현재 Config 전체를 보존
 - Import: 현재 unsaved 변경이 있으면 교체 확인 후, 안전 정규화·전체 validation을 거쳐 Export에 포함된
-  Launchers·General·Appearance·Notch·Tools 설정을 모두 복원한다. 차단 이슈 시 파일/VM 무변경, fixes/warnings 표시
+  Launchers·General·Appearance·Notch·Trackpad·Tools 설정을 모두 복원한다. 차단 이슈 시 파일/VM 무변경, fixes/warnings 표시
   - 차단/실패 알림에 "Show Expected Format" 버튼: 필수 필드 설명 + 예제 JSON 표시 (Copy 가능)
   - 성공 시 일반 저장 경로를 사용해 Login Item 상태와 메뉴를 즉시 반영
 - Legacy displayName: unique name만 UUID 보강; connected UUID는 displayName 보강/갱신;
@@ -831,6 +847,11 @@ App 윈도우 감지 방식 (AXObserver):
    - Chrome 재사용은 Chap 내부 AppleScript로 실행해 Chap의 Google Chrome 제어 권한을 요청
    - Finder는 osascript 실행 시 시스템이 자동 다이얼로그 표시 (서명된 앱)
    - Developer ID 서명·공증 배포이며, 최초 사용 시 macOS 자동화 권한 요청에 응답
+
+3. 권한 없음: Trackpad Edge Controls
+   - 손가락 좌표(MultitouchSupport)·내장 화면 밝기(DisplayServices)는 비공개 프레임워크를 실행 중에만 dlopen. 없으면 기능만 꺼짐
+   - 음량은 CoreAudio, 커서 고정은 CGAssociateMouseAndMouseCursorPosition, 진동은 NSHapticFeedbackManager(모두 공개 API)
+   - 타이핑 직후 판정은 CGEventSource.secondsSinceLastEventType(키 입력 뒤 지난 시간)만, Hold ⌥는 CGEventSource.flagsState(수식키 상태)만 쓴다. 키를 읽지 않아 입력 모니터링 권한이 필요 없다
 
 
 ## 개발 브랜치 전략

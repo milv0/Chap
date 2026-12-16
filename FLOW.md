@@ -55,6 +55,7 @@
 | I24 | Drop 북마크의 볼륨 UUID가 현재 mount 목록에 없으면 참조를 숨기되 **삭제하지 않는다**. 다시 연결하면 재검사한다 | 외장 디스크를 뺐다는 이유만으로 Drop 항목을 영구 분실한다 |
 | I25 | App launch의 AX baseline 캡처는 serial preparation queue에서 하고, 각 baseline 뒤 main에서 open 요청을 제출한 다음 다음 요청으로 간다 | 메인 UI가 멈추거나 연속 실행 baseline 순서가 뒤섞인다 |
 | I26 | Center Window(⌥/)는 사용자가 누른 순간의 **맨 앞 앱 포커스 창 하나만** 옮긴다(I14의 예외는 이 기능뿐). 보통 창·Office 창만, 전체 화면·Dock으로 내린 창은 건드리지 않고, 크기는 화면보다 클 때만 줄인다(크기를 바꿀 수 없는 창은 자리만 옮긴다). AX는 전용 serial queue | 다른 창이 옮겨지거나, 응답 없는 앱이 메인 스레드를 막는다 |
+| I27 | Trackpad Edge Controls의 비공개 트랙패드 콜백은 **값만 복사해** `com.mingyupark.Chap.trackpad-edges` 직렬 큐로 넘긴다. 판정·음량·밝기 읽고 쓰기는 그 큐에서만, main에는 HUD·진동·커서 고정만. 비공개 프레임워크를 못 불러오면 기능만 꺼지고 앱은 그대로 | 콜백 스레드에서 상태를 건드려 경합이 나거나, 초당 100번 가까운 프레임이 메인 스레드를 막는다. macOS가 바뀌어 심볼이 없을 때 앱이 죽는다 |
 
 ---
 
@@ -680,6 +681,7 @@ Chap 종료 → 프로세스와 함께 창·어써션 사라짐 (최후 수단)
 | `ResizeLogger` 파일 쓰기 | 호출한 큐 그대로 | DEBUG 전용. `NSLock`으로 디렉터리/헤더/append 전체를 직렬화 |
 | `GuideWindow` show/dismiss | 내부에서 main으로 hop | 토큰으로 소유권 판별 |
 | Center Window AX (`WindowCenterer`) | serial `com.mingyupark.Chap.center-window` | 화면 값은 main에서 읽어 넘기고, 끝나면 노치 빛만 main으로 |
+| Trackpad Edge Controls (`TrackpadEdgeController`) | 콜백 스레드(비공개) → serial `com.mingyupark.Chap.trackpad-edges` | 콜백은 값 복사만. 판정·CoreAudio·DisplayServices는 큐에서, HUD·진동·커서 고정은 main. 깨어나면 장치를 다시 연다(I27) |
 | Cover Screens 창·키 모니터 (`CoverScreensController`) | main | 화면마다 창 1개, 로컬 keyDown 모니터 1개. 자체 IOKit 어써션을 들고 Keep Awake와 독립 |
 | 카운트다운 타이머 (`ChapTimerController`) | main | 돌 때만 `DispatchSourceTimer` `wallDeadline` 1개. wake·메뉴 열기 때 재확인. 끝나면 소리·HUD 후 메뉴·노치 배지 갱신 |
 | Keep Awake 만료 타이머 (`KeepAwakeController`) | main | 세션 활성 중에만 1개. `DispatchSourceTimer` `wallDeadline`이라 잠든 시간도 센다. wake 알림·메뉴 열기 때 벽시계로 재확인해 지난 세션을 즉시 정리하고, 잠든 사이 끝난 세션은 사운드·HUD 없이 끝낸다. 만료·해제 시 어써션 해제 후 메뉴 재구성 |

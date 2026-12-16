@@ -9,6 +9,7 @@ enum SettingsTab: String, Hashable, CaseIterable {
     case general
     case appearance
     case notch
+    case trackpad
     case tools
 
     var title: String {
@@ -17,6 +18,7 @@ enum SettingsTab: String, Hashable, CaseIterable {
         case .general: return "General"
         case .appearance: return "Appearance"
         case .notch: return "Notch"
+        case .trackpad: return "Trackpad"
         case .tools: return "Tools"
         }
     }
@@ -27,6 +29,7 @@ enum SettingsTab: String, Hashable, CaseIterable {
         case .general: return "gearshape"
         case .appearance: return "paintpalette"
         case .notch: return "macbook"
+        case .trackpad: return "rectangle.and.hand.point.up.left"
         case .tools: return "wand.and.stars"
         }
     }

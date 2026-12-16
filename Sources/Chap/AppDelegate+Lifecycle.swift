@@ -34,6 +34,7 @@ extension AppDelegate {
         buildMenu()
         configureGlobalHotKeys()
         refreshNotchLauncher()
+        refreshTrackpadEdges()
         // 노치 Keep Awake 위젯이 Keep Awake 세션을 켜고 끈다 (메뉴와 같은 세션).
         focusObservers = [
             NotificationCenter.default.addObserver(
@@ -113,6 +114,7 @@ extension AppDelegate {
         NotificationCenter.default.post(name: NotchQuickNoteView.flushRequest, object: nil)
         NotchQuickNoteView.drainPendingSaves()
         globalHotKeyManager.stop()
+        trackpadEdges.stop()
         pendingScreenRefresh?.cancel()
         pendingScreenRefresh = nil
         if let screenParametersObserver {
@@ -219,6 +221,7 @@ extension AppDelegate {
             let previousNotchPanelColorHex = self.config.notchPanelColorHex
             let previousNotchWidgets = self.config.notchWidgets
             let previousNotchSystemBar = self.config.notchSystemBar
+            let previousTrackpadEdges = self.config.trackpadEdges
             let previousNotchMirrorEnabled = self.config.notchMirrorEnabled
             let previousNotchQuickNoteEnabled = self.config.notchQuickNoteEnabled
             let previousNotchCoverScreensEnabled = self.config.notchCoverScreensEnabled
@@ -292,6 +295,7 @@ extension AppDelegate {
                 if menuChanged { self.buildMenu() }
                 if hotKeysChanged { self.configureGlobalHotKeys() }
                 if notchChanged { self.refreshNotchLauncher() }
+                if previousTrackpadEdges != newConfig.trackpadEdges { self.refreshTrackpadEdges() }
             }
             return true
         }
@@ -548,5 +552,13 @@ extension AppDelegate {
                 "Login item \(enabled ? "register" : "unregister", privacy: .public) failed: \(error.localizedDescription, privacy: .public)"
             )
         }
+    }
+}
+
+extension AppDelegate {
+    /// Settings → Trackpad 설정에 맞춰 가장자리 읽기를 켜거나 끈다. 테스트에서는 트랙패드를 열지 않는다.
+    func refreshTrackpadEdges() {
+        guard !isRunningTests else { return }
+        trackpadEdges.apply(config.trackpadEdges)
     }
 }

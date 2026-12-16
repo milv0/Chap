@@ -531,6 +531,8 @@ public struct Config: Codable {
     public var notchWidgets: [NotchWidget]
     /// 도커 맨 아래 얇은 한 줄에 CPU·메모리 사용률을 보여 줄지(Settings → Notch → CPU & Memory). 누락 시 true.
     public var notchSystemBar: Bool
+    /// 트랙패드 가장자리로 음량·밝기 조절(Settings → Trackpad). 누락 시 꺼짐.
+    public var trackpadEdges: TrackpadEdgeSettings = .default
     /// 어깨 아이콘으로 접어 둔 위젯(Screenshots·Downloads). 노치에서 접고 펴며, 이 Mac의
     /// 표시 선택이라 설정창 저장·가져오기가 바꾸지 않는다. `NotchShoulderPolicy.normalized`로 정리한다.
     /// 처음에는 두 선반 모두 접힌 채 시작한다(`defaultCollapsedWidgets`).
@@ -586,6 +588,7 @@ public struct Config: Codable {
         case notchCoverScreensEnabled, coverScreensShortcut, coverScreensMessage
         case centerWindowShortcut
         case notchGlowEnabled, notchGlowPalette, notchGlowArrivals, notchGlowSnaps, notchGlowHourly
+        case trackpadEdges
         case sites
     }
 
@@ -619,6 +622,7 @@ public struct Config: Codable {
         coverScreensMessage: String? = nil,
         notchWidgets: [NotchWidget] = NotchWidget.defaultSlots,
         notchSystemBar: Bool = true,
+        trackpadEdges: TrackpadEdgeSettings = .default,
         sites: [Site]
     ) {
         self.showGuideWindow = showGuideWindow
@@ -647,6 +651,7 @@ public struct Config: Codable {
         self.coverScreensMessage = CoverScreensPolicy.cleanedMessage(coverScreensMessage)
         self.notchWidgets = NotchWidget.normalizedSlots(notchWidgets)
         self.notchSystemBar = notchSystemBar
+        self.trackpadEdges = trackpadEdges
         self.sites = sites
     }
 
@@ -759,6 +764,10 @@ public struct Config: Codable {
         }
         notchSystemBar =
             (try? container.decodeIfPresent(Bool.self, forKey: .notchSystemBar)) ?? true
+        // 객체 안의 값 하나가 틀려도 그 값만 기본으로 읽는다(TrackpadEdgeSettings의 관용 디코딩).
+        trackpadEdges =
+            (try? container.decodeIfPresent(TrackpadEdgeSettings.self, forKey: .trackpadEdges))
+            .flatMap { $0 } ?? .default
         // 접힌 위젯: 알 수 없는 값·접을 수 없는 위젯·중복은 버린다 (관용 디코딩).
         notchCollapsedWidgets = NotchShoulderPolicy.normalized(
             ((try? container.decodeIfPresent([String].self, forKey: .notchCollapsedWidgets))
@@ -791,6 +800,7 @@ public struct Config: Codable {
         try container.encode(notchPanelColorHex, forKey: .notchPanelColorHex)
         try container.encode(notchWidgets.map(\.rawValue), forKey: .notchWidgets)
         try container.encode(notchSystemBar, forKey: .notchSystemBar)
+        try container.encode(trackpadEdges, forKey: .trackpadEdges)
         try container.encode(notchMirrorEnabled, forKey: .notchMirrorEnabled)
         try container.encode(notchQuickNoteEnabled, forKey: .notchQuickNoteEnabled)
         try container.encode(notchCoverScreensEnabled, forKey: .notchCoverScreensEnabled)

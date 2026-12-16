@@ -23,6 +23,7 @@
 - **Downloads Shelf** — See your newest downloads in a notch slot (four at a glance, scroll for up to twelve) with their names and age (rest on a cut-off name to see it in full); click to open, drag out, or right-click to share or show in Finder
 - **Screenshot Shelf** — Place recent screenshots in a notch slot (four at a glance, scroll for up to twelve) without moving or duplicating the originals; click the Screenshots or Downloads title to open that folder in a centered Standard-size Finder window. Collapse either shelf to a small white icon on the left of the notch's black strip when you don't want to see the files; the dock narrows to fit. A folded shelf opens by itself when you open the notch within 10 minutes of a new screenshot or download, without changing your setting. Settings → Notch → Screenshot Folder shows which folder the shelf reads; **Change…** opens the macOS Screenshot app, where Options → Other Location… lets you pick or create a folder (Chap only reads that setting, never writes it). If screenshots land on the Desktop, other images there join the shelf too, so a folder of their own works best
 - **Menubar Resident** — Always accessible from the status bar, including notchless Macs
+- **Trackpad Edge Controls** — Off until you choose Always or Hold ⌥ in Settings → Trackpad: slide onto the left or right edge of the built-in trackpad, then up or down, to change brightness or volume. No permission needed; Chap reads finger positions only. It relies on an unpublished macOS interface, so it turns itself off on a Mac where that isn't available
 - **3 Launch Types** — URL (Chrome --app), macOS App, Finder folder
 - **Multi-Monitor** — UUID-based display selection, with Auto using the cursor screen
 - **Auto-Center** — Windows always open centered on the target display
@@ -127,6 +128,10 @@ Stored at `~/.chap.json`:
   "notchGlowSnaps": true,
   "notchGlowHourly": false,
   "notchCollapsedWidgets": ["screenshots", "downloads"],
+  "trackpadEdges": {
+    "activation": "off", "leftEdge": "brightness", "rightEdge": "volume",
+    "speed": "standard", "touchGuard": "standard", "zone": "full", "hud": true, "haptics": true
+  },
   "sites": [
     {
       "name": "GitHub",
