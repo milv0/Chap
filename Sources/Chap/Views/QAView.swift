@@ -114,7 +114,7 @@ struct QAView: View {
                 ),
                 (
                     "다른 컴퓨터로 설정을 옮기려면?",
-                    "Settings → General 아래 More → Export…로 Launchers·General·Appearance·Notch·Tools 설정을 JSON 파일에 저장하고, 다른 컴퓨터에서 Import하면 됩니다. JSON 파일을 설정 창에 드래그앤드랍해도 됩니다. 저장하지 않은 변경이 있으면 덮어쓰기 전에 확인합니다."
+                    "Settings → General 아래 More → Export…로 Launchers·General·Appearance·Notch·Trackpad·Tools 설정을 JSON 파일에 저장하고, 다른 컴퓨터에서 Import하면 됩니다. JSON 파일을 설정 창에 드래그앤드랍해도 됩니다. 저장하지 않은 변경이 있으면 덮어쓰기 전에 확인합니다."
                 ),
             ]
         ),
@@ -169,6 +169,23 @@ struct QAView: View {
                 (
                     "앱이 갑자기 단축키에 반응을 안 해요.",
                     "Chap을 재시작해 단축키를 다시 등록하세요. 계속 안 되면 다른 앱이 같은 Option 조합을 먼저 등록했는지 확인해주세요."
+                ),
+            ]
+        ),
+        (
+            "트랙패드",
+            [
+                (
+                    "트랙패드 가장자리로 음량·밝기를 바꾸려면?",
+                    "Settings → Trackpad의 Edge Controls에서 Always를 고르세요(처음에는 Off입니다). Hold ⌥를 고르면 ⌥ Option을 누른 채 들어올 때만 동작해서 실수로 바뀔 일이 거의 없습니다. 손가락을 트랙패드 밖(노트북 몸체)에서 왼쪽이나 오른쪽 가장자리로 밀어 넣은 뒤 바로 위아래로 움직이면 됩니다. 기본은 왼쪽이 밝기, 오른쪽이 음량이고, 위로 올리면 커지고 내리면 작아집니다. 조절하는 동안 커서는 멈추고 노치 아래에 막대가 뜹니다."
+                ),
+                (
+                    "타이핑하다 손바닥이 닿으면요?",
+                    "트랙패드 안쪽에서 시작한 터치, 두 손가락 터치, 키를 막 누른 직후의 터치는 무시합니다. 그래도 잘못 움직이면 Touch Guard를 Strong으로 바꾸거나(가장자리에 더 가깝게 닿아야 하고 타이핑 뒤 더 오래 기다립니다), Edge Controls를 Hold ⌥로 바꾸세요."
+                ),
+                (
+                    "권한이 필요한가요?",
+                    "아니요. Chap은 손가락 위치만 읽고 아무것도 저장하지 않으며, 키보드는 마지막으로 누른 뒤 지난 시간만 봅니다. 트랙패드를 읽는 방법은 Apple이 공개하지 않은 것이라 macOS가 바뀌면 쓸 수 없게 될 수 있습니다. 그때는 Settings → Trackpad에 이 Mac에서 쓸 수 없다고 나오고 나머지 기능은 그대로입니다."
                 ),
             ]
         ),
@@ -391,7 +408,7 @@ struct QAView: View {
                 ),
                 (
                     "How do I transfer settings to another computer?",
-                    "Use Settings → General → More → Export… to save your Launchers, General, Appearance, Notch, and Tools settings as JSON, then Import it on the other computer. You can also drag and drop a .json file onto Settings. Chap asks before replacing unsaved changes."
+                    "Use Settings → General → More → Export… to save your Launchers, General, Appearance, Notch, Trackpad, and Tools settings as JSON, then Import it on the other computer. You can also drag and drop a .json file onto Settings. Chap asks before replacing unsaved changes."
                 ),
             ]
         ),
@@ -446,6 +463,23 @@ struct QAView: View {
                 (
                     "The app suddenly stopped responding to shortcuts.",
                     "Restart Chap to register its shortcuts again. If the issue continues, check whether another app registered the same Option combination first."
+                ),
+            ]
+        ),
+        (
+            "Trackpad",
+            [
+                (
+                    "How do I change volume or brightness from the trackpad edge?",
+                    "In Settings → Trackpad, set Edge Controls to Always (it starts Off). Choose Hold ⌥ instead and it works only while you hold ⌥ Option as you slide in, so it almost never changes by accident. Slide a finger from the laptop body onto the left or right edge of the trackpad, then move straight up or down. By default the left edge is brightness and the right is volume; up raises, down lowers. The pointer holds still while you slide, and a level bar shows under the notch."
+                ),
+                (
+                    "What if my palm brushes it while typing?",
+                    "Touches that start in the middle, two-finger touches, and touches right after a key press are ignored. If it still moves by mistake, set Touch Guard to Strong (the touch has to land closer to the edge, and Chap waits longer after typing), or set Edge Controls to Hold ⌥."
+                ),
+                (
+                    "Does it need a permission?",
+                    "No. Chap reads finger positions only and keeps nothing; for the keyboard it only checks how long ago a key was pressed. Apple doesn't publish a way to read the trackpad, so a future macOS may stop it working. If that happens, Settings → Trackpad says it isn't available on this Mac and everything else keeps working."
                 ),
             ]
         ),

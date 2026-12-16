@@ -31,6 +31,7 @@ public struct SettingsPayload {
     public var coverScreensMessage: String? { config.coverScreensMessage }
     public var notchWidgets: [NotchWidget] { config.notchWidgets }
     public var notchSystemBar: Bool { config.notchSystemBar }
+    public var trackpadEdges: TrackpadEdgeSettings { config.trackpadEdges }
 }
 
 public final class SettingsViewModel: ObservableObject {
@@ -59,6 +60,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var coverScreensMessage: String?
     @Published public var notchWidgets: [NotchWidget]
     @Published public var notchSystemBar: Bool
+    @Published public var trackpadEdges: TrackpadEdgeSettings
     @Published public var originalSites: [Site]
     @Published public var originalGuide: Bool
     @Published public var originalLogin: Bool
@@ -72,6 +74,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalNotchPanelColorHex: String
     @Published public var originalNotchWidgets: [NotchWidget]
     @Published public var originalNotchSystemBar: Bool
+    @Published public var originalTrackpadEdges: TrackpadEdgeSettings
     @Published public var originalNotchMirrorEnabled: Bool
     @Published public var originalNotchQuickNoteEnabled: Bool
     @Published public var originalNotchCoverScreensEnabled: Bool
@@ -103,6 +106,7 @@ public final class SettingsViewModel: ObservableObject {
             || notchPanelColorHex != originalNotchPanelColorHex
             || notchWidgets != originalNotchWidgets
             || notchSystemBar != originalNotchSystemBar
+            || trackpadEdges != originalTrackpadEdges
             || notchMirrorEnabled != originalNotchMirrorEnabled
             || notchQuickNoteEnabled != originalNotchQuickNoteEnabled
             || notchCoverScreensEnabled != originalNotchCoverScreensEnabled
@@ -144,6 +148,7 @@ public final class SettingsViewModel: ObservableObject {
         coverScreensMessage = config.coverScreensMessage
         notchWidgets = config.notchWidgets
         notchSystemBar = config.notchSystemBar
+        trackpadEdges = config.trackpadEdges
         markSaved()
         DispatchQueue.main.async { [weak self] in self?.isApplyingImportedConfig = false }
     }
@@ -168,6 +173,7 @@ public final class SettingsViewModel: ObservableObject {
         originalNotchPanelColorHex = notchPanelColorHex
         originalNotchWidgets = notchWidgets
         originalNotchSystemBar = notchSystemBar
+        originalTrackpadEdges = trackpadEdges
         originalNotchMirrorEnabled = notchMirrorEnabled
         originalNotchQuickNoteEnabled = notchQuickNoteEnabled
         originalNotchCoverScreensEnabled = notchCoverScreensEnabled
@@ -236,6 +242,7 @@ public final class SettingsViewModel: ObservableObject {
             coverScreensMessage: coverScreensMessage,
             notchWidgets: notchWidgets,
             notchSystemBar: notchSystemBar,
+            trackpadEdges: trackpadEdges,
             sites: sites)
     }
 
@@ -275,6 +282,7 @@ public final class SettingsViewModel: ObservableObject {
             coverScreensMessage: config.coverScreensMessage,
             notchWidgets: config.notchWidgets,
             notchSystemBar: config.notchSystemBar,
+            trackpadEdges: config.trackpadEdges,
             saveDebouncer: saveDebouncer)
     }
 
@@ -303,6 +311,7 @@ public final class SettingsViewModel: ObservableObject {
         coverScreensMessage: String? = nil,
         notchWidgets: [NotchWidget] = NotchWidget.defaultSlots,
         notchSystemBar: Bool = true,
+        trackpadEdges: TrackpadEdgeSettings = .default,
         saveDebouncer: SaveDebouncer = SaveDebouncer()
     ) {
         self.sites = sites
@@ -332,6 +341,8 @@ public final class SettingsViewModel: ObservableObject {
         self.notchWidgets = placed
         self.notchSystemBar = notchSystemBar
         self.originalNotchSystemBar = notchSystemBar
+        self.trackpadEdges = trackpadEdges
+        self.originalTrackpadEdges = trackpadEdges
         self.originalSites = sites
         self.originalGuide = showGuideWindow
         self.originalLogin = launchAtLogin

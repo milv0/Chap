@@ -10,6 +10,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
     weak var timerMenuItem: NSMenuItem?
     var focusObservers: [NSObjectProtocol] = []
     let notchLauncher = NotchLauncherController()
+    /// Settings → Trackpad 가장자리 음량·밝기. 기본은 꺼짐.
+    let trackpadEdges = TrackpadEdgeController()
     /// 메뉴 막대 물범이 CPU에 따라 꼬리를 흔드는 애니메이션(설정에서 켠 경우만 돈다).
     let sealAnimator = StatusSealAnimator()
     var screenParametersObserver: NSObjectProtocol?

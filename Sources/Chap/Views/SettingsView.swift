@@ -158,6 +158,8 @@ struct SettingsView: View {
                 AppearanceSettingsView(vm: vm, onSave: saveGlobals)
             case .notch:
                 NotchSettingsView(vm: vm, onSave: saveGlobals)
+            case .trackpad:
+                TrackpadSettingsView(vm: vm, onSave: saveGlobals)
             case .tools:
                 ToolsSettingsView(vm: vm, onSave: saveGlobals)
             }

@@ -4,7 +4,7 @@
 
 > *chap* (n., British) — a friend, a good fellow · *chap* — the snap of a window landing in place. See [BRAND.md](BRAND.md) for Chap's identity and voice.
 
-![Version](https://img.shields.io/badge/version-2.31.0-orange)
+![Version](https://img.shields.io/badge/version-2.32.0-orange)
 ![macOS](https://img.shields.io/badge/macOS-14.0+-blue)
 ![Swift](https://img.shields.io/badge/Swift-5.9+-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -23,6 +23,7 @@
 - **Downloads Shelf** — See your newest downloads in a notch slot (four at a glance, scroll for up to twelve) with their names and age (rest on a cut-off name to see it in full); click to open, drag out, or right-click to share or show in Finder
 - **Screenshot Shelf** — Place recent screenshots in a notch slot (four at a glance, scroll for up to twelve) without moving or duplicating the originals; click the Screenshots or Downloads title to open that folder in a centered Standard-size Finder window. Collapse either shelf to a small white icon on the left of the notch's black strip when you don't want to see the files; the dock narrows to fit. A folded shelf opens by itself when you open the notch within 10 minutes of a new screenshot or download, without changing your setting. Settings → Notch → Screenshot Folder shows which folder the shelf reads; **Change…** opens the macOS Screenshot app, where Options → Other Location… lets you pick or create a folder (Chap only reads that setting, never writes it). If screenshots land on the Desktop, other images there join the shelf too, so a folder of their own works best
 - **Menubar Resident** — Always accessible from the status bar, including notchless Macs
+- **Trackpad Edge Controls** — Off until you choose Always or Hold ⌥ in Settings → Trackpad: slide onto the left or right edge of the built-in trackpad, then up or down, to change brightness or volume. No permission needed; Chap reads finger positions only. It relies on an unpublished macOS interface, so it turns itself off on a Mac where that isn't available
 - **3 Launch Types** — URL (Chrome --app), macOS App, Finder folder
 - **Multi-Monitor** — UUID-based display selection, with Auto using the cursor screen
 - **Auto-Center** — Windows always open centered on the target display
@@ -127,6 +128,10 @@ Stored at `~/.chap.json`:
   "notchGlowSnaps": true,
   "notchGlowHourly": false,
   "notchCollapsedWidgets": ["screenshots", "downloads"],
+  "trackpadEdges": {
+    "activation": "off", "leftEdge": "brightness", "rightEdge": "volume",
+    "speed": "standard", "touchGuard": "standard", "zone": "full", "hud": true, "haptics": true
+  },
   "sites": [
     {
       "name": "GitHub",
@@ -211,11 +216,11 @@ Daily development stays on `dev`: commit and push only that branch. The local re
 
 ```bash
 # Read-only preflight: validates release prerequisites and prints the plan.
-Scripts/release.sh 2.31.0
+Scripts/release.sh 2.32.0
 
 # Production release: version bump, validation, dev → main promotion, tag,
 # signed/notarized PKG + DMG, GitHub Release upload, and Pages verification.
-Scripts/release.sh 2.31.0 --publish
+Scripts/release.sh 2.32.0 --publish
 ```
 
 `--publish` must start from a clean `dev` branch that matches `origin/dev`. It uses only local signing identities and the `ChapNotary` keychain profile; credentials are never stored in the repository. The release command is intentionally manual because it changes protected release surfaces.

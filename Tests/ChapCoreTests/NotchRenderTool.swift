@@ -333,8 +333,10 @@ struct NotchRenderTool {
             try png.write(to: directory.appendingPathComponent("\(name).png"))
         }
         // 최소 Settings 창 전체를 탭별로 그리고 Launchers는 Dark도 확인한다.
+        TrackpadSettingsView.previewForcesAvailability = true
         SettingsView.previewSelectedIndex = config.sites.isEmpty ? nil : 0
         defer {
+            TrackpadSettingsView.previewForcesAvailability = false
             SettingsView.previewSelectedIndex = nil
             SettingsView.previewTab = nil
         }
@@ -344,6 +346,7 @@ struct NotchRenderTool {
             ("settings-full-general", "general", .light),
             ("settings-full-appearance", "appearance", .light),
             ("settings-full-notch", "notch", .light),
+            ("settings-full-trackpad", "trackpad", .light),
             ("settings-full-tools", "tools", .light),
         ]
         for (name, tab, scheme) in fullCases {
