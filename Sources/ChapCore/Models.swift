@@ -529,7 +529,7 @@ public struct Config: Codable {
     /// 가림막 시계 아래에 보이는 사용자 문구. nil이면 없음. `CoverScreensPolicy.cleanedMessage`로 정리한다.
     public var coverScreensMessage: String?
     public var notchWidgets: [NotchWidget]
-    /// 도커 맨 아래 얇은 한 줄에 CPU·메모리 사용률을 보여 줄지(Settings → Notch → CPU & Memory). 누락 시 true.
+    /// 도커 맨 아래 얇은 한 줄에 CPU·메모리·저장 공간을 보여 줄지(Settings → Notch → CPU, Memory & Storage). 누락 시 true.
     public var notchSystemBar: Bool
     /// 트랙패드 가장자리로 음량·밝기 조절(Settings → Trackpad). 누락 시 꺼짐.
     public var trackpadEdges: TrackpadEdgeSettings = .default

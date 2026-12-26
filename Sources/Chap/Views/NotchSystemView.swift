@@ -42,17 +42,35 @@ enum SystemUsageSampler {
         return SystemUsagePolicy.usedMemoryBytes(pages, pageSize: UInt64(pageSize))
     }
 
+    /// 시동 디스크의 남은 공간과 전체 용량(바이트). 공개 API, 권한 없음. 메인 스레드 밖에서 부른다.
+    static func storage() -> (available: UInt64, total: UInt64)? {
+        let keys: Set<URLResourceKey> = [
+            .volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey,
+        ]
+        guard let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: keys),
+            let available = values.volumeAvailableCapacityForImportantUsage,
+            let total = values.volumeTotalCapacity, total > 0, available >= 0
+        else { return nil }
+        return (UInt64(available), UInt64(total))
+    }
+
     static var totalMemoryBytes: UInt64 { ProcessInfo.processInfo.physicalMemory }
     static var coreCount: Int { ProcessInfo.processInfo.activeProcessorCount }
 }
 
 /// 도커가 열려 있는 동안만 2초마다 잰다. 닫히면(뷰가 사라지거나 `willHidePanel`) 멈춰 평소에는 아무 일도 하지 않는다.
 /// CPU는 두 측정 사이의 차이라 처음 열 때 0.6초 뒤에 첫 값이 나온다. 메모리는 바로 보인다.
+/// 저장 공간은 열 때와 30초마다 utility 큐에서 읽는다(볼륨 조회는 Mach 호출보다 느리다).
 @MainActor
 final class SystemUsageModel: ObservableObject {
     @Published private(set) var cpu: Double?
     @Published private(set) var memoryUsed: UInt64?
     let memoryTotal = SystemUsageSampler.totalMemoryBytes
+    @Published private(set) var storage: (available: UInt64, total: UInt64)?
+
+    private static let storageQueue = DispatchQueue(
+        label: "com.mingyupark.Chap.storage-usage", qos: .utility)
+    private var lastStorageSample: Date?
 
     private var previousTicks: SystemUsagePolicy.CPUTicks?
     private var timer: Timer?
@@ -65,6 +83,7 @@ final class SystemUsageModel: ObservableObject {
         guard timer == nil else { return }
         previousTicks = SystemUsageSampler.cpuTicks()
         memoryUsed = SystemUsageSampler.usedMemoryBytes()
+        sampleStorage()
         let first = Timer(timeInterval: SystemUsagePolicy.firstSampleDelay, repeats: false) {
             [weak self] _ in
             MainActor.assumeIsolated {
@@ -81,6 +100,7 @@ final class SystemUsageModel: ObservableObject {
         timer?.invalidate()
         timer = nil
         previousTicks = nil
+        lastStorageSample = nil
     }
 
     private func scheduleRepeating() {
@@ -104,6 +124,25 @@ final class SystemUsageModel: ObservableObject {
             previousTicks = ticks
         }
         if let used = SystemUsageSampler.usedMemoryBytes() { memoryUsed = used }
+        if let lastStorageSample,
+            Date().timeIntervalSince(lastStorageSample) < SystemUsagePolicy.storageInterval
+        {
+            return
+        }
+        sampleStorage()
+    }
+
+    private func sampleStorage() {
+        lastStorageSample = Date()
+        Self.storageQueue.async { [weak self] in
+            let storage = SystemUsageSampler.storage()
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self, self.timer != nil, let storage else { return }
+                    self.storage = storage
+                }
+            }
+        }
     }
 }
 
@@ -129,21 +168,24 @@ private struct SystemUsageBar: View {
 
 // MARK: - Bottom line
 
-/// 도커 맨 아래 얇은 한 줄: CPU·메모리를 `CPU 23% ▬  Memory 61% ▬  11 cores · 9.8 of 16 GB`로 보여 준다.
+/// 도커 맨 아래 얇은 한 줄: `CPU 23% ▬  Memory 61% ▬  Storage 72% ▬  9.8 of 16 GB · 312 GB free`.
 /// 도커가 열려 있는 동안만 2초마다 잰다. 권한 없음, 기록 없음.
 struct NotchSystemBar: View {
     let palette: NotchWidgetPalette
 
     /// 렌더 도구만 쓰는 고정 값(CPU 비율, 쓰는 바이트, 전체 바이트). 실제 앱에서는 nil이다.
     static var previewSample: (cpu: Double, used: UInt64, total: UInt64)?
+    /// 렌더 도구만 쓰는 저장 공간 값(남은 바이트, 전체 바이트).
+    static var previewStorage: (available: UInt64, total: UInt64)?
 
     /// 줄 높이(구분선 아래). 10pt 글자 한 줄만 담아 칸 아래 주석처럼 읽힌다.
     static let lineHeight: CGFloat = 12
     /// 구분선과 줄 사이, 줄과 도커 아래 끝 사이 간격. 같은 값이라 줄이 두 선 사이 가운데에 온다.
     /// 도커는 이 줄이 있을 때 아래 여백을 이 값으로 줄인다(`NotchLauncherPanelView.contentBody`).
     static let inset: CGFloat = 6
-    /// 막대 하나의 폭. 퍼센트 숫자와 함께 한눈에 읽히는 최소 길이.
-    static let meterWidth: CGFloat = 64
+    /// 막대 하나의 폭. 퍼센트 숫자와 함께 한눈에 읽히는 최소 길이. 도커가 좁으면 짧은 막대로 줄인다.
+    static let meterWidth: CGFloat = 56
+    static let compactMeterWidth: CGFloat = 32
 
     @StateObject private var model = SystemUsageModel()
 
@@ -155,26 +197,31 @@ struct NotchSystemBar: View {
     private var memory: Double? {
         memoryUsed.map { SystemUsagePolicy.memoryUsage(usedBytes: $0, totalBytes: memoryTotal) }
     }
+    private var storageValues: (available: UInt64, total: UInt64)? {
+        Self.previewStorage ?? model.storage
+    }
+    private var storage: Double? {
+        storageValues.map {
+            SystemUsagePolicy.storageUsage(availableBytes: $0.available, totalBytes: $0.total)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.inset) {
             Rectangle()
                 .fill(palette.subtleSurface)
                 .frame(height: 1)
-            HStack(spacing: 14) {
-                Image(systemName: "cpu")
-                    .font(DS.notchMeta)
-                    .foregroundColor(palette.icon)
-                    .accessibilityHidden(true)
-                meter(title: "CPU", value: cpu)
-                meter(title: "Memory", value: memory)
-                Spacer(minLength: 8)
-                Text(detail)
-                    .font(DS.notchMeta)
-                    .monospacedDigit()
-                    .foregroundColor(palette.secondary)
-                    .lineLimit(1)
+            // 도커 폭이 칸 수에 따라 바뀌므로 들어가는 가장 긴 모양을 고른다:
+            // 막대 셋 + 메모리·남은 공간 글자 → 막대 셋 → 짧은 막대 셋 → 숫자만.
+            ViewThatFits(in: .horizontal) {
+                line(meterWidth: Self.meterWidth, showsDetail: true)
+                line(meterWidth: Self.meterWidth, showsDetail: false)
+                line(meterWidth: Self.compactMeterWidth, showsDetail: false)
+                percentsOnly
             }
+            // 이 줄은 도커 폭을 정하지 않는다(칸 수에 맞춰 좁아지는 도커를 넓히지 않게). 이상 폭을 0으로 알리고
+            // 주어진 폭 안에서 위 네 모양 중 들어가는 것을 고른다.
+            .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             .frame(height: Self.lineHeight)
             .padding(.horizontal, 6)
         }
@@ -187,15 +234,69 @@ struct NotchSystemBar: View {
         }
     }
 
-    private var detail: String {
-        let cores = "\(SystemUsageSampler.coreCount) cores"
-        guard let memoryUsed else { return cores }
-        return
-            "\(cores) · "
-            + SystemUsagePolicy.memoryDetailLabel(usedBytes: memoryUsed, totalBytes: memoryTotal)
+    private func line(meterWidth: CGFloat, showsDetail: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "cpu")
+                .font(DS.notchMeta)
+                .foregroundColor(palette.icon)
+                .accessibilityHidden(true)
+            meter(title: "CPU", value: cpu, width: meterWidth)
+            meter(title: "Memory", value: memory, width: meterWidth)
+            meter(title: "Storage", value: storage, width: meterWidth)
+            Spacer(minLength: 8)
+            if showsDetail, !detail.isEmpty {
+                Text(detail)
+                    .font(DS.notchMeta)
+                    .monospacedDigit()
+                    .foregroundColor(palette.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
     }
 
-    private func meter(title: String, value: Double?) -> some View {
+    /// 아주 좁은 도커(칸이 없을 때): 막대 없이 숫자만.
+    private var percentsOnly: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "cpu")
+                .font(DS.notchMeta)
+                .foregroundColor(palette.icon)
+                .accessibilityHidden(true)
+            ForEach(
+                [("CPU", cpu), ("Memory", memory), ("Storage", storage)], id: \.0
+            ) { title, value in
+                HStack(spacing: 4) {
+                    Text(title).foregroundColor(palette.secondary)
+                    Text(SystemUsagePolicy.percentLabel(value))
+                        .fontWeight(.semibold)
+                        .monospacedDigit()
+                        .foregroundColor(
+                            (value ?? 0) > SystemUsagePolicy.highUsage ? .orange : palette.primary)
+                }
+                .font(DS.notchMeta)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(title)
+                .accessibilityValue(SystemUsagePolicy.percentLabel(value))
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// "9.8 of 16 GB · 312 GB free". 아직 모르는 값은 뺀다.
+    private var detail: String {
+        var parts: [String] = []
+        if let memoryUsed {
+            parts.append(
+                SystemUsagePolicy.memoryDetailLabel(usedBytes: memoryUsed, totalBytes: memoryTotal))
+        }
+        if let storageValues {
+            parts.append(
+                SystemUsagePolicy.storageDetailLabel(availableBytes: storageValues.available))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private func meter(title: String, value: Double?, width: CGFloat) -> some View {
         HStack(spacing: 6) {
             Text(title)
                 .font(DS.notchMeta)
@@ -205,7 +306,7 @@ struct NotchSystemBar: View {
                 .monospacedDigit()
                 .foregroundColor(palette.primary)
             SystemUsageBar(value: value ?? 0, palette: palette)
-                .frame(width: Self.meterWidth)
+                .frame(width: width)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)

@@ -120,3 +120,32 @@ struct StatusSealPolicyTests {
         #expect(Set(ChapMascot.menuBarOutline.map { [$0.x, $0.y] }) == rest)
     }
 }
+
+@Suite("Storage usage")
+struct StorageUsagePolicyTests {
+    @Test("storage usage is the used share of the startup disk")
+    func usageIsUsedShare() {
+        let usage = SystemUsagePolicy.storageUsage(
+            availableBytes: 125_000_000_000, totalBytes: 500_000_000_000)
+
+        #expect(usage == 0.75)
+    }
+
+    @Test("more free space than the disk size reads as empty, and a zero-size disk as zero")
+    func oddSizesStayInRange() {
+        #expect(SystemUsagePolicy.storageUsage(availableBytes: 600, totalBytes: 500) == 0)
+        #expect(SystemUsagePolicy.storageUsage(availableBytes: 0, totalBytes: 0) == 0)
+    }
+
+    @Test(
+        "free space reads like Finder, in 1000s",
+        arguments: [
+            (UInt64(312_400_000_000), "312 GB free"),
+            (UInt64(31_040_000_000), "31.0 GB free"),
+            (UInt64(1_260_000_000_000), "1.3 TB free"),
+            (UInt64(0), "0.0 GB free"),
+        ])
+    func freeSpaceLabel(bytes: UInt64, label: String) {
+        #expect(SystemUsagePolicy.storageDetailLabel(availableBytes: bytes) == label)
+    }
+}
