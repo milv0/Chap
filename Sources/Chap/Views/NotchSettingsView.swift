@@ -88,7 +88,7 @@ struct NotchSettingsView: View {
 }
 
 extension NotchSettingsView {
-    /// 도커에 무엇이 보이는지: 실제 노치 순서와 같은 6칸 rail, CPU·메모리 한 줄, Screenshots 칸이 읽는 폴더.
+    /// 도커에 무엇이 보이는지: 실제 노치 순서와 같은 6칸 rail, CPU·메모리·저장 공간 한 줄, Screenshots 칸이 읽는 폴더.
     fileprivate var dockSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
@@ -129,12 +129,12 @@ extension NotchSettingsView {
             .padding(.vertical, 4)
             .onChange(of: vm.notchWidgets) { _, _ in onSave() }
 
-            // 도커 맨 아래 CPU·메모리 한 줄. 칸을 쓰지 않아 켜고 끄기만 한다.
+            // 도커 맨 아래 CPU·메모리·저장 공간 한 줄. 칸을 쓰지 않아 켜고 끄기만 한다.
             SettingsToggleRow(
-                title: "CPU & Memory",
+                title: "CPU, Memory & Storage",
                 subtitle: "One thin line at the bottom of the dock.",
-                help: "Read every 2 seconds, only while the dock is open. "
-                    + "No permission needed; nothing is recorded.",
+                help: "CPU and memory every 2 seconds, storage every 30, "
+                    + "only while the dock is open. No permission needed; nothing is recorded.",
                 isOn: $vm.notchSystemBar
             )
             .onChange(of: vm.notchSystemBar) { _, _ in saveAndPreviewNotchIcons() }
@@ -392,7 +392,7 @@ private struct WidgetPaletteChip: View {
 
 /// Notch 탭의 스크린샷 폴더 행: 선반이 읽는 macOS 스크린샷 저장 폴더. 읽기만 하고, 바꾸는 곳은
 /// 스크린샷 앱(Options → Other Location…)이다. 앱이 다시 활성화될 때 새 경로를 읽는다.
-/// Dock 섹션의 Slots·CPU & Memory 아래 한 행으로 들어간다.
+/// Dock 섹션의 Slots·CPU, Memory & Storage 아래 한 행으로 들어간다.
 struct ScreenshotFolderRow: View {
     @State private var folder = ScreenshotShelf.directory()
 

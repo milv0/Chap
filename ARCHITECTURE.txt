@@ -76,7 +76,7 @@ Sources/
 │       ├── SettingsConfigTransfer.swift ← Settings config import/export/apply 로직
 │       ├── SettingsGuideSheet.swift ← 사용자 가이드 시트 (한/영 전환)
 │       ├── SettingsPasteJSONSheet.swift ← General More 메뉴 Paste JSON 시트
-│       ├── NotchSettingsView.swift ← Notch 탭 (Dock: 칸·CPU & Memory·Screenshots 폴더, Notch Strip: 띠 아이콘)
+│       ├── NotchSettingsView.swift ← Notch 탭 (Dock: 칸·CPU, Memory & Storage·Screenshots 폴더, Notch Strip: 띠 아이콘)
 │       ├── NotchLauncherPanelView.swift ← 노치 메인 패널 뷰 (띠·칸 배치·단일 선반 timer·크기 보고)
 │       ├── NotchDropFileRow.swift ← 메인 도커 하단 Chap Drop 파일 행·제거 UI
 │       ├── NotchSlotModel.swift   ← NotchSlotContent(칸 내용)·NotchRevealModel(펼침 상태, 검정 띠 노치 빛 flashStripGlow)·NotchContentSizeKey
@@ -85,7 +85,7 @@ Sources/
 │       ├── NotchDropViews.swift   ← Chap Drop Finder식 파일 행·우측 count 배지
 │       ├── NotchDownloadsShelfView.swift ← 다운로드 위젯 (패널 snapshot 렌더, 아이콘·파일명·짧은 시각, 우클릭 공유)
 │       ├── NotchScreenshotShelfView.swift ← 스크린샷 위젯 (패널 snapshot 렌더, 제목 클릭 → 저장 폴더를 Finder로)
-│       ├── NotchSystemView.swift  ← 도커 아래 CPU·메모리 한 줄 NotchSystemBar (막대 둘, 도커가 열려 있는 동안만 2초마다 Mach API로 잼: SystemUsageSampler·SystemUsageModel)
+│       ├── NotchSystemView.swift  ← 도커 아래 CPU·메모리·저장 공간 한 줄 NotchSystemBar (막대 셋, 도커 폭에 맞춰 글자→막대 길이→숫자만으로 줄이고 도커를 넓히지 않음. 도커가 열려 있는 동안만 CPU·메모리 2초·저장 공간 30초(utility 큐, URLResourceValues)마다 잼: SystemUsageSampler·SystemUsageModel)
 │       ├── NotchTodoView.swift    ← 노치 To-do 칸 (남은 수, 추가·체크·수정·삭제, 칸 밖 클릭 시 확정, 열 때 정하는 가변 폭)
 │       ├── NotchLaunchersTabView.swift ← 탭 칸 공용 머리(NotchTabHeader)·Launchers 칸(Sites|Finder 목록)·Apps 칸(NotchAppsSlot: 탭 없이 제목 하나 + 아이콘 격자, 4개까지 2열·5~6개 3열), Launchers 마지막 탭 기억, 고른 탭은 이름 대신 ›만 설정을 연다(NotchTabTitle), 제목 줄 빈 자리 클릭·두 손가락 스와이프로 탭 전환(tabSwipe, NotchTabMotion)
 │       ├── NotchWidgetViews.swift ← 위젯 공용(팔레트·제목·칸 높이), 선반 스크롤 목록·접기 버튼·띠 선반 아이콘
@@ -144,7 +144,7 @@ Sources/
 │   ├── LauncherListPolicy.swift  ← 메뉴/노치 공유 런처 그룹핑 정책·Launchers·Apps 탭 선택(AppsSlotTab)·칸 폭·Apps 격자 열 수
 │   ├── CenterWindowPolicy.swift ← Center Window 키 규칙(기본 /, 사이트·Quick Note·Cover Screens 우선)과 가운데 자리 계산 (순수 로직)
 │   ├── NotchSlotsBoard.swift   ← Settings Slots 판 배치 규칙 (칸 맞바꾸기, Add 줄) (순수 로직)
-│   ├── SystemUsagePolicy.swift ← CPU·메모리 한 줄의 CPU 틱 차이·메모리 페이지 계산·표시 문구, 메뉴 막대 물범 박자(StatusSealPolicy) (순수 로직)
+│   ├── SystemUsagePolicy.swift ← CPU·메모리·저장 공간 한 줄의 CPU 틱 차이·메모리 페이지·저장 공간 비율 계산·표시 문구, 메뉴 막대 물범 박자(StatusSealPolicy) (순수 로직)
 │   ├── SiteCountLimitPolicy.swift ← launch type별 상한(URL·Finder 4, App 6) 추가·검증 정책
 │   ├── DropPolicy.swift          ← Chap Drop 표시 선택·상한 정책
 │   ├── DownloadsShelfPolicy.swift ← 다운로드 후보(받는 중·숨김·폴더 제외)·최근 12개(4개 표시)·가장 새 시각·짧은 시각
@@ -319,7 +319,7 @@ Config 모델 필드:
                                  apps(앱 아이콘 격자) | awake(Keep Awake) | todo | none; 예전 system 칸은 빈 칸으로 읽는다; drop은 읽히지만 빈 칸으로 그린다). 1·2번 칸은 Screenshots·Downloads
                                  선반 고정, 3~6번은 나머지 위젯. 누락 시 [screenshots, downloads, apps, todo, awake, launchers]. 2.7 이전 자유 배치는 선반만 앞으로 옮기고 나머지 순서를 지키며,
                                  2.1의 12칸 설정은 뒤 위젯을 앞 빈 칸으로 당겨 6칸에 옮긴다.
-  - notchSystemBar: Bool  도커 맨 아래 CPU·메모리 한 줄 (Settings → Notch → CPU & Memory). 누락 시 true
+  - notchSystemBar: Bool  도커 맨 아래 CPU·메모리·저장 공간 한 줄 (Settings → Notch → CPU, Memory & Storage). 누락 시 true
                                  2.16에서 없앤 sites·folders는 첫 칸만 launchers, 그다음은 none, workspaces는
                                  apps(이미 있으면 none)로 같은 자리에서 바꾼다(NotchWidget.migratedSlots).
                                  모르는 위젯 이름(구버전이 읽은 todo 등)은 빈 칸이 된다
@@ -357,11 +357,11 @@ Config 모델 필드:
   Appearance는 꾸미기(Accent Color, Notch Style: Glass/Custom과 Glass appearance 또는 Custom 불투명도·색, Notch Glow: 스위치·색·Also Glow When 체크박스),
   Tools는 노치 없이도 쓰는 기능의 설정(Center Window ⌥키, Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구)과 Menu Bar(Wag With CPU·Menu Sections 체크박스)를 모아 둔다.
   Trackpad는 Edge Controls(Off·Always·Hold ⌥ 세그먼트, 기본 Off. Hold ⌥는 ⌥를 누른 채 들어올 때만 시작하고, 시작한 뒤에는 떼도 이어짐), Edges(트랙패드 그림: 띠를 눌러 왼쪽·오른쪽 Off/Volume/Brightness, 띠 높이는 Area·폭은 Touch Guard를 따름, 아래 Area: Top Half·Full·Bottom Half. 내장 화면이 없으면 Brightness 없음), Feel(Speed·Touch Guard 세그먼트, Level Bar·Haptics 체크박스).
-  Notch 탭의 Screenshot Folder 행(ScreenshotFolderRow, Dock 섹션 Slots·CPU & Memory 아래)은 시스템 스크린샷 폴더(`com.apple.screencapture location`, 없으면 ~/Desktop)를 읽기만 하고,
+  Notch 탭의 Screenshot Folder 행(ScreenshotFolderRow, Dock 섹션 Slots·CPU, Memory & Storage 아래)은 시스템 스크린샷 폴더(`com.apple.screencapture location`, 없으면 ~/Desktop)를 읽기만 하고,
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
   띠 아이콘 Mirror·Quick Note·Cover Screens는 Notch → Notch Strip의 Show Icons 줄 체크박스 3개로 표시 여부를 정한다. 세 체크박스는 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
-  Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU & Memory, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
+  Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU, Memory & Storage, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
   Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
   고른다. appearance 변경 시 메인 도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.
   General·Appearance·Notch·Trackpad·Tools에서는 Launchers 사이드바를 만들지 않는다. General의 앱 아이콘을 클릭하면 About Chap을 연다

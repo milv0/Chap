@@ -206,7 +206,7 @@ Workspaces 칸(뒤에 Layouts, 2.23에서 없앰)은 Apps(이미 Apps가 있으�
 **선반 칸 고정**: 앞 두 칸은 선반 자리로 주인이 정해져 있다. 1번 칸 Screenshots, 2번 칸 Downloads
 (`NotchWidget.shelfSlots`, `fits(slot:)`). 다른 위젯은 3~6번 칸에만 놓인다. 선반은 접으면 검정 띠 **왼쪽** 아이콘이
 되므로 펼쳐지는 자리도 늘 맨 왼쪽이어야 아이콘과 칸이 같은 쪽에 있다. 설정 화면(Notch 탭) 순서는 Slots(Screenshots·Downloads의 잠금 표시를 포함해 실제 순서대로 붙인 단일 6칸 rail, 아래에 아직 안 놓은 위젯만 한 줄),
-Dock(Slots rail·CPU & Memory·Screenshot Folder), Notch Strip(Show Icons 한 줄에 Mirror·Quick Note·Cover Screens 체크박스, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기)이다. Notch Style(Glass/Custom·밝기)과 Notch Glow는 대표 색과 같은 꾸미기라 Appearance 탭에 둔다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
+Dock(Slots rail·CPU, Memory & Storage·Screenshot Folder), Notch Strip(Show Icons 한 줄에 Mirror·Quick Note·Cover Screens 체크박스, 각각 독립적으로 켜고 끄고 변경 직후 노치를 잠깐 미리보기)이다. Notch Style(Glass/Custom·밝기)과 Notch Glow는 대표 색과 같은 꾸미기라 Appearance 탭에 둔다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다. 기능의 단축키·동작은 Tools 탭에 있다. 선반 칸(`ShelfSlotToggle`)은 체크 표시가
 달린 켜기/끄기 버튼이라 끌어 옮기거나 서로 바꾸거나 다른 위젯을 놓을 수 없고, 팔레트에도 선반이 없다. 이전 배치는 읽을
 때 선반을 고정 칸으로 옮기고 나머지 순서(빈 칸 포함)는 그대로 둔다(`normalizedSlots`). 기본 배치(처음 받은 사람)는 Screenshots · Downloads · Apps · To-do · Keep Awake · Launchers로 여섯 칸을 모두 채운다(`NotchWidget.defaultSlots`).
 Downloads 칸이 기본으로 놓이므로 노치 런처를 켜고 처음 열 때 macOS가 다운로드 폴더 접근을 한 번 묻는다.
@@ -530,13 +530,16 @@ Import는 launchable·일반·hidden menu 설정을 적용하지만, 노치 설�
 - `Sources/Chap/Views/NotchDropViews.swift` — Drop 도커·드롭 존·배지
 - `Sources/Chap/NotchLauncherController.swift`, `NotchWindowTypes.swift`, `NotchAuxiliaryWindow.swift` — 창 배치·표시 orchestration, hover/drop 추적 뷰, 배지 창 shell
 
-## CPU·메모리 한 줄
+## CPU·메모리·저장 공간 한 줄
 
-- 도커 맨 아래(Drop 줄 다음)의 얇은 한 줄 `NotchSystemBar`. Settings → Notch → **CPU & Memory**로 켜고 끈다(`notchSystemBar`, 기본 켬).
+- 도커 맨 아래(Drop 줄 다음)의 얇은 한 줄 `NotchSystemBar`. Settings → Notch → **CPU, Memory & Storage**로 켜고 끈다(`notchSystemBar`, 기본 켬).
   칸을 쓰지 않는다. 2.25~2.26의 System 칸(`"system"`)은 읽을 때 빈 칸이 되고(다른 칸 자리는 그대로), 한 줄은 켜진 채다.
 - 모양: 1pt 구분선 + 6pt + 12pt 한 줄 + 6pt. 줄이 있으면 도커 아래 여백을 12에서 6으로 줄여 구분선과 도커 아래 끝 사이 가운데에 온다
-  (도커는 약 21pt 길어진다). 줄 안: cpu 아이콘, `CPU 23%` + 64pt·3pt 막대, `Memory 61%` + 64pt·3pt 막대(85% 넘으면 주황),
-  오른쪽 끝 `11 cores · 9.8 of 16 GB`(10pt). Spacer로 도커 폭을 따라가 도커를 넓히지 않는다.
+  (도커는 약 21pt 길어진다). 줄 안: cpu 아이콘, `CPU 23%`·`Memory 61%`·`Storage 37%` 각각 + 56pt·3pt 막대(85% 넘으면 주황),
+  오른쪽 끝 `9.8 of 16 GB · 312 GB free`(10pt, 저장 공간은 1000 단위). 이 줄은 이상 폭을 0으로 알려 도커 폭을 정하지 않고,
+  `ViewThatFits`로 도커 폭에 들어가는 모양을 고른다: 막대 셋 + 글자 → 막대 셋 → 32pt 막대 셋 → 숫자만.
+- 저장 공간은 시동 디스크(`/`)의 `volumeAvailableCapacityForImportantUsage`·`volumeTotalCapacity`(공개 API, 권한 없음)를
+  열 때와 30초마다 utility 큐에서 읽는다(Finder의 사용 가능 공간과 같다).
 - 도커가 열려 있는 동안만 잰다(`SystemUsageModel`): 열 때 CPU 기준 틱과 메모리를 읽고 0.6초 뒤 첫 CPU 값, 그다음 2초마다
   (tolerance 0.5초). 뷰가 사라지거나 `willHidePanel`이면 타이머를 멈춰 닫힌 동안은 아무 일도 하지 않는다.
 - 측정은 공개 Mach API(`host_statistics` HOST_CPU_LOAD_INFO, `host_statistics64` HOST_VM_INFO64, `host_page_size`)로

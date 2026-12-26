@@ -77,6 +77,7 @@ struct NotchRenderTool {
             NotchFocusView.previewMode = nil
             NotchLaunchersTabPreview.tab = nil
             NotchSystemBar.previewSample = nil
+            NotchSystemBar.previewStorage = nil
             NotchLaunchersTabPreview.titleHovered = false
             DS.accentChoice = .default
         }
@@ -157,6 +158,11 @@ struct NotchRenderTool {
                 name.hasSuffix("-bottomline-high")
                 ? (cpu: 0.92, used: gigabyte * 145 / 10, total: 16 * gigabyte)
                 : (cpu: 0.23, used: gigabyte * 98 / 10, total: 16 * gigabyte)
+            // 494 GB 디스크. 높은 렌더는 거의 찬 모습(주황).
+            NotchSystemBar.previewStorage =
+                name.hasSuffix("-bottomline-high")
+                ? (available: 31_000_000_000, total: 494_000_000_000)
+                : (available: 312_000_000_000, total: 494_000_000_000)
             reveal.bottomOpacity = config.notchPanelOpacity
             reveal.colorHex = config.notchPanelColorHex
             let panel = NotchLauncherPanelView(
@@ -174,7 +180,8 @@ struct NotchRenderTool {
                 showsMirror: config.notchMirrorEnabled,
                 showsNote: config.notchQuickNoteEnabled,
                 showsCoverScreens: config.notchCoverScreensEnabled,
-                showsSystemBar: name.contains("-bottomline"), onLaunch: { _ in },
+                showsSystemBar: name.contains("-bottomline") || name.hasSuffix("-slots"),
+                onLaunch: { _ in },
                 timerEndProvider: {
                     name.hasSuffix("timer-running") ? Date().addingTimeInterval(18 * 60 + 42) : nil
                 },

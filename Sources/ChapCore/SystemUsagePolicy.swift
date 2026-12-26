@@ -91,6 +91,30 @@ public enum SystemUsagePolicy {
         return String(
             format: "%.1f of %.0f GB", locale: Locale(identifier: "en_US_POSIX"), used, total)
     }
+
+    // MARK: Storage
+
+    /// 저장 공간은 자주 바뀌지 않고 읽는 데 메모리보다 오래 걸려 이 간격(초)마다만 잰다.
+    public static let storageInterval: TimeInterval = 30
+
+    /// 시동 디스크를 쓰는 비율(0…1). 남은 공간은 "중요한 용도에 쓸 수 있는 공간"(지울 수 있는 캐시 포함)이라
+    /// Finder·시스템 설정의 사용 가능 공간과 같다.
+    public static func storageUsage(availableBytes: UInt64, totalBytes: UInt64) -> Double {
+        guard totalBytes > 0 else { return 0 }
+        let used = totalBytes > availableBytes ? totalBytes - availableBytes : 0
+        return min(Double(used) / Double(totalBytes), 1)
+    }
+
+    /// "312 GB free". Finder처럼 1000 단위로 센다. 100 GB 아래는 소수 한 자리, 1000 GB 넘으면 TB.
+    public static func storageDetailLabel(availableBytes: UInt64) -> String {
+        let posix = Locale(identifier: "en_US_POSIX")
+        let gigabytes = Double(availableBytes) / 1_000_000_000
+        if gigabytes >= 1000 {
+            return String(format: "%.1f TB free", locale: posix, gigabytes / 1000)
+        }
+        let format = gigabytes < 100 ? "%.1f GB free" : "%.0f GB free"
+        return String(format: format, locale: posix, gigabytes)
+    }
 }
 
 /// 메뉴 막대 물범이 CPU·메모리에 따라 꼬리를 흔드는 빠르기(RunCat처럼). 사용량을 몇 단계로 묶어
