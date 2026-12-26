@@ -53,13 +53,15 @@ final class MultitouchSource {
     private static var currentHandler: FrameHandler?
 
     private static let contactCallback: ContactCallback = { _, contacts, count, timestamp, _ in
-        let touches: [TrackpadTouch]
+        var touches: [TrackpadTouch] = []
         if let contacts, count > 0 {
             let buffer = UnsafeRawBufferPointer(
                 start: contacts, count: Int(count) * TrackpadContactLayout.stride)
-            touches = TrackpadContactLayout.touches(in: buffer, count: Int(count))
-        } else {
-            touches = []
+            // 배치가 어긋난 프레임은 넘기지 않는다(모두 뗀 것과 다르다).
+            guard let parsed = TrackpadContactLayout.touches(in: buffer, count: Int(count)) else {
+                return 0
+            }
+            touches = parsed
         }
         MultitouchSource.handlerLock.lock()
         let handler = MultitouchSource.currentHandler

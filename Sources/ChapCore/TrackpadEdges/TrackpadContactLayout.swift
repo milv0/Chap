@@ -15,14 +15,17 @@ public enum TrackpadContactLayout {
     /// 한 프레임에서 믿을 수 있는 손가락 수의 상한. 넘으면 배치가 어긋난 것으로 보고 버린다.
     public static let maximumContacts = 16
 
-    /// 실제로 닿아 있는 상태값(닿는 중·닿음·떼는 중). 그 밖(범위 밖·머무름)은 손가락이 없는 것으로 본다.
-    static let touchingStates: ClosedRange<Int32> = 3...6
+    /// 실제로 닿아 있는 상태값(3 닿는 중·4 닿음·5 떼는 중). 그 밖(6 떼고 머무름·7 범위 밖 등)은
+    /// 손가락이 없는 것으로 본다. 6을 넣으면 막 뗀 손가락이 남아 두 손가락으로 잡힌다.
+    static let touchingStates: ClosedRange<Int32> = 3...5
 
-    /// 손가락 배열을 터치 목록으로 바꾼다. 좌표가 0~1을 크게 벗어나면 배치가 맞지 않는 것이라 버린다.
-    public static func touches(in buffer: UnsafeRawBufferPointer, count: Int) -> [TrackpadTouch] {
-        guard count > 0, count <= maximumContacts, buffer.count >= count * stride else {
-            return []
-        }
+    /// 손가락 배열을 터치 목록으로 바꾼다.
+    /// - Returns: 손가락이 없으면 빈 배열(모두 뗌). 손가락 수·좌표가 말이 안 되면 nil:
+    ///   배치가 어긋난 프레임이라 "모두 뗌"과 구별해 건너뛴다. 빈 배열로 돌려주면 진행 중인 조절이
+    ///   끊기고, 무시하던 손바닥이 처음부터 다시 판정된다.
+    public static func touches(in buffer: UnsafeRawBufferPointer, count: Int) -> [TrackpadTouch]? {
+        guard count > 0 else { return [] }
+        guard count <= maximumContacts, buffer.count >= count * stride else { return nil }
         var touches: [TrackpadTouch] = []
         touches.reserveCapacity(count)
         for index in 0..<count {
@@ -32,7 +35,7 @@ public enum TrackpadContactLayout {
             let id = buffer.loadUnaligned(fromByteOffset: base + identifierOffset, as: Int32.self)
             let x = Double(buffer.loadUnaligned(fromByteOffset: base + xOffset, as: Float.self))
             let y = Double(buffer.loadUnaligned(fromByteOffset: base + yOffset, as: Float.self))
-            guard isPlausible(x), isPlausible(y) else { return [] }
+            guard isPlausible(x), isPlausible(y) else { return nil }
             touches.append(TrackpadTouch(id: Int(id), x: min(1, max(0, x)), y: min(1, max(0, y))))
         }
         return touches

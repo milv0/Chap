@@ -94,12 +94,15 @@ final class TrackpadEdgeController {
             let crossedDetent = current.move(by: deltaY)
             level = current
             let value = current.value
-            // 아주 작은 변화는 쓰지 않는다(트랙패드는 초당 100번 가까이 프레임을 보낸다).
-            if let lastWritten, abs(lastWritten - value) < 0.002, value != 0, value != 1 { return }
-            output(for: action)?.write(value)
-            lastWritten = value
-            let showsHUD = settings.showsHUD
+            // 진동은 쓰기를 건너뛰는 프레임에서도 준다(눈금은 직전 프레임 기준으로 넘었다).
             let playsHaptic = settings.playsHaptics && crossedDetent
+            let needsWrite = TrackpadEdgeLevel.needsWrite(value, lastWritten: lastWritten)
+            if needsWrite {
+                output(for: action)?.write(value)
+                lastWritten = value
+            }
+            guard needsWrite || playsHaptic else { return }
+            let showsHUD = settings.showsHUD && needsWrite
             DispatchQueue.main.async { [weak self] in
                 if showsHUD { self?.hud.show(action, value: value) }
                 if playsHaptic {

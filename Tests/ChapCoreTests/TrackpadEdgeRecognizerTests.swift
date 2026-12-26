@@ -281,6 +281,20 @@ struct TrackpadEdgeLevelTests {
         #expect(level.move(by: delta) == ticks)
     }
 
+    @Test(
+        "tiny changes are skipped but the first touch of an end is written",
+        arguments: [
+            (0.5, nil as Double?, true),
+            (0.5010, 0.5000, false),
+            (0.5030, 0.5000, true),
+            (1.0, 0.9995, true),
+            (1.0, 1.0, false),
+            (0.0, 0.0010, true),
+        ])
+    func writeThrottle(value: Double, lastWritten: Double?, writes: Bool) {
+        #expect(TrackpadEdgeLevel.needsWrite(value, lastWritten: lastWritten) == writes)
+    }
+
     @Test("a broken starting value reads as zero")
     func nonFiniteStartIsZero() {
         #expect(TrackpadEdgeLevel(startValue: .nan, speed: .standard).value == 0)
@@ -390,21 +404,37 @@ struct TrackpadContactLayoutTests {
         #expect(touches == [TrackpadTouch(id: 4, x: Double(Float(0.01)), y: 0.5)])
     }
 
-    @Test("a frame with impossible coordinates is dropped as a layout mismatch")
+    @Test("a frame with impossible coordinates is dropped, not read as a lift")
     func dropsImplausibleFrame() {
         let bytes = contacts([(1, 4, 37.5, 0.5)])
 
         let touches = bytes.withUnsafeBytes { TrackpadContactLayout.touches(in: $0, count: 1) }
 
-        #expect(touches.isEmpty)
+        #expect(touches == nil)
     }
 
-    @Test("a count larger than the buffer reads nothing")
-    func shortBufferReadsNothing() {
+    @Test("a count larger than the buffer is dropped, not read as a lift")
+    func shortBufferIsDropped() {
         let bytes = contacts([(1, 4, 0.5, 0.5)])
 
         let touches = bytes.withUnsafeBytes { TrackpadContactLayout.touches(in: $0, count: 3) }
 
-        #expect(touches.isEmpty)
+        #expect(touches == nil)
+    }
+
+    @Test("a finger that lifted and lingers no longer counts as touching")
+    func lingeringFingerIsDropped() {
+        let bytes = contacts([(2, 6, 0.5, 0.5), (3, 5, 0.01, 0.4)])
+
+        let touches = bytes.withUnsafeBytes { TrackpadContactLayout.touches(in: $0, count: 2) }
+
+        #expect(touches == [TrackpadTouch(id: 3, x: Double(Float(0.01)), y: Double(Float(0.4)))])
+    }
+
+    @Test("a frame with no fingers is an empty list, which means every finger lifted")
+    func emptyFrameIsALift() {
+        let touches = [UInt8]().withUnsafeBytes { TrackpadContactLayout.touches(in: $0, count: 0) }
+
+        #expect(touches == [])
     }
 }
