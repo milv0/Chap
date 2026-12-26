@@ -29,6 +29,15 @@ public struct TrackpadEdgeLevel: Equatable, Sendable {
         return reachedEnd || previousStep != currentStep
     }
 
+    /// 이 값을 실제로 쓸지. 트랙패드는 초당 100번 가까이 프레임을 보내므로 아주 작은 변화(0.002 미만)는
+    /// 건너뛴다. 끝(0·1)에 처음 닿은 값은 꼭 쓰고, 이미 쓴 끝 값은 다시 쓰지 않는다.
+    /// 진동은 이 판단과 따로 준다(건너뛰는 프레임에서 눈금을 넘을 수 있다).
+    public static func needsWrite(_ value: Double, lastWritten: Double?) -> Bool {
+        guard let lastWritten else { return true }
+        if value == lastWritten { return false }
+        return abs(value - lastWritten) >= 0.002 || value == 0 || value == 1
+    }
+
     public static func clamped(_ value: Double) -> Double {
         guard value.isFinite else { return 0 }
         return min(1, max(0, value))
