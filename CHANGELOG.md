@@ -2,6 +2,14 @@
 
 All notable changes to Chap are documented in this file.
 
+## [2.32.1] — 2026-12-26
+
+### Fixed
+
+- **Steadier trackpad edges** — A finger you just lifted no longer stops the
+  next slide from starting, one stray reading no longer ends a slide or wakes
+  a resting palm, and the haptic tick now lands on every tenth.
+
 ## [2.32.0] — 2026-12-16
 
 ### Added
