@@ -173,6 +173,15 @@ struct QAView: View {
             ]
         ),
         (
+            "Text Tools",
+            [
+                (
+                    "노치에서 JSON 정리나 Base64 변환을 할 수 있나요?",
+                    "Settings → Notch → Slots에서 Text Tools를 칸에 놓으세요. 노치의 입력칸에 시각이나 JSON을 붙여 넣으면(⌘V) 바꾼 결과를 보여 주고, 결과 줄을 누르면 복사됩니다. 시각은 고른 시간대별 시각과 유닉스 초로(`2026 1226 05:00`처럼 띄어 써도 읽습니다), 유닉스 시간은 날짜로, JSON은 정리본과 한 줄 압축본으로 바꿉니다. 시간대는 Settings → Tools → Text Tools에서 고릅니다. 인터넷을 쓰지 않고 아무것도 저장하지 않습니다."
+                )
+            ]
+        ),
+        (
             "노치 활동",
             [
                 (
@@ -477,6 +486,15 @@ struct QAView: View {
                     "The app suddenly stopped responding to shortcuts.",
                     "Restart Chap to register its shortcuts again. If the issue continues, check whether another app registered the same Option combination first."
                 ),
+            ]
+        ),
+        (
+            "Text Tools",
+            [
+                (
+                    "Can I format JSON or decode Base64 from the notch?",
+                    "Place Text Tools in a slot in Settings → Notch → Slots. Paste a time or JSON into its field in the notch (⌘V) and Chap lists conversions; click one to copy it. A time shows in the zones you pick and as Unix seconds (even loosely written, like `2026 1226 05:00`), Unix time becomes a date, and JSON comes out pretty or on one line. Pick time zones in Settings → Tools → Text Tools. It never goes online and keeps nothing."
+                )
             ]
         ),
         (

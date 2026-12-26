@@ -91,6 +91,7 @@ Sources/
 │       ├── NotchScreenshotShelfView.swift ← 스크린샷 위젯 (패널 snapshot 렌더, 제목 클릭 → 저장 폴더를 Finder로)
 │       ├── NotchSystemView.swift  ← 도커 아래 CPU·메모리·저장 공간 한 줄 NotchSystemBar (막대 셋, 도커 폭에 맞춰 글자→막대 길이→숫자만으로 줄이고 도커를 넓히지 않음. 도커가 열려 있는 동안만 CPU·메모리 2초·저장 공간 30초(utility 큐, URLResourceValues)마다 잼. Storage를 누르면 시스템 설정 → 저장 공간: SystemUsageSampler·SystemUsageModel)
 │       ├── NotchTodoView.swift    ← 노치 To-do 칸 (남은 수, 추가·체크·수정·삭제, 칸 밖 클릭 시 확정, 열 때 정하는 가변 폭)
+│       ├── NotchTextToolsView.swift ← Text Tools 칸: 입력칸에 시각·JSON을 붙여 넣으면 결과 줄을 늘어놓고, 줄을 누르면 복사(클립보드를 읽지 않음)
 │       ├── NotchLaunchersTabView.swift ← 탭 칸 공용 머리(NotchTabHeader)·Launchers 칸(Sites|Finder 목록)·Apps 칸(NotchAppsSlot: 탭 없이 제목 하나 + 아이콘 격자, 4개까지 2열·5~6개 3열), Launchers 마지막 탭 기억, 고른 탭은 이름 대신 ›만 설정을 연다(NotchTabTitle), 제목 줄 빈 자리 클릭·두 손가락 스와이프로 탭 전환(tabSwipe, NotchTabMotion)
 │       ├── NotchWidgetViews.swift ← 위젯 공용(팔레트·제목·칸 높이), 선반 스크롤 목록·접기 버튼·띠 선반 아이콘
 │       ├── NotchFocusView.swift   ← Keep Awake 칸·탭(Keep Awake/Timer 전환)·Keep Awake 모드 본문
@@ -139,6 +140,7 @@ Sources/
 │   ├── ChapMascot.swift       ← 마스코트(아기 물범) 24×12 픽셀 스프라이트 격자·잉크 색(RGB 단일 출처)·동작 타이밍
 │   ├── MirrorPolicy.swift     ← 카메라 권한 → 거울 표시 상태, 캡처 허용 판정
 │   ├── TodoStore.swift        ← 노치 할 일 목록 저장소·규칙 (Application Support/Chap/Todos.json, 최대 4개)
+│   ├── TextTools.swift        ← TextInspector: 시각(형식·숫자 묶음)·유닉스 시간·JSON 판별과 결과, TextToolsTimeZones (순수 로직)
 │   ├── QuickNoteStore.swift   ← 빠른 메모 평문 저장소: 색 점 페이지 7장(1번 QuickNote.txt, 2–7번 "QuickNote N.txt", 각 2만 자)·페이지별 백업 정책·읽기 실패 보존
 │   ├── QuickNoteShortcutPolicy.swift ← Quick Note ⌥ 키 정규화·사이트/예약키·런처 Tools 키 충돌 정책 (순수 로직)
 │   ├── QuickNotePlacement.swift ← Quick Note 창 첫 자리: 노치 아랫변에 붙여 가운데 정렬 (순수 로직)
@@ -201,6 +203,7 @@ Tests/ChapCoreTests/               ← 유닛 테스트
     ├── NotchToolWidgetTests.swift
     ├── AppMainMenuTests.swift
     ├── TodoStoreTests.swift
+    ├── TextToolsTests.swift
     ├── QuickNoteShortcutTests.swift
     ├── ChapMascotTests.swift
     ├── ShelfFolderLaunchTests.swift
@@ -317,6 +320,7 @@ Config 모델 필드:
   - coverScreensShortcut: String?  Cover Screens를 켜는 ⌥ 키. 누락 시 "L", ""는 끔
   - centerWindowShortcut: String?  Center Window ⌥ 키. 누락 시 "/", ""는 끔
   - coverScreensMessage: String?  가림막 시계 아래 문구. 한 줄·80자, 없으면 키를 쓰지 않는다
+  - textToolsTimeZones: [String]  Text Tools가 시간을 보여 줄 시간대 ID(Settings → Tools → Text Tools, 최대 4개). 모르는 ID는 뺌, 누락 시 이 Mac + UTC
   - notchActivities: NotchActivitySettings  Settings → Notch → Notch Activity. { power, screenshots, downloads } 모두 기본 true.
     음량·밝기 막대는 trackpadEdges.hud를 따른다. 값 하나가 틀려도 그 값만 기본
   - trackpadEdges: TrackpadEdgeSettings  Settings → Trackpad. { activation(off|always|holdingOption, 기본 off. 예전 enabled true는 always로 읽음), leftEdge(off|volume|brightness, 기본 brightness),
@@ -324,7 +328,7 @@ Config 모델 필드:
     zone(upperHalf|full|lowerHalf, 기본 full: 시작할 수 있는 높이), hud, haptics }. 값 하나가 틀려도 그 값만 기본
   ※ 2.10.1까지의 lightsOutShortcut·notchLightsOutEnabled는 읽을 때 cover… 이름으로 옮기고,
     lightsOutUnlockKey는 버린다(걷는 법이 ⌥ 탭으로 고정)
-  - notchWidgets: [NotchWidget]  노치 패널 6칸 위젯 배치 (screenshots | downloads | launchers(Sites|Finder 탭) |
+  - notchWidgets: [NotchWidget]  노치 패널 6칸 위젯 배치 (screenshots | downloads | launchers(Sites|Finder 탭) | textTools(Text Tools, 처음엔 Add 줄) |
                                  apps(앱 아이콘 격자) | awake(Keep Awake) | todo | none; 예전 system 칸은 빈 칸으로 읽는다; drop은 읽히지만 빈 칸으로 그린다). 1·2번 칸은 Screenshots·Downloads
                                  선반 고정, 3~6번은 나머지 위젯. 누락 시 [screenshots, downloads, apps, todo, awake, launchers]. 2.7 이전 자유 배치는 선반만 앞으로 옮기고 나머지 순서를 지키며,
                                  2.1의 12칸 설정은 뒤 위젯을 앞 빈 칸으로 당겨 6칸에 옮긴다.
@@ -364,7 +368,7 @@ Config 모델 필드:
   여섯 탭이 같은 줄 모양(SettingsRow: 제목·한 줄 설명 | 컨트롤)과 섹션 머리(SettingsSectionHeader: 아이콘·이름·한 줄 메모)를 쓴다.
   Launchers는 실행 항목 편집, General은 App(로그인 실행·업데이트 확인)·Launching(Option 토글·가이드 창),
   Appearance는 꾸미기(Accent Color, Notch Style: Glass/Custom과 Glass appearance 또는 Custom 불투명도·색, Notch Glow: 스위치·색·Also Glow When 체크박스),
-  Tools는 노치 없이도 쓰는 기능의 설정(Center Window ⌥키, Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구)과 Menu Bar(Wag With CPU·Menu Sections 체크박스)를 모아 둔다.
+  Tools는 노치 없이도 쓰는 기능의 설정(Center Window ⌥키, Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구), Text Tools(Time Zones: 고른 시간대 칩·Add 메뉴, 최대 4개)와 Menu Bar(Wag With CPU·Menu Sections 체크박스)를 모아 둔다.
   Trackpad는 Edge Controls(Off·Always·Hold ⌥ 세그먼트, 기본 Off. Hold ⌥는 ⌥를 누른 채 들어올 때만 시작하고, 시작한 뒤에는 떼도 이어짐), Edges(트랙패드 그림: 띠를 눌러 왼쪽·오른쪽 Off/Volume/Brightness, 띠 높이는 Area·폭은 Touch Guard를 따름, 아래 Area: Top Half·Full·Bottom Half. 내장 화면이 없으면 Brightness 없음), Feel(Speed·Touch Guard 세그먼트, Level Bar·Haptics 체크박스).
   Notch 탭의 Screenshot Folder 행(ScreenshotFolderRow, Dock 섹션 Slots·CPU, Memory & Storage 아래)은 시스템 스크린샷 폴더(`com.apple.screencapture location`, 없으면 ~/Desktop)를 읽기만 하고,
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.

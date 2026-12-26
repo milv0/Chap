@@ -5,7 +5,7 @@ public enum Defaults {
     /// Info.plist / MARKETING_VERSION과 단일 소스로 유지된다.
     public static let appVersion: String =
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-        ?? "2.34.0"
+        ?? "2.35.0"
     public static let configPath = NSString(string: "~/.chap.json").expandingTildeInPath
     /// 새로 추가한 사이트의 기본 이름 겸 "아직 미완성" 판별용 센티넬.
     /// placeholder 폐기·필수필드 검증·자동 네이밍 로직이 이 값을 기준으로 동작한다.
@@ -363,6 +363,8 @@ public enum NotchWidget: String, Codable, CaseIterable {
     case todo = "todo"
     /// 목록 칸: Sites·Finder 목록을 제목 줄 탭으로 바꿔 본다. Apps(아이콘)는 `apps` 칸이다.
     case launchers = "launchers"
+    /// 텍스트 도구 칸: 클립보드 글자를 JSON 정리·Base64·URL 인코딩·대소문자·유닉스 시간으로 바꿔 다시 복사한다.
+    case textTools = "textTools"
     /// 빈 칸.
     case none = "none"
 
@@ -370,7 +372,7 @@ public enum NotchWidget: String, Codable, CaseIterable {
     public var launchType: LaunchType? {
         switch self {
         case .apps: return .app
-        case .screenshots, .downloads, .awake, .drop, .todo, .launchers, .none:
+        case .screenshots, .downloads, .awake, .drop, .todo, .launchers, .textTools, .none:
             return nil
         }
     }
@@ -535,6 +537,8 @@ public struct Config: Codable {
     public var trackpadEdges: TrackpadEdgeSettings = .default
     /// 노치 양옆으로 잠깐 알려 줄 일(Settings → Notch → Notch Activity). 누락 시 모두 켬.
     public var notchActivities: NotchActivitySettings = .default
+    /// Text Tools 칸이 시간을 보여 줄 시간대 ID(Settings → Tools → Text Tools). 최대 4개, 누락 시 이 Mac + UTC.
+    public var textToolsTimeZones: [String] = TextToolsTimeZones.defaultIdentifiers
     /// 어깨 아이콘으로 접어 둔 위젯(Screenshots·Downloads). 노치에서 접고 펴며, 이 Mac의
     /// 표시 선택이라 설정창 저장·가져오기가 바꾸지 않는다. `NotchShoulderPolicy.normalized`로 정리한다.
     /// 처음에는 두 선반 모두 접힌 채 시작한다(`defaultCollapsedWidgets`).
@@ -590,7 +594,7 @@ public struct Config: Codable {
         case notchCoverScreensEnabled, coverScreensShortcut, coverScreensMessage
         case centerWindowShortcut
         case notchGlowEnabled, notchGlowPalette, notchGlowArrivals, notchGlowSnaps, notchGlowHourly
-        case trackpadEdges, notchActivities
+        case trackpadEdges, notchActivities, textToolsTimeZones
         case sites
     }
 
@@ -626,6 +630,7 @@ public struct Config: Codable {
         notchSystemBar: Bool = true,
         trackpadEdges: TrackpadEdgeSettings = .default,
         notchActivities: NotchActivitySettings = .default,
+        textToolsTimeZones: [String] = TextToolsTimeZones.defaultIdentifiers,
         sites: [Site]
     ) {
         self.showGuideWindow = showGuideWindow
@@ -656,6 +661,7 @@ public struct Config: Codable {
         self.notchSystemBar = notchSystemBar
         self.trackpadEdges = trackpadEdges
         self.notchActivities = notchActivities
+        self.textToolsTimeZones = TextToolsTimeZones.normalized(textToolsTimeZones)
         self.sites = sites
     }
 
@@ -775,6 +781,11 @@ public struct Config: Codable {
         notchActivities =
             (try? container.decodeIfPresent(NotchActivitySettings.self, forKey: .notchActivities))
             .flatMap { $0 } ?? .default
+        // 모르는 시간대 ID는 빼고 읽는다. 키가 없으면 이 Mac의 시간대와 UTC.
+        textToolsTimeZones =
+            ((try? container.decodeIfPresent([String].self, forKey: .textToolsTimeZones))
+            .flatMap { $0 }).map(TextToolsTimeZones.normalized)
+            ?? TextToolsTimeZones.defaultIdentifiers
         // 접힌 위젯: 알 수 없는 값·접을 수 없는 위젯·중복은 버린다 (관용 디코딩).
         notchCollapsedWidgets = NotchShoulderPolicy.normalized(
             ((try? container.decodeIfPresent([String].self, forKey: .notchCollapsedWidgets))
@@ -809,6 +820,7 @@ public struct Config: Codable {
         try container.encode(notchSystemBar, forKey: .notchSystemBar)
         try container.encode(trackpadEdges, forKey: .trackpadEdges)
         try container.encode(notchActivities, forKey: .notchActivities)
+        try container.encode(textToolsTimeZones, forKey: .textToolsTimeZones)
         try container.encode(notchMirrorEnabled, forKey: .notchMirrorEnabled)
         try container.encode(notchQuickNoteEnabled, forKey: .notchQuickNoteEnabled)
         try container.encode(notchCoverScreensEnabled, forKey: .notchCoverScreensEnabled)

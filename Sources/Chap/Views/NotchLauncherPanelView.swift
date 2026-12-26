@@ -143,6 +143,8 @@ struct NotchLauncherPanelView: View {
             return Self.focusColumnWidth
         case .todo:
             return todoWidth ?? NotchTodoView.columnWidth(titles: [])
+        case .textTools:
+            return NotchTextToolsView.columnWidth
         case .downloads:
             // 파일명이 핵심이라 목록 칸보다 넓게 쓴다 (아이콘 20 + 이름 + 짧은 시각).
             return Self.downloadsColumnWidth
@@ -808,6 +810,8 @@ struct NotchLauncherPanelView: View {
                 // 처음 읽었을 때만 맞춘다. 그 뒤의 추가·수정·삭제는 다음에 열 때 반영된다.
                 if todoWidth == nil { todoWidth = NotchTodoView.columnWidth(titles: titles) }
             }
+        case .textTools:
+            NotchTextToolsView(palette: widgetPalette)
         case .apps(let apps):
             NotchAppsSlot(
                 palette: widgetPalette, onOpenSettings: { onOpenSettings(.app) },
