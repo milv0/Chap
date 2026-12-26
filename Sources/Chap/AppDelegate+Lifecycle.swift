@@ -222,6 +222,7 @@ extension AppDelegate {
             let previousNotchWidgets = self.config.notchWidgets
             let previousNotchSystemBar = self.config.notchSystemBar
             let previousTrackpadEdges = self.config.trackpadEdges
+            let previousNotchActivities = self.config.notchActivities
             let previousNotchMirrorEnabled = self.config.notchMirrorEnabled
             let previousNotchQuickNoteEnabled = self.config.notchQuickNoteEnabled
             let previousNotchCoverScreensEnabled = self.config.notchCoverScreensEnabled
@@ -296,6 +297,10 @@ extension AppDelegate {
                 if hotKeysChanged { self.configureGlobalHotKeys() }
                 if notchChanged { self.refreshNotchLauncher() }
                 if previousTrackpadEdges != newConfig.trackpadEdges { self.refreshTrackpadEdges() }
+                if previousNotchActivities != newConfig.notchActivities {
+                    self.refreshArrivalWatchers()
+                    self.refreshPowerWatcher()
+                }
             }
             return true
         }

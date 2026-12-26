@@ -12,6 +12,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDele
     let notchLauncher = NotchLauncherController()
     /// Settings → Trackpad 가장자리 음량·밝기. 기본은 꺼짐.
     let trackpadEdges = TrackpadEdgeController()
+    /// 노치 양옆으로 잠깐 펼쳐지는 알림(음량·밝기, 전원, 새 스크린샷, 다운로드 완료).
+    let notchActivity = NotchActivityController()
+    /// 전원 연결·분리 감지(노치 활동 Charging).
+    let powerWatcher = PowerSourceWatcher()
     /// 메뉴 막대 물범이 CPU에 따라 꼬리를 흔드는 애니메이션(설정에서 켠 경우만 돈다).
     let sealAnimator = StatusSealAnimator()
     var screenParametersObserver: NSObjectProtocol?

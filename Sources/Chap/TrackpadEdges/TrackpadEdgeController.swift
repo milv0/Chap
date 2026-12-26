@@ -15,6 +15,9 @@ final class TrackpadEdgeController {
     // 메인 스레드에서만 쓴다.
     private lazy var hud = TrackpadEdgeHUD()
     private var wakeObserver: NSObjectProtocol?
+    /// 음량·밝기 막대를 노치 양옆에 보여 준다(노치 활동). 보였으면 true. false면 노치 아래 떠 있는 막대를 쓴다.
+    /// 메인 스레드에서 부른다.
+    var notchPresenter: ((TrackpadEdgeAction, Double) -> Bool)?
 
     // `queue` 안에서만 읽고 쓴다.
     private var settings = TrackpadEdgeSettings.default
@@ -85,7 +88,7 @@ final class TrackpadEdgeController {
             let showsHUD = settings.showsHUD
             DispatchQueue.main.async { [weak self] in
                 Self.setCursorFrozen(true)
-                if showsHUD { self?.hud.show(action, value: start) }
+                if showsHUD { self?.presentLevel(action, value: start) }
             }
 
         case .moved(let edge, let deltaY):
@@ -104,7 +107,7 @@ final class TrackpadEdgeController {
             guard needsWrite || playsHaptic else { return }
             let showsHUD = settings.showsHUD && needsWrite
             DispatchQueue.main.async { [weak self] in
-                if showsHUD { self?.hud.show(action, value: value) }
+                if showsHUD { self?.presentLevel(action, value: value) }
                 if playsHaptic {
                     NSHapticFeedbackManager.defaultPerformer.perform(
                         .alignment, performanceTime: .now)
@@ -134,6 +137,15 @@ final class TrackpadEdgeController {
     }
 
     // MARK: - Main thread
+
+    /// 노치에 보일 수 있으면 노치에, 아니면(노치 없는 화면·도커가 열려 있을 때) 떠 있는 막대에.
+    private func presentLevel(_ action: TrackpadEdgeAction, value: Double) {
+        if notchPresenter?(action, value) == true {
+            hud.hideNow()
+        } else {
+            hud.show(action, value: value)
+        }
+    }
 
     /// 조절하는 동안 커서를 멈춘다(공개 API, 권한 없음). 앱이 끝나면 시스템이 되돌린다.
     private static func setCursorFrozen(_ frozen: Bool) {
