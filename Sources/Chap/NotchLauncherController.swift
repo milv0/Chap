@@ -111,6 +111,10 @@ final class NotchLauncherController {
     var onOpenSettings: (LaunchType) -> Void = { _ in }
     /// 돌고 있는 타이머가 끝나는 시각. 없으면 nil.
     var timerEndProvider: () -> Date? = { nil }
+    /// 켜져 있는 Keep Awake가 끝나는 시각. 타이머가 없을 때 노치 왼쪽 배지에 남은 시간을 보여 준다.
+    var keepAwakeEndProvider: () -> Date? = { nil }
+    /// 도커가 열릴 때. 노치 활동 알림을 치운다(도커가 같은 자리를 쓴다).
+    var onPanelShown: () -> Void = {}
     /// 어깨로 접힌 위젯 공급자와 변경 콜백 (config 저장).
     var collapsedWidgetsProvider: () -> [NotchWidget] = { [] }
     /// true면 도커를 열지 않는다 (Cover Screens 가림막이 떠 있는 동안).
@@ -333,7 +337,11 @@ final class NotchLauncherController {
     /// 노치가 없는 화면에는 두지 않는다(메뉴 막대를 가리고 클릭을 삼킨다, I16).
     /// 도커가 열려 있는 동안은 숨긴다. 그때는 Keep Awake 칸의 Timer 모드가 남은 시간을 보여 준다.
     func updateTimerBadge() {
-        guard let end = timerEndProvider(), end > Date(), panel == nil,
+        // 타이머가 먼저다. 타이머가 없고 Keep Awake가 켜져 있으면 같은 자리에 Keep Awake 남은 시간을 둔다.
+        let now = Date()
+        let timerEnd = timerEndProvider().flatMap { $0 > now ? $0 : nil }
+        let keepAwakeEnd = keepAwakeEndProvider().flatMap { $0 > now ? $0 : nil }
+        guard let end = timerEnd ?? keepAwakeEnd, panel == nil,
             hotzoneWindow != nil, let screen = Self.dockScreen(),
             screen.hasNotch
         else {
@@ -347,7 +355,7 @@ final class NotchLauncherController {
             x: visualFrame.minX - margin, y: visualFrame.minY - margin,
             width: visualFrame.width + margin * 2, height: visualFrame.height + margin)
         let hosting = NSHostingView(
-            rootView: NotchTimerBadgeView(endDate: end)
+            rootView: NotchTimerBadgeView(endDate: end, kind: timerEnd != nil ? .timer : .keepAwake)
                 .padding(.horizontal, margin)
                 .padding(.bottom, margin))
         // 배지에 마우스를 올리면 노치에 올린 것처럼 도커를 연다.
@@ -509,6 +517,7 @@ final class NotchLauncherController {
                 hasSlots: !slots.isEmpty || mirrorEnabledProvider() || coverScreensEnabledProvider()
                     || quickNoteEnabledProvider() || systemBarProvider(), forDrop: forDrop)
         else { return }
+        onPanelShown()
 
         // 노치보다 넓게 잡아야 "노치가 자라난" 실루엣이 된다.
         // 최종 폭은 가로로 배치된 섹션 수에 따라 자연 크기로 커진다.

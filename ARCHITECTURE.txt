@@ -45,6 +45,10 @@ Sources/
 │   ├── main.swift                 ← 엔트리포인트
 │   ├── AppMainMenu.swift          ← 숨은 Edit 메뉴: ⌘Z·⇧⌘Z·⌘X·⌘C·⌘V·⌘A를 텍스트 칸(Quick Note·설정·To-do)에 전달
 │   ├── Info.plist                 ← 앱 Info.plist 소스 (project.yml에서 사용)
+│   ├── NotchActivity/             ← 노치 양옆으로 잠깐 펼쳐지는 알림 (노치 있는 화면·도커 접힘·가림막 없음일 때만)
+│   │   ├── NotchActivityController.swift ← 한 번에 하나씩 보여 주는 창·펼침/접힘·차례(NotchActivityQueue)·파일 알림 클릭 시 Finder
+│   │   ├── NotchActivityView.swift ← 배지 두 쪽을 붙인 검정 섬(노치 높이 그대로 양옆으로만), 왼쪽 날개 아이콘·이름 / 오른쪽 값
+│   │   └── PowerSourceWatcher.swift ← 전원 연결·분리 감지(IOPSNotificationCreateRunLoopSource, 공개 API, 폴링 없음)
 │   ├── TrackpadEdges/             ← Settings → Trackpad 가장자리 음량·밝기 (비공개 API는 이 폴더에만)
 │   │   ├── MultitouchSource.swift ← MultitouchSupport dlopen, 손가락 프레임 콜백(값만 복사), 못 쓰면 기능만 꺼짐
 │   │   ├── SystemLevelOutput.swift ← 음량(CoreAudio)·내장 화면 밝기(DisplayServices dlopen) 읽기·쓰기
@@ -85,7 +89,7 @@ Sources/
 │       ├── NotchDropViews.swift   ← Chap Drop Finder식 파일 행·우측 count 배지
 │       ├── NotchDownloadsShelfView.swift ← 다운로드 위젯 (패널 snapshot 렌더, 아이콘·파일명·짧은 시각, 우클릭 공유)
 │       ├── NotchScreenshotShelfView.swift ← 스크린샷 위젯 (패널 snapshot 렌더, 제목 클릭 → 저장 폴더를 Finder로)
-│       ├── NotchSystemView.swift  ← 도커 아래 CPU·메모리·저장 공간 한 줄 NotchSystemBar (막대 셋, 도커 폭에 맞춰 글자→막대 길이→숫자만으로 줄이고 도커를 넓히지 않음. 도커가 열려 있는 동안만 CPU·메모리 2초·저장 공간 30초(utility 큐, URLResourceValues)마다 잼: SystemUsageSampler·SystemUsageModel)
+│       ├── NotchSystemView.swift  ← 도커 아래 CPU·메모리·저장 공간 한 줄 NotchSystemBar (막대 셋, 도커 폭에 맞춰 글자→막대 길이→숫자만으로 줄이고 도커를 넓히지 않음. 도커가 열려 있는 동안만 CPU·메모리 2초·저장 공간 30초(utility 큐, URLResourceValues)마다 잼. Storage를 누르면 시스템 설정 → 저장 공간: SystemUsageSampler·SystemUsageModel)
 │       ├── NotchTodoView.swift    ← 노치 To-do 칸 (남은 수, 추가·체크·수정·삭제, 칸 밖 클릭 시 확정, 열 때 정하는 가변 폭)
 │       ├── NotchLaunchersTabView.swift ← 탭 칸 공용 머리(NotchTabHeader)·Launchers 칸(Sites|Finder 목록)·Apps 칸(NotchAppsSlot: 탭 없이 제목 하나 + 아이콘 격자, 4개까지 2열·5~6개 3열), Launchers 마지막 탭 기억, 고른 탭은 이름 대신 ›만 설정을 연다(NotchTabTitle), 제목 줄 빈 자리 클릭·두 손가락 스와이프로 탭 전환(tabSwipe, NotchTabMotion)
 │       ├── NotchWidgetViews.swift ← 위젯 공용(팔레트·제목·칸 높이), 선반 스크롤 목록·접기 버튼·띠 선반 아이콘
@@ -149,6 +153,8 @@ Sources/
 │   ├── DropPolicy.swift          ← Chap Drop 표시 선택·상한 정책
 │   ├── DownloadsShelfPolicy.swift ← 다운로드 후보(받는 중·숨김·폴더 제외)·최근 12개(4개 표시)·가장 새 시각·짧은 시각
 │   ├── ScreenshotShelfPolicy.swift ← 스크린샷 후보·최신순 정책, 설정창 경로 표시(~ 축약)·데스크톱 판정
+│   ├── NotchActivity/             ← 노치 활동 순수 로직
+│   │   └── NotchActivity.swift    ← 알림 종류·시간, 차례(음량·밝기 우선, 같은 종류 하나만, 대기 3개), PowerState·문구, NotchActivitySettings
 │   ├── TrackpadEdges/             ← 트랙패드 가장자리 순수 로직 (테스트 대상)
 │   │   ├── TrackpadEdgeSettings.swift ← 왼쪽·오른쪽 역할·속도·Touch Guard·피드백 (관용 디코딩, 기본 꺼짐)
 │   │   ├── TrackpadEdgeRecognizer.swift ← 가장자리에서 처음 닿아 곧바로 위아래로 미는 것만 받는 상태 기계
@@ -211,6 +217,7 @@ Tests/ChapCoreTests/               ← 유닛 테스트
     ├── NotchContrastPolicyTests.swift
     ├── StatusBarSymbolImageTests.swift
     ├── ShellRemovalMigrationTests.swift
+    ├── NotchActivityTests.swift   ← 노치 활동 차례·전원 변화·설정 디코딩·Keep Awake 배지 문구
     └── TrackpadEdgeRecognizerTests.swift ← 가장자리 판정·값 계산·설정 디코딩·손가락 배열 읽기
 Scripts/                            ← 릴리스·공증·appcast 스크립트
 ├── release.sh                     ← 릴리스 진입점 (기본 read-only preflight, --publish 시 실제 배포)
@@ -310,6 +317,8 @@ Config 모델 필드:
   - coverScreensShortcut: String?  Cover Screens를 켜는 ⌥ 키. 누락 시 "L", ""는 끔
   - centerWindowShortcut: String?  Center Window ⌥ 키. 누락 시 "/", ""는 끔
   - coverScreensMessage: String?  가림막 시계 아래 문구. 한 줄·80자, 없으면 키를 쓰지 않는다
+  - notchActivities: NotchActivitySettings  Settings → Notch → Notch Activity. { power, screenshots, downloads } 모두 기본 true.
+    음량·밝기 막대는 trackpadEdges.hud를 따른다. 값 하나가 틀려도 그 값만 기본
   - trackpadEdges: TrackpadEdgeSettings  Settings → Trackpad. { activation(off|always|holdingOption, 기본 off. 예전 enabled true는 always로 읽음), leftEdge(off|volume|brightness, 기본 brightness),
     rightEdge(기본 volume), speed(precise|standard|fast), touchGuard(light|standard|strong),
     zone(upperHalf|full|lowerHalf, 기본 full: 시작할 수 있는 높이), hud, haptics }. 값 하나가 틀려도 그 값만 기본
@@ -361,6 +370,10 @@ Config 모델 필드:
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.
   Chap이 다시 활성화될 때 경로를 새로 읽는다(CFPreferencesAppSynchronize). 데스크톱이면 다른 이미지도 섞인다고 알린다.
   띠 아이콘 Mirror·Quick Note·Cover Screens는 Notch → Notch Strip의 Show Icons 줄 체크박스 3개로 표시 여부를 정한다. 세 체크박스는 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
+  Notch 탭의 Notch Activity(Show: Charging·Screenshots·Downloads 체크박스)는 노치 양옆으로 잠깐 펼쳐지는 알림을 정한다.
+  스크린샷·다운로드는 그 선반이 칸에 놓여 있을 때만 알린다(놓이지 않은 선반의 폴더는 열지 않는다). 트랙패드 음량·밝기 막대도
+  노치에 보일 수 있으면 노치 양옆에, 아니면(노치 없는 화면·도커 열림) 예전처럼 떠 있는 막대로. 노치 왼쪽 배지는 타이머가 없으면
+  Keep Awake 남은 시간(번개 + 3h·45m)을 보여 준다.
   Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU, Memory & Storage, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
   Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
   고른다. appearance 변경 시 메인 도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.
@@ -848,7 +861,10 @@ App 윈도우 감지 방식 (AXObserver):
    - Finder는 osascript 실행 시 시스템이 자동 다이얼로그 표시 (서명된 앱)
    - Developer ID 서명·공증 배포이며, 최초 사용 시 macOS 자동화 권한 요청에 응답
 
-3. 권한 없음: Trackpad Edge Controls
+3. 권한 없음: Notch Activity — 전원은 IOKit 전원 정보(IOPSCopyPowerSourcesInfo·IOPSNotificationCreateRunLoopSource), 스크린샷·다운로드는
+   이미 지켜보던 선반 폴더만. 새로 묻는 권한 없음
+
+4. 권한 없음: Trackpad Edge Controls
    - 손가락 좌표(MultitouchSupport)·내장 화면 밝기(DisplayServices)는 비공개 프레임워크를 실행 중에만 dlopen. 없으면 기능만 꺼짐
    - 음량은 CoreAudio, 커서 고정은 CGAssociateMouseAndMouseCursorPosition, 진동은 NSHapticFeedbackManager(모두 공개 API)
    - 타이핑 직후 판정은 CGEventSource.secondsSinceLastEventType(키 입력 뒤 지난 시간)만, Hold ⌥는 CGEventSource.flagsState(수식키 상태)만 쓴다. 키를 읽지 않아 입력 모니터링 권한이 필요 없다

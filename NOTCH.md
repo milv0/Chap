@@ -540,9 +540,25 @@ Import는 launchable·일반·hidden menu 설정을 적용하지만, 노치 설�
   `ViewThatFits`로 도커 폭에 들어가는 모양을 고른다: 막대 셋 + 글자 → 막대 셋 → 32pt 막대 셋 → 숫자만.
 - 저장 공간은 시동 디스크(`/`)의 `volumeAvailableCapacityForImportantUsage`·`volumeTotalCapacity`(공개 API, 권한 없음)를
   열 때와 30초마다 utility 큐에서 읽는다(Finder의 사용 가능 공간과 같다).
+  Storage 칸을 누르면 `x-apple.systempreferences:com.apple.settings.Storage`(시스템 설정 → 저장 공간)를 연다.
+  Chap은 파일을 지우지 않는다(정리는 macOS 저장 공간 관리에 맡긴다).
 - 도커가 열려 있는 동안만 잰다(`SystemUsageModel`): 열 때 CPU 기준 틱과 메모리를 읽고 0.6초 뒤 첫 CPU 값, 그다음 2초마다
   (tolerance 0.5초). 뷰가 사라지거나 `willHidePanel`이면 타이머를 멈춰 닫힌 동안은 아무 일도 하지 않는다.
 - 측정은 공개 Mach API(`host_statistics` HOST_CPU_LOAD_INFO, `host_statistics64` HOST_VM_INFO64, `host_page_size`)로
   메인 스레드에서 읽는다(수 마이크로초, 권한 없음). 계산은 `SystemUsagePolicy`: CPU = 두 측정 사이 (user + system + nice) / 전체 틱
   (32비트 넘침 허용), 메모리 = active + inactive + speculative − (purgeable + external) + wired + compressed. 공식은 RunCat을 만든
   Kyome22의 SystemInfoKit(Apache 2.0)과 같다.
+
+## 노치 활동 (Notch Activity)
+
+- 노치 양옆으로 잠깐 펼쳐졌다 접히는 알림. `NotchActivityController`가 한 번에 하나씩 보여 주고, 차례는
+  `NotchActivityQueue`(ChapCore): 음량·밝기는 바로 보이고 가려진 알림은 앞줄로 돌아간다, 같은 종류는 하나만 기다린다,
+  대기는 3개까지. 보이는 시간: 음량·밝기 1초(움직일 때마다 다시), 전원 2.5초, 다운로드·스크린샷 3초.
+- 모양: Drop·Timer 배지(`NotchBadgeShape`) 두 쪽을 좌우로 붙인 검정 섬. 가운데 직선 변이 하드웨어 노치와 이어지고, 양끝 위는
+  6pt 오목 플레어, 아래 모서리는 13pt. 높이는 노치 그대로이고 양옆으로만 펼친다(노치 아래로 내려오지 않는다). 폭 = 노치 + 2 × (110pt 날개 + 6pt 플레어).
+  왼쪽 날개: 아이콘·이름(한 줄, 최소 0.8배). 오른쪽 날개: 값(음량·밝기는 58pt·4pt 막대 + 숫자, 전원 %, 스크린샷 Saved, 다운로드 파일 이름).
+- 펼침: 노치 폭에서 시작해 스프링(0.38초)으로 양옆이 자란다. 동작 줄이기면 0.15초 ease-out. 접힘은 반대로 노치 폭까지 줄인 뒤 창을 내린다.
+- 창 레벨은 배지보다 한 단계 위(`statusBar + 2`)라 펼쳐진 동안 Drop·Timer 배지를 덮는다. 창은 노치 높이만 차지한다.
+  음량·밝기·전원은 클릭을 메뉴 막대에 넘기고(`ignoresMouseEvents`), 스크린샷·다운로드는 누르면 Finder에서 그 파일을 보여 준다.
+- 노치가 없는 화면, 도커가 열려 있을 때, 가림막이 있을 때는 보이지 않는다(I16·I28). 트랙패드 막대는 그때 예전처럼 노치 아래 떠 있는 막대로 보인다.
+- 노치 왼쪽 배지: 타이머가 돌면 남은 시계, 타이머 없이 Keep Awake만 켜져 있으면 번개와 짧은 남은 시간(`3h`, `45m`, 30초마다 다시 그림).

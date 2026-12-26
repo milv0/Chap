@@ -31,6 +31,15 @@ enum KeepAwakePolicy {
         return "\(hours)h \(minutes)m"
     }
 
+    /// 노치 배지용 짧은 남은 시간: 1시간 넘게 남으면 "3h"(올림), 그 아래는 "45m". 만료·과거면 "0m".
+    static func badgeLabel(until end: Date, now: Date) -> String {
+        let remaining = end.timeIntervalSince(now)
+        guard remaining > 0 else { return "0m" }
+        let totalMinutes = Int((remaining / 60).rounded(.up))
+        if totalMinutes < 60 { return "\(totalMinutes)m" }
+        return "\(Int((Double(totalMinutes) / 60).rounded(.up)))h"
+    }
+
     /// 시계형 남은 시간. 항상 "h:mm:ss" 형식을 벗어나지 않는다:
     /// "0:45:00", "1:07:05", "12:00:00". 만료·과거면 "0:00:00".
     /// 부분 초는 올림해 세션이 실제보다 먼저 0으로 보이지 않게 한다.

@@ -228,6 +228,67 @@ struct NotchRenderTool {
         }
     }
 
+    @Test("render notch activities", .enabled(if: NotchRenderTool.outputDirectory != nil))
+    func renderNotchActivities() async throws {
+        let directory = URL(fileURLWithPath: try #require(Self.outputDirectory), isDirectory: true)
+        let notch = CGSize(width: 185, height: 32)
+        let screenshot =
+            (try? FileManager.default.contentsOfDirectory(
+                at: ScreenshotShelf.directory(), includingPropertiesForKeys: nil))?
+            .first { $0.pathExtension.lowercased() == "png" }
+            ?? URL(fileURLWithPath: "/tmp/missing.png")
+        let cases: [(String, NotchActivity)] = [
+            ("notch-activity-volume", .level(.volume, value: 0.62)),
+            ("notch-activity-brightness", .level(.brightness, value: 0.28)),
+            (
+                "notch-activity-charging",
+                .power(PowerState(isPluggedIn: true, isCharging: true, percent: 82))
+            ),
+            (
+                "notch-activity-battery",
+                .power(PowerState(isPluggedIn: false, isCharging: false, percent: 64))
+            ),
+            ("notch-activity-screenshot", .screenshot(screenshot)),
+            (
+                "notch-activity-download",
+                .download(URL(fileURLWithPath: "/tmp/Quarterly Report Final v3.pdf"))
+            ),
+        ]
+        if screenshot.path != "/tmp/missing.png" {
+            _ = await ThumbnailLoader.image(for: screenshot, maxPixelSize: 240)
+        }
+        for (name, activity) in cases {
+            let model = NotchActivityModel()
+            model.activity = activity
+            model.isExpanded = true
+            let size = NotchActivityView.size(notchWidth: notch.width, notchHeight: notch.height)
+            let view = ZStack(alignment: .top) {
+                Color(white: 0.85)
+                UnevenRoundedRectangle(
+                    bottomLeadingRadius: NotchGeometry.badgeCornerRadius,
+                    bottomTrailingRadius: NotchGeometry.badgeCornerRadius, style: .continuous
+                )
+                .fill(Color.black)
+                .frame(width: notch.width, height: notch.height)
+                NotchActivityView(model: model, notchWidth: notch.width, notchHeight: notch.height)
+                    .frame(width: size.width, height: size.height)
+            }
+            .frame(width: size.width + 40, height: size.height + 16)
+            try Self.renderPNG(view).write(to: directory.appendingPathComponent("\(name).png"))
+        }
+        // Keep Awake만 켜져 있을 때의 왼쪽 배지.
+        let frame = NotchLauncherPolicy.timerBadgeFrame(
+            notchRect: CGRect(origin: .zero, size: notch))
+        let badge = ZStack(alignment: .topLeading) {
+            Color(white: 0.85)
+            NotchTimerBadgeView(endDate: Date().addingTimeInterval(2.5 * 3600), kind: .keepAwake)
+                .frame(width: frame.width, height: frame.height)
+        }
+        .frame(width: frame.width + 20, height: 48)
+        try Self.renderPNG(badge).write(
+            to: directory.appendingPathComponent("notch-keep-awake-badge.png"))
+    }
+
     /// 닫히는 검정 띠 위로 타이머 배지를 먼저 올린 중간 프레임. 배지가
     /// 띠에서 끊겨 튀어나오지 않고 노치 왼쪽으로 자연스럽게 이어지는지 본다.
     @Test(

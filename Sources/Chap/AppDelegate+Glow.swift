@@ -88,19 +88,25 @@ extension AppDelegate {
 
     /// 새 스크린샷·다운로드를 지켜볼 폴더를 설정에 맞춘다. 그 선반이 노치에 놓여 있을 때만 지켜본다
     /// (놓이지 않은 선반의 폴더는 열지 않아, 그 때문에 macOS 폴더 접근 허락을 새로 묻지 않는다).
+    /// 새 파일이 오면 Notch Glow(Also Glow When → New Files)와 노치 활동(Screenshots·Downloads)이 쓴다.
     /// Chap Drop은 빛나지 않는다: 파일을 끌어오는 동안 도커 테두리가 이미 빛나, 놓은 뒤 또 빛나면 겹친다.
     func refreshArrivalWatchers() {
         guard !isRunningTests else { return }
-        let watches =
-            config.notchGlowEnabled && config.notchGlowArrivals
-            && NotchLauncherController.notchScreen() != nil
+        let glows = config.notchGlowEnabled && config.notchGlowArrivals
+        let hasNotch = NotchLauncherController.notchScreen() != nil
         let placed = Set(config.notchWidgets)
+        let watchesScreenshots =
+            hasNotch && placed.contains(.screenshots)
+            && (glows || config.notchActivities.screenshots)
+        let watchesDownloads =
+            hasNotch && placed.contains(.downloads)
+            && (glows || config.notchActivities.downloads)
         screenshotFolderWatcher = folderWatcher(
-            screenshotFolderWatcher, enabled: watches && placed.contains(.screenshots),
+            screenshotFolderWatcher, enabled: watchesScreenshots,
             url: ScreenshotShelf.directory()
         ) { [weak self] in self?.checkScreenshotArrival() }
         downloadsFolderWatcher = folderWatcher(
-            downloadsFolderWatcher, enabled: watches && placed.contains(.downloads),
+            downloadsFolderWatcher, enabled: watchesDownloads,
             url: DownloadsShelf.directory()
         ) { [weak self] in self?.checkDownloadArrival() }
     }
@@ -124,21 +130,52 @@ extension AppDelegate {
 
     private func checkScreenshotArrival() {
         let previous = ScreenshotShelf.lastKnownNewest
-        ScreenshotShelf.recentScreenshotsAsync { [weak self] _ in
+        ScreenshotShelf.recentScreenshotsAsync { [weak self] files in
             guard
                 NotchGlowPolicy.isNewArrival(
                     previous: previous, newest: ScreenshotShelf.lastKnownNewest, now: Date())
             else { return }
-            self?.flashNotchGlow(.arrival)
+            self?.announceArrival(
+                files.first.map(NotchActivity.screenshot), showsActivity: \.screenshots)
         }
     }
 
     private func checkDownloadArrival() {
         let previous = DownloadsShelf.lastKnownNewest
-        DownloadsShelf.newestDownloadAsync { [weak self] newest in
-            guard NotchGlowPolicy.isNewArrival(previous: previous, newest: newest, now: Date())
+        DownloadsShelf.recentFilesAsync { [weak self] files in
+            guard
+                NotchGlowPolicy.isNewArrival(
+                    previous: previous, newest: DownloadsShelf.lastKnownNewest, now: Date())
             else { return }
-            self?.flashNotchGlow(.arrival)
+            self?.announceArrival(
+                files.first.map(NotchActivity.download), showsActivity: \.downloads)
+        }
+    }
+
+    /// 새 파일: 노치 활동을 켰으면 노치 양옆에 잠깐 보이고(빛과 겹치지 않게 그때는 빛내지 않는다),
+    /// 아니면 New Files 빛만.
+    private func announceArrival(
+        _ activity: NotchActivity?, showsActivity: KeyPath<NotchActivitySettings, Bool>
+    ) {
+        if let activity, config.notchActivities[keyPath: showsActivity],
+            notchActivity.show(activity)
+        {
+            return
+        }
+        flashNotchGlow(.arrival)
+    }
+
+    // MARK: Power
+
+    /// 전원 연결·분리 감지를 설정에 맞춘다. 배터리가 없는 Mac에서는 알리지 않는다(`PowerState`).
+    func refreshPowerWatcher() {
+        guard !isRunningTests, config.notchActivities.power else {
+            powerWatcher.stop()
+            return
+        }
+        powerWatcher.start { [weak self] previous, current in
+            guard PowerState.isWorthShowing(from: previous, to: current) else { return }
+            self?.notchActivity.show(.power(current))
         }
     }
 }

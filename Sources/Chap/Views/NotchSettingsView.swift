@@ -82,6 +82,7 @@ struct NotchSettingsView: View {
             Group {
                 dockSection
                 stripSection
+                activitySection
             }
         }
     }
@@ -145,6 +146,33 @@ extension NotchSettingsView {
             SettingsSectionHeader(
                 title: "Dock", systemImage: "rectangle.split.3x1",
                 note: "Click a shelf to turn it off; drag or right-click slots 3–6.")
+        }
+    }
+
+    /// 노치 양옆으로 잠깐 펼쳐지는 알림. 스크린샷·다운로드는 그 선반이 칸에 놓여 있을 때만 알린다
+    /// (놓이지 않은 선반의 폴더는 열지 않는다). 음량·밝기 막대는 Trackpad → Level Bar를 따른다.
+    fileprivate var activitySection: some View {
+        Section {
+            SettingsRow(
+                title: "Show",
+                subtitle: "Unfolds beside the notch for a moment, then tucks away.",
+                help: "Charging: when you plug in or unplug a MacBook. Screenshots and Downloads: "
+                    + "when a new file lands in a shelf you placed in Slots. Click a file to see it "
+                    + "in Finder. Trackpad volume and brightness also show here."
+            ) {
+                HStack(spacing: 14) {
+                    Toggle("Charging", isOn: $vm.notchActivities.power)
+                    Toggle("Screenshots", isOn: $vm.notchActivities.screenshots)
+                    Toggle("Downloads", isOn: $vm.notchActivities.downloads)
+                }
+                .toggleStyle(.checkbox)
+                .fixedSize()
+            }
+            .onChange(of: vm.notchActivities) { _, _ in onSave() }
+        } header: {
+            SettingsSectionHeader(
+                title: "Notch Activity", systemImage: "capsule.on.rectangle",
+                note: "Quick news around the notch. No permission needed.")
         }
     }
 

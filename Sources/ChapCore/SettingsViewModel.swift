@@ -32,6 +32,7 @@ public struct SettingsPayload {
     public var notchWidgets: [NotchWidget] { config.notchWidgets }
     public var notchSystemBar: Bool { config.notchSystemBar }
     public var trackpadEdges: TrackpadEdgeSettings { config.trackpadEdges }
+    public var notchActivities: NotchActivitySettings { config.notchActivities }
 }
 
 public final class SettingsViewModel: ObservableObject {
@@ -61,6 +62,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var notchWidgets: [NotchWidget]
     @Published public var notchSystemBar: Bool
     @Published public var trackpadEdges: TrackpadEdgeSettings
+    @Published public var notchActivities: NotchActivitySettings
     @Published public var originalSites: [Site]
     @Published public var originalGuide: Bool
     @Published public var originalLogin: Bool
@@ -75,6 +77,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalNotchWidgets: [NotchWidget]
     @Published public var originalNotchSystemBar: Bool
     @Published public var originalTrackpadEdges: TrackpadEdgeSettings
+    @Published public var originalNotchActivities: NotchActivitySettings
     @Published public var originalNotchMirrorEnabled: Bool
     @Published public var originalNotchQuickNoteEnabled: Bool
     @Published public var originalNotchCoverScreensEnabled: Bool
@@ -107,6 +110,7 @@ public final class SettingsViewModel: ObservableObject {
             || notchWidgets != originalNotchWidgets
             || notchSystemBar != originalNotchSystemBar
             || trackpadEdges != originalTrackpadEdges
+            || notchActivities != originalNotchActivities
             || notchMirrorEnabled != originalNotchMirrorEnabled
             || notchQuickNoteEnabled != originalNotchQuickNoteEnabled
             || notchCoverScreensEnabled != originalNotchCoverScreensEnabled
@@ -149,6 +153,7 @@ public final class SettingsViewModel: ObservableObject {
         notchWidgets = config.notchWidgets
         notchSystemBar = config.notchSystemBar
         trackpadEdges = config.trackpadEdges
+        notchActivities = config.notchActivities
         markSaved()
         DispatchQueue.main.async { [weak self] in self?.isApplyingImportedConfig = false }
     }
@@ -174,6 +179,7 @@ public final class SettingsViewModel: ObservableObject {
         originalNotchWidgets = notchWidgets
         originalNotchSystemBar = notchSystemBar
         originalTrackpadEdges = trackpadEdges
+        originalNotchActivities = notchActivities
         originalNotchMirrorEnabled = notchMirrorEnabled
         originalNotchQuickNoteEnabled = notchQuickNoteEnabled
         originalNotchCoverScreensEnabled = notchCoverScreensEnabled
@@ -243,6 +249,7 @@ public final class SettingsViewModel: ObservableObject {
             notchWidgets: notchWidgets,
             notchSystemBar: notchSystemBar,
             trackpadEdges: trackpadEdges,
+            notchActivities: notchActivities,
             sites: sites)
     }
 
@@ -283,6 +290,7 @@ public final class SettingsViewModel: ObservableObject {
             notchWidgets: config.notchWidgets,
             notchSystemBar: config.notchSystemBar,
             trackpadEdges: config.trackpadEdges,
+            notchActivities: config.notchActivities,
             saveDebouncer: saveDebouncer)
     }
 
@@ -312,6 +320,7 @@ public final class SettingsViewModel: ObservableObject {
         notchWidgets: [NotchWidget] = NotchWidget.defaultSlots,
         notchSystemBar: Bool = true,
         trackpadEdges: TrackpadEdgeSettings = .default,
+        notchActivities: NotchActivitySettings = .default,
         saveDebouncer: SaveDebouncer = SaveDebouncer()
     ) {
         self.sites = sites
@@ -343,6 +352,8 @@ public final class SettingsViewModel: ObservableObject {
         self.originalNotchSystemBar = notchSystemBar
         self.trackpadEdges = trackpadEdges
         self.originalTrackpadEdges = trackpadEdges
+        self.notchActivities = notchActivities
+        self.originalNotchActivities = notchActivities
         self.originalSites = sites
         self.originalGuide = showGuideWindow
         self.originalLogin = launchAtLogin
