@@ -53,6 +53,7 @@ struct NotchSettingsView: View {
         case .downloads: return "Downloads"
         case .awake: return "Keep Awake"
         case .todo: return "To-do"
+        case .textTools: return "Text Tools"
         case .launchers: return "Launchers"
         case .drop: return "Drop"
         case .none: return "Empty"
@@ -68,6 +69,7 @@ struct NotchSettingsView: View {
         case .downloads: return "arrow.down.circle"
         case .awake: return "bolt.fill"
         case .todo: return "checklist"
+        case .textTools: return "textformat"
         case .launchers: return "square.grid.2x2"
         case .drop: return "tray.and.arrow.down.fill"
         default: return "square.dashed"
@@ -300,7 +302,7 @@ private struct WidgetSlotBox: View {
     /// 이 칸에 놓을 수 있는 위젯(메뉴·VoiceOver 동작).
     private var choices: [NotchWidget] {
         [
-            .launchers, .apps, .screenshots, .downloads, .awake, .todo,
+            .launchers, .apps, .screenshots, .downloads, .awake, .todo, .textTools,
         ].filter {
             $0.fits(slot: index)
         }

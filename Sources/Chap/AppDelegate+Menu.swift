@@ -407,6 +407,9 @@ extension AppDelegate {
             return self.keepAwake.sessionEnd
         }
         notchLauncher.onPanelShown = { [weak self] in self?.notchActivity.dismissAll() }
+        NotchTextToolsView.timeZoneIdentifiersProvider = { [weak self] in
+            self?.config.textToolsTimeZones ?? TextToolsTimeZones.defaultIdentifiers
+        }
         notchActivity.canShowProvider = { [weak self] in
             guard let self else { return false }
             return !self.notchLauncher.isPanelOpen && !self.coverScreensController.isOn

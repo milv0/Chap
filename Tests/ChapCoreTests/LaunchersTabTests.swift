@@ -106,14 +106,15 @@ struct AppsSlotTests {
         #expect(NotchSlotContent.slots(widgets: [.apps], sites: []).isEmpty)
     }
 
-    @Test("the first layout fills six slots with every placeable widget")
+    @Test("the first layout fills six slots, and Text Tools waits in the Add row")
     func defaultLayoutFillsEverySlot() {
         let all: [NotchWidget] = [.screenshots, .downloads, .launchers, .apps, .awake, .todo]
         #expect(NotchWidget.normalizedSlots(all) == all)
-        // 칸에 놓을 수 있는 위젯(빈 칸·Drop 제외)은 기본 배치의 여섯이다. CPU·메모리는 칸이 아니라 아래 한 줄이다.
+        // 칸에 놓을 수 있는 위젯(빈 칸·Drop 제외)은 기본 배치의 여섯과 Text Tools다. 칸이 여섯뿐이라
+        // Text Tools는 처음에 Add 줄에서 기다린다. CPU·메모리는 칸이 아니라 아래 한 줄이다.
         let placeable = Set(NotchWidget.allCases).subtracting([.none, .drop])
-        #expect(placeable == Set(all))
-        #expect(NotchSlotsBoard.unplaced(in: NotchWidget.defaultSlots).isEmpty)
+        #expect(placeable == Set(all + [.textTools]))
+        #expect(NotchSlotsBoard.unplaced(in: NotchWidget.defaultSlots) == [.textTools])
     }
 }
 

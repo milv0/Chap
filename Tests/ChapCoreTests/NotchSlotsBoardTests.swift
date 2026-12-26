@@ -20,8 +20,8 @@ struct NotchSlotsBoardTests {
     @Test("clearing a slot sends its widget to the Add row")
     func clearingSendsToAdd() throws {
         let cleared = try #require(NotchSlotsBoard.assigning(.none, to: 5, in: full))
-        #expect(NotchSlotsBoard.unplaced(in: cleared) == [.todo])
-        #expect(NotchSlotsBoard.unplaced(in: full).isEmpty)
+        #expect(NotchSlotsBoard.unplaced(in: cleared) == [.todo, .textTools])
+        #expect(NotchSlotsBoard.unplaced(in: full) == [.textTools])
     }
 
     @Test("the CPU line is on by default and its off state is saved")

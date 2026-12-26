@@ -33,6 +33,7 @@ public struct SettingsPayload {
     public var notchSystemBar: Bool { config.notchSystemBar }
     public var trackpadEdges: TrackpadEdgeSettings { config.trackpadEdges }
     public var notchActivities: NotchActivitySettings { config.notchActivities }
+    public var textToolsTimeZones: [String] { config.textToolsTimeZones }
 }
 
 public final class SettingsViewModel: ObservableObject {
@@ -63,6 +64,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var notchSystemBar: Bool
     @Published public var trackpadEdges: TrackpadEdgeSettings
     @Published public var notchActivities: NotchActivitySettings
+    @Published public var textToolsTimeZones: [String]
     @Published public var originalSites: [Site]
     @Published public var originalGuide: Bool
     @Published public var originalLogin: Bool
@@ -78,6 +80,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var originalNotchSystemBar: Bool
     @Published public var originalTrackpadEdges: TrackpadEdgeSettings
     @Published public var originalNotchActivities: NotchActivitySettings
+    @Published public var originalTextToolsTimeZones: [String]
     @Published public var originalNotchMirrorEnabled: Bool
     @Published public var originalNotchQuickNoteEnabled: Bool
     @Published public var originalNotchCoverScreensEnabled: Bool
@@ -111,6 +114,7 @@ public final class SettingsViewModel: ObservableObject {
             || notchSystemBar != originalNotchSystemBar
             || trackpadEdges != originalTrackpadEdges
             || notchActivities != originalNotchActivities
+            || textToolsTimeZones != originalTextToolsTimeZones
             || notchMirrorEnabled != originalNotchMirrorEnabled
             || notchQuickNoteEnabled != originalNotchQuickNoteEnabled
             || notchCoverScreensEnabled != originalNotchCoverScreensEnabled
@@ -154,6 +158,7 @@ public final class SettingsViewModel: ObservableObject {
         notchSystemBar = config.notchSystemBar
         trackpadEdges = config.trackpadEdges
         notchActivities = config.notchActivities
+        textToolsTimeZones = config.textToolsTimeZones
         markSaved()
         DispatchQueue.main.async { [weak self] in self?.isApplyingImportedConfig = false }
     }
@@ -180,6 +185,7 @@ public final class SettingsViewModel: ObservableObject {
         originalNotchSystemBar = notchSystemBar
         originalTrackpadEdges = trackpadEdges
         originalNotchActivities = notchActivities
+        originalTextToolsTimeZones = textToolsTimeZones
         originalNotchMirrorEnabled = notchMirrorEnabled
         originalNotchQuickNoteEnabled = notchQuickNoteEnabled
         originalNotchCoverScreensEnabled = notchCoverScreensEnabled
@@ -250,6 +256,7 @@ public final class SettingsViewModel: ObservableObject {
             notchSystemBar: notchSystemBar,
             trackpadEdges: trackpadEdges,
             notchActivities: notchActivities,
+            textToolsTimeZones: textToolsTimeZones,
             sites: sites)
     }
 
@@ -291,6 +298,7 @@ public final class SettingsViewModel: ObservableObject {
             notchSystemBar: config.notchSystemBar,
             trackpadEdges: config.trackpadEdges,
             notchActivities: config.notchActivities,
+            textToolsTimeZones: config.textToolsTimeZones,
             saveDebouncer: saveDebouncer)
     }
 
@@ -321,6 +329,7 @@ public final class SettingsViewModel: ObservableObject {
         notchSystemBar: Bool = true,
         trackpadEdges: TrackpadEdgeSettings = .default,
         notchActivities: NotchActivitySettings = .default,
+        textToolsTimeZones: [String] = TextToolsTimeZones.defaultIdentifiers,
         saveDebouncer: SaveDebouncer = SaveDebouncer()
     ) {
         self.sites = sites
@@ -354,6 +363,8 @@ public final class SettingsViewModel: ObservableObject {
         self.originalTrackpadEdges = trackpadEdges
         self.notchActivities = notchActivities
         self.originalNotchActivities = notchActivities
+        self.textToolsTimeZones = textToolsTimeZones
+        self.originalTextToolsTimeZones = textToolsTimeZones
         self.originalSites = sites
         self.originalGuide = showGuideWindow
         self.originalLogin = launchAtLogin

@@ -78,6 +78,7 @@ struct NotchRenderTool {
             NotchLaunchersTabPreview.tab = nil
             NotchSystemBar.previewSample = nil
             NotchSystemBar.previewStorage = nil
+            NotchTextToolsView.previewInput = nil
             NotchLaunchersTabPreview.titleHovered = false
             DS.accentChoice = .default
         }
@@ -114,6 +115,8 @@ struct NotchRenderTool {
             // 칸을 두 개만 쓰거나 하나도 안 쓰면 도커가 검정 띠 폭까지 좁아진다.
             ("notch-glass-light-two-slots", .glass, .light, Color(white: 0.92)),
             ("notch-glass-dark-no-slots", .glass, .dark, Color(white: 0.16)),
+            ("notch-glass-light-text-tools", .glass, .light, Color(white: 0.92)),
+            ("notch-glass-dark-text-tools", .glass, .dark, Color(white: 0.16)),
         ]
         for (name, style, scheme, backdrop) in variants {
             DS.accentChoice =
@@ -158,6 +161,9 @@ struct NotchRenderTool {
                 name.hasSuffix("-bottomline-high")
                 ? (cpu: 0.92, used: gigabyte * 145 / 10, total: 16 * gigabyte)
                 : (cpu: 0.23, used: gigabyte * 98 / 10, total: 16 * gigabyte)
+            // Text Tools: 다크 렌더는 UTC 시각을 붙여 넣은 모습.
+            NotchTextToolsView.previewInput =
+                name == "notch-glass-dark-text-tools" ? "2026-12-26T05:00:00Z" : nil
             // 494 GB 디스크. 높은 렌더는 거의 찬 모습(주황).
             NotchSystemBar.previewStorage =
                 name.hasSuffix("-bottomline-high")
@@ -174,9 +180,11 @@ struct NotchRenderTool {
                     ? todoSlots
                     : name.hasSuffix("-launchers")
                         ? launcherSlots
-                        : name.hasSuffix("-two-slots")
-                            ? Array(previewSlots.suffix(2))
-                            : name.hasSuffix("-no-slots") ? [] : previewSlots,
+                        : name.hasSuffix("-text-tools")
+                            ? Array(previewSlots.prefix(3)) + [.textTools]
+                            : name.hasSuffix("-two-slots")
+                                ? Array(previewSlots.suffix(2))
+                                : name.hasSuffix("-no-slots") ? [] : previewSlots,
                 showsMirror: config.notchMirrorEnabled,
                 showsNote: config.notchQuickNoteEnabled,
                 showsCoverScreens: config.notchCoverScreensEnabled,
