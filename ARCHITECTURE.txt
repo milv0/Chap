@@ -85,7 +85,7 @@ Sources/
 │       ├── NotchDropViews.swift   ← Chap Drop Finder식 파일 행·우측 count 배지
 │       ├── NotchDownloadsShelfView.swift ← 다운로드 위젯 (패널 snapshot 렌더, 아이콘·파일명·짧은 시각, 우클릭 공유)
 │       ├── NotchScreenshotShelfView.swift ← 스크린샷 위젯 (패널 snapshot 렌더, 제목 클릭 → 저장 폴더를 Finder로)
-│       ├── NotchSystemView.swift  ← 도커 아래 CPU·메모리·저장 공간 한 줄 NotchSystemBar (막대 셋, 도커 폭에 맞춰 글자→막대 길이→숫자만으로 줄이고 도커를 넓히지 않음. 도커가 열려 있는 동안만 CPU·메모리 2초·저장 공간 30초(utility 큐, URLResourceValues)마다 잼: SystemUsageSampler·SystemUsageModel)
+│       ├── NotchSystemView.swift  ← 도커 아래 CPU·메모리·저장 공간 한 줄 NotchSystemBar (막대 셋, 도커 폭에 맞춰 글자→막대 길이→숫자만으로 줄이고 도커를 넓히지 않음. 도커가 열려 있는 동안만 CPU·메모리 2초·저장 공간 30초(utility 큐, URLResourceValues)마다 잼. Storage를 누르면 시스템 설정 → 저장 공간: SystemUsageSampler·SystemUsageModel)
 │       ├── NotchTodoView.swift    ← 노치 To-do 칸 (남은 수, 추가·체크·수정·삭제, 칸 밖 클릭 시 확정, 열 때 정하는 가변 폭)
 │       ├── NotchLaunchersTabView.swift ← 탭 칸 공용 머리(NotchTabHeader)·Launchers 칸(Sites|Finder 목록)·Apps 칸(NotchAppsSlot: 탭 없이 제목 하나 + 아이콘 격자, 4개까지 2열·5~6개 3열), Launchers 마지막 탭 기억, 고른 탭은 이름 대신 ›만 설정을 연다(NotchTabTitle), 제목 줄 빈 자리 클릭·두 손가락 스와이프로 탭 전환(tabSwipe, NotchTabMotion)
 │       ├── NotchWidgetViews.swift ← 위젯 공용(팔레트·제목·칸 높이), 선반 스크롤 목록·접기 버튼·띠 선반 아이콘

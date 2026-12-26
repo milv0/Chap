@@ -242,7 +242,7 @@ struct NotchSystemBar: View {
                 .accessibilityHidden(true)
             meter(title: "CPU", value: cpu, width: meterWidth)
             meter(title: "Memory", value: memory, width: meterWidth)
-            meter(title: "Storage", value: storage, width: meterWidth)
+            storageLink { meter(title: "Storage", value: storage, width: meterWidth) }
             Spacer(minLength: 8)
             if showsDetail, !detail.isEmpty {
                 Text(detail)
@@ -277,6 +277,7 @@ struct NotchSystemBar: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(title)
                 .accessibilityValue(SystemUsagePolicy.percentLabel(value))
+                .onTapGesture { if title == "Storage" { Self.openStorageSettings() } }
             }
             Spacer(minLength: 0)
         }
@@ -294,6 +295,21 @@ struct NotchSystemBar: View {
                 SystemUsagePolicy.storageDetailLabel(availableBytes: storageValues.available))
         }
         return parts.joined(separator: " · ")
+    }
+
+    /// 저장 공간 칸을 누르면 macOS 시스템 설정의 저장 공간을 연다. Chap은 파일을 지우지 않는다:
+    /// 정리는 macOS의 저장 공간 관리(권장 사항·큰 파일 검토)에 맡긴다.
+    private func storageLink<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        Button(action: Self.openStorageSettings) { content().contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .help("Open Storage settings")
+            .accessibilityHint("Opens Storage in System Settings")
+    }
+
+    static func openStorageSettings() {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.settings.Storage")
+        else { return }
+        NSWorkspace.shared.open(url)
     }
 
     private func meter(title: String, value: Double?, width: CGFloat) -> some View {

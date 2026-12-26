@@ -540,6 +540,8 @@ Import는 launchable·일반·hidden menu 설정을 적용하지만, 노치 설�
   `ViewThatFits`로 도커 폭에 들어가는 모양을 고른다: 막대 셋 + 글자 → 막대 셋 → 32pt 막대 셋 → 숫자만.
 - 저장 공간은 시동 디스크(`/`)의 `volumeAvailableCapacityForImportantUsage`·`volumeTotalCapacity`(공개 API, 권한 없음)를
   열 때와 30초마다 utility 큐에서 읽는다(Finder의 사용 가능 공간과 같다).
+  Storage 칸을 누르면 `x-apple.systempreferences:com.apple.settings.Storage`(시스템 설정 → 저장 공간)를 연다.
+  Chap은 파일을 지우지 않는다(정리는 macOS 저장 공간 관리에 맡긴다).
 - 도커가 열려 있는 동안만 잰다(`SystemUsageModel`): 열 때 CPU 기준 틱과 메모리를 읽고 0.6초 뒤 첫 CPU 값, 그다음 2초마다
   (tolerance 0.5초). 뷰가 사라지거나 `willHidePanel`이면 타이머를 멈춰 닫힌 동안은 아무 일도 하지 않는다.
 - 측정은 공개 Mach API(`host_statistics` HOST_CPU_LOAD_INFO, `host_statistics64` HOST_VM_INFO64, `host_page_size`)로

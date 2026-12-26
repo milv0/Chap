@@ -210,7 +210,7 @@ struct QAView: View {
                 ),
                 (
                     "노치 아래 CPU·메모리·저장 공간 줄은 뭔가요?",
-                    "도커 맨 아래 얇은 한 줄에 CPU·메모리·저장 공간(시동 디스크) 사용률과, \"9.8 of 16 GB · 312 GB free\"처럼 쓰는 메모리와 남은 공간을 보여 줍니다. 85%를 넘으면 막대가 주황으로 바뀌고, 도커가 좁으면 글자부터 줄여 한 줄에 맞춥니다. 노치가 열려 있는 동안만 CPU·메모리는 2초마다, 저장 공간은 30초마다 macOS 공개 API로 읽고, 닫히면 멈춥니다. 권한이 필요 없고 아무것도 기록하지 않습니다. 칸을 쓰지 않으며, Settings → Notch → CPU, Memory & Storage에서 끌 수 있습니다."
+                    "도커 맨 아래 얇은 한 줄에 CPU·메모리·저장 공간(시동 디스크) 사용률과, \"9.8 of 16 GB · 312 GB free\"처럼 쓰는 메모리와 남은 공간을 보여 줍니다. 85%를 넘으면 막대가 주황으로 바뀌고, 도커가 좁으면 글자부터 줄여 한 줄에 맞춥니다. 노치가 열려 있는 동안만 CPU·메모리는 2초마다, 저장 공간은 30초마다 macOS 공개 API로 읽고, 닫히면 멈춥니다. 권한이 필요 없고 아무것도 기록하지 않습니다. Storage를 누르면 시스템 설정의 저장 공간이 열려 macOS 권장 사항으로 공간을 정리할 수 있습니다(Chap은 파일을 지우지 않습니다). 칸을 쓰지 않으며, Settings → Notch → CPU, Memory & Storage에서 끌 수 있습니다."
                 ),
                 (
                     "메뉴 막대 물범이 꼬리를 흔들어요.",
@@ -504,7 +504,7 @@ struct QAView: View {
                 ),
                 (
                     "What is the CPU, memory, and storage line under the dock?",
-                    "A thin line at the bottom of the dock shows CPU, memory, and startup disk usage, plus memory in use and free space, such as \"9.8 of 16 GB · 312 GB free\". A bar turns orange above 85%, and in a narrow dock the text goes first so it stays on one line. Only while the notch is open, Chap reads CPU and memory every 2 seconds and storage every 30, with public macOS APIs, and stops when it closes. No permission is needed and nothing is recorded. It takes no slot; turn it off in Settings → Notch → CPU, Memory & Storage."
+                    "A thin line at the bottom of the dock shows CPU, memory, and startup disk usage, plus memory in use and free space, such as \"9.8 of 16 GB · 312 GB free\". A bar turns orange above 85%, and in a narrow dock the text goes first so it stays on one line. Only while the notch is open, Chap reads CPU and memory every 2 seconds and storage every 30, with public macOS APIs, and stops when it closes. No permission is needed and nothing is recorded. Click Storage to open Storage in System Settings and free up space with the macOS recommendations (Chap never deletes files). It takes no slot; turn it off in Settings → Notch → CPU, Memory & Storage."
                 ),
                 (
                     "The seal in the menu bar is wagging its tail.",
