@@ -240,8 +240,8 @@ struct NotchSystemBar: View {
                 .font(DS.notchMeta)
                 .foregroundColor(palette.icon)
                 .accessibilityHidden(true)
-            meter(title: "CPU", value: cpu, width: meterWidth)
-            meter(title: "Memory", value: memory, width: meterWidth)
+            activityMonitorLink { meter(title: "CPU", value: cpu, width: meterWidth) }
+            activityMonitorLink { meter(title: "Memory", value: memory, width: meterWidth) }
             storageLink { meter(title: "Storage", value: storage, width: meterWidth) }
             Spacer(minLength: 8)
             if showsDetail, !detail.isEmpty {
@@ -277,7 +277,13 @@ struct NotchSystemBar: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(title)
                 .accessibilityValue(SystemUsagePolicy.percentLabel(value))
-                .onTapGesture { if title == "Storage" { Self.openStorageSettings() } }
+                .onTapGesture {
+                    if title == "Storage" {
+                        Self.openStorageSettings()
+                    } else {
+                        Self.openActivityMonitor()
+                    }
+                }
             }
             Spacer(minLength: 0)
         }
@@ -304,6 +310,24 @@ struct NotchSystemBar: View {
             .buttonStyle(.plain)
             .help("Open Storage settings")
             .accessibilityHint("Opens Storage in System Settings")
+    }
+
+    /// CPU·메모리 칸을 누르면 활성 상태 보기를 연다(무엇이 바쁜지 거기서 본다). 앱만 열고 권한은 필요 없다.
+    private func activityMonitorLink<Content: View>(@ViewBuilder _ content: () -> Content)
+        -> some View
+    {
+        Button(action: Self.openActivityMonitor) { content().contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .help("Open Activity Monitor")
+            .accessibilityHint("Opens Activity Monitor")
+    }
+
+    static func openActivityMonitor() {
+        guard
+            let url = NSWorkspace.shared.urlForApplication(
+                withBundleIdentifier: "com.apple.ActivityMonitor")
+        else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: .init())
     }
 
     static func openStorageSettings() {
