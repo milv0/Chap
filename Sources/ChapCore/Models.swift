@@ -5,7 +5,7 @@ public enum Defaults {
     /// Info.plist / MARKETING_VERSION과 단일 소스로 유지된다.
     public static let appVersion: String =
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-        ?? "2.35.3"
+        ?? "2.35.4"
     public static let configPath = NSString(string: "~/.chap.json").expandingTildeInPath
     /// 새로 추가한 사이트의 기본 이름 겸 "아직 미완성" 판별용 센티넬.
     /// placeholder 폐기·필수필드 검증·자동 네이밍 로직이 이 값을 기준으로 동작한다.
@@ -537,7 +537,7 @@ public struct Config: Codable {
     public var trackpadEdges: TrackpadEdgeSettings = .default
     /// 노치 양옆으로 잠깐 알려 줄 일(Settings → Notch → Notch Activity). 누락 시 모두 켬.
     public var notchActivities: NotchActivitySettings = .default
-    /// Text Tools 칸이 시간을 보여 줄 시간대 ID(Settings → Tools → Text Tools). 최대 4개, 누락 시 이 Mac + UTC.
+    /// Text Tools 칸이 시간을 보여 줄 시간대 ID(Settings → Notch → Text Tools). 최대 4개, 누락 시 이 Mac + UTC.
     public var textToolsTimeZones: [String] = TextToolsTimeZones.defaultIdentifiers
     /// 어깨 아이콘으로 접어 둔 위젯(Screenshots·Downloads). 노치에서 접고 펴며, 이 Mac의
     /// 표시 선택이라 설정창 저장·가져오기가 바꾸지 않는다. `NotchShoulderPolicy.normalized`로 정리한다.

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// 노치 Text Tools 칸. 입력칸에 시각이나 JSON을 붙여 넣으면(⌘V) 바꾼 결과를 늘어놓고, 결과를 누르면 복사한다.
 /// 사용자가 직접 붙여 넣으므로 Chap은 클립보드를 읽지 않는다. 인터넷을 쓰지 않고, 아무것도 저장하지 않는다.
-/// 판별 규칙은 `TextInspector`(ChapCore), 시간대는 Settings → Tools → Text Tools에서만 고른다.
+/// 판별 규칙은 `TextInspector`(ChapCore), 시간대는 Settings → Notch → Text Tools에서만 고른다.
 struct NotchTextToolsView: View {
     let palette: NotchWidgetPalette
 

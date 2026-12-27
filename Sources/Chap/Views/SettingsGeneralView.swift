@@ -4,7 +4,7 @@ import SwiftUI
 // MARK: - General Tab
 
 /// Settings > General 탭. 앱 자체에 관한 것만: App / Launching, 그리고 버전 표시.
-/// 색·노치 모양·노치 빛은 Appearance 탭, 기능과 Menu Bar는 Tools 탭, 노치 칸은 Notch 탭에 있다.
+/// 색·노치 모양·노치 빛·Menu Bar는 Appearance 탭, ⌥ 기능은 Tools 탭, 노치 칸·Text Tools는 Notch 탭에 있다.
 struct GeneralSettingsView: View {
     @ObservedObject var vm: SettingsViewModel
     @ObservedObject var updateController: UpdateController

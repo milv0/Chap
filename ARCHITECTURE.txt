@@ -73,14 +73,14 @@ Sources/
 │       ├── Components.swift       ← 공용 뷰 (SidebarItem, Minimap, SettingsFormPage/SectionHeader/Row/ToggleRow, OptionKeyField 등)
 │       ├── SettingsView.swift     ← 탭별 본문(탭은 창 툴바), Launchers 전용 sidebar, 탭별 단일 본문, import/가이드 시트
 │       ├── SettingsGeneralView.swift ← General 탭 (App/Launching: 앱 자체 설정만)
-│       ├── SettingsAppearanceView.swift ← Appearance 탭 (Accent Color·Notch Style(Glass/Custom)·Notch Glow: 꾸미기만)
+│       ├── SettingsAppearanceView.swift ← Appearance 탭 (Accent Color·Notch Style(Glass/Custom)·Notch Glow·Menu Bar: 꾸미기만)
 │       ├── SizePresetGrid.swift ← 항목 설정의 크기 프리셋 썸네일 격자 (가로형 줄 / 세로형 줄 + Custom)
-│       ├── SettingsToolsView.swift ← Tools 탭 (Center Window·Quick Note·Cover Screens·Menu Bar)
+│       ├── SettingsToolsView.swift ← Tools 탭 (Center Window·Quick Note·Cover Screens)
 │       ├── SettingsTrackpadView.swift ← Trackpad 탭 (Edge Controls·Edges·Feel, 기본 꺼짐, 못 쓰는 Mac에서는 켜는 줄을 막음)
 │       ├── SettingsConfigTransfer.swift ← Settings config import/export/apply 로직
 │       ├── SettingsGuideSheet.swift ← 사용자 가이드 시트 (한/영 전환)
 │       ├── SettingsPasteJSONSheet.swift ← General More 메뉴 Paste JSON 시트
-│       ├── NotchSettingsView.swift ← Notch 탭 (Dock: 칸·CPU, Memory & Storage·Screenshots 폴더, Notch Strip: 띠 아이콘)
+│       ├── NotchSettingsView.swift ← Notch 탭 (Dock: 칸·CPU, Memory & Storage·Screenshots 폴더, Notch Strip: 띠 아이콘, Notch Activity, Text Tools 시간대)
 │       ├── NotchLauncherPanelView.swift ← 노치 메인 패널 뷰 (띠·칸 배치·단일 선반 timer·크기 보고)
 │       ├── NotchDropFileRow.swift ← 메인 도커 하단 Chap Drop 파일 행·제거 UI
 │       ├── NotchSlotModel.swift   ← NotchSlotContent(칸 내용)·NotchRevealModel(펼침 상태, 검정 띠 노치 빛 flashStripGlow)·NotchContentSizeKey
@@ -320,7 +320,7 @@ Config 모델 필드:
   - coverScreensShortcut: String?  Cover Screens를 켜는 ⌥ 키. 누락 시 "L", ""는 끔
   - centerWindowShortcut: String?  Center Window ⌥ 키. 누락 시 "/", ""는 끔
   - coverScreensMessage: String?  가림막 시계 아래 문구. 한 줄·80자, 없으면 키를 쓰지 않는다
-  - textToolsTimeZones: [String]  Text Tools가 시간을 보여 줄 시간대 ID(Settings → Tools → Text Tools, 최대 4개). 모르는 ID는 뺌, 누락 시 이 Mac + UTC
+  - textToolsTimeZones: [String]  Text Tools가 시간을 보여 줄 시간대 ID(Settings → Notch → Text Tools, 최대 4개). 모르는 ID는 뺌, 누락 시 이 Mac + UTC
   - notchActivities: NotchActivitySettings  Settings → Notch → Notch Activity. { power, screenshots, downloads } 모두 기본 true.
     음량·밝기 막대는 trackpadEdges.hud를 따른다. 값 하나가 틀려도 그 값만 기본
   - trackpadEdges: TrackpadEdgeSettings  Settings → Trackpad. { activation(off|always|holdingOption, 기본 off. 예전 enabled true는 always로 읽음), leftEdge(off|volume|brightness, 기본 brightness),
@@ -367,8 +367,8 @@ Config 모델 필드:
   전체 폭 가운데에 둔다. 모든 launcher 필드는 live edit + debounce 자동 저장이고 별도 read-only/Editing 상태는 없다.
   여섯 탭이 같은 줄 모양(SettingsRow: 제목·한 줄 설명 | 컨트롤)과 섹션 머리(SettingsSectionHeader: 아이콘·이름·한 줄 메모)를 쓴다.
   Launchers는 실행 항목 편집, General은 App(로그인 실행·업데이트 확인)·Launching(Option 토글·가이드 창),
-  Appearance는 꾸미기(Accent Color, Notch Style: Glass/Custom과 Glass appearance 또는 Custom 불투명도·색, Notch Glow: 스위치·색·Also Glow When 체크박스),
-  Tools는 노치 없이도 쓰는 기능의 설정(Center Window ⌥키, Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구), Text Tools(Time Zones: 고른 시간대 칩·Add 메뉴, 최대 4개)와 Menu Bar(Wag With CPU·Menu Sections 체크박스)를 모아 둔다.
+  Appearance는 꾸미기(Accent Color, Notch Style: Glass/Custom과 Glass appearance 또는 Custom 불투명도·색, Notch Glow: 스위치·색·Also Glow When 체크박스, Menu Bar: Wag With CPU·Menu Sections),
+  Tools는 노치 없이도 쓰는 기능의 설정(Center Window ⌥키, Quick Note ⌥키·백업 폴더, Cover Screens ⌥키·가림막 문구)만 둔다. Text Tools(Time Zones: 고른 시간대 칩·Add 메뉴, 최대 4개)는 Notch 탭, Menu Bar(Wag With CPU·Menu Sections 체크박스)는 Appearance 탭에 있다.
   Trackpad는 Edge Controls(Off·Always·Hold ⌥ 세그먼트, 기본 Off. Hold ⌥는 ⌥를 누른 채 들어올 때만 시작하고, 시작한 뒤에는 떼도 이어짐), Edges(트랙패드 그림: 띠를 눌러 왼쪽·오른쪽 Off/Volume/Brightness, 띠 높이는 Area·폭은 Touch Guard를 따름, 아래 Area: Top Half·Full·Bottom Half. 내장 화면이 없으면 Brightness 없음), Feel(Speed·Touch Guard 세그먼트, Level Bar·Haptics 체크박스).
   Notch 탭의 Screenshot Folder 행(ScreenshotFolderRow, Dock 섹션 Slots·CPU, Memory & Storage 아래)은 시스템 스크린샷 폴더(`com.apple.screencapture location`, 없으면 ~/Desktop)를 읽기만 하고,
   Change…는 NSWorkspace로 스크린샷 앱(com.apple.screenshot.launcher)을 연다. 값은 Chap이 쓰지 않는다.
@@ -377,7 +377,7 @@ Config 모델 필드:
   Notch 탭의 Notch Activity(Show: Charging·Screenshots·Downloads 체크박스)는 노치 양옆으로 잠깐 펼쳐지는 알림을 정한다.
   스크린샷·다운로드는 그 선반이 칸에 놓여 있을 때만 알린다(놓이지 않은 선반의 폴더는 열지 않는다). 트랙패드 음량·밝기 막대도
   노치에 보일 수 있으면 노치 양옆에, 아니면(노치 없는 화면·도커 열림) 예전처럼 떠 있는 막대로.
-  Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU, Memory & Storage, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
+  Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU, Memory & Storage, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄), Notch Activity, Text Tools(시간대) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
   Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
   고른다. appearance 변경 시 메인 도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.
   General·Appearance·Notch·Trackpad·Tools에서는 Launchers 사이드바를 만들지 않는다. General의 앱 아이콘을 클릭하면 About Chap을 연다

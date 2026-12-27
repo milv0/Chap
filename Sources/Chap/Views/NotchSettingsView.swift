@@ -85,6 +85,7 @@ struct NotchSettingsView: View {
                 dockSection
                 stripSection
                 activitySection
+                textToolsSection
             }
         }
     }
@@ -459,5 +460,100 @@ struct ScreenshotFolderRow: View {
         guard ScreenshotShelfPolicy.isDesktop(folder.path, home: home) else { return path }
         // 데스크톱이면 다른 이미지도 선반에 올라온다. 전용 폴더를 권하되 강요하지 않는다.
         return "\(path) · every image here joins the shelf"
+    }
+}
+
+extension NotchSettingsView {
+    /// Text Tools 칸이 보여 줄 시간대. 노치에서는 바꾸지 않고 여기서만 고른다.
+    fileprivate var textToolsSection: some View {
+        Section {
+            TextToolsTimeZonesRow(identifiers: $vm.textToolsTimeZones)
+                .onChange(of: vm.textToolsTimeZones) { _, _ in onSave() }
+        } header: {
+            SettingsSectionHeader(
+                title: "Text Tools", systemImage: "textformat",
+                note: "For the Text Tools slot in the notch. Paste a time there to see it here."
+            )
+        }
+    }
+}
+
+// MARK: - Text Tools Time Zones
+
+/// Text Tools가 시간을 보여 줄 시간대(최대 4개). 고른 순서대로 결과에 나온다. 노치에서는 바꾸지 않고 여기서만 고른다.
+private struct TextToolsTimeZonesRow: View {
+    @Binding var identifiers: [String]
+
+    private var canAdd: Bool { identifiers.count < TextToolsTimeZones.maximumCount }
+
+    var body: some View {
+        SettingsRow(
+            title: "Time Zones",
+            subtitle: "A pasted time shows in each, in this order.",
+            help: "Up to \(TextToolsTimeZones.maximumCount). A time without a zone is read as UTC."
+        ) {
+            HStack(spacing: 6) {
+                ForEach(identifiers, id: \.self) { id in
+                    chip(id)
+                }
+                if canAdd { addMenu }
+            }
+            .fixedSize()
+        }
+    }
+
+    private func chip(_ id: String) -> some View {
+        let label =
+            TimeZone(identifier: id).map { TextInspector.zoneLabel($0, includesCity: true) } ?? id
+        return HStack(spacing: 4) {
+            Text(label)
+                .font(.system(size: 12))
+            Button {
+                identifiers.removeAll { $0 == id }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundColor(DS.textTertiary)
+            }
+            .buttonStyle(.plain)
+            .help("Remove \(label)")
+            .accessibilityLabel("Remove \(label)")
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 24)
+        .background(Capsule().fill(DS.accentSoft))
+        .overlay(Capsule().strokeBorder(DS.border, lineWidth: 0.5))
+    }
+
+    private var addMenu: some View {
+        Menu {
+            Button("UTC") { add("UTC") }
+                .disabled(identifiers.contains("UTC"))
+            Divider()
+            ForEach(TextToolsTimeZones.groupedChoices(), id: \.region) { group in
+                Menu(group.region) {
+                    ForEach(group.identifiers, id: \.self) { id in
+                        Button(Self.menuTitle(id)) { add(id) }
+                            .disabled(identifiers.contains(id))
+                    }
+                }
+            }
+        } label: {
+            Label("Add", systemImage: "plus")
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help("Add a time zone")
+    }
+
+    private func add(_ id: String) {
+        identifiers = TextToolsTimeZones.normalized(identifiers + [id])
+    }
+
+    /// 메뉴 이름: "Seoul — KST".
+    private static func menuTitle(_ id: String) -> String {
+        let city = id.split(separator: "/").dropFirst().joined(separator: " / ")
+            .replacingOccurrences(of: "_", with: " ")
+        let abbreviation = TimeZone(identifier: id)?.abbreviation() ?? ""
+        return abbreviation.isEmpty ? city : "\(city) — \(abbreviation)"
     }
 }
