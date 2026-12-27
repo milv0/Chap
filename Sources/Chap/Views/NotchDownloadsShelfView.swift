@@ -189,6 +189,11 @@ struct DownloadsShelfRow: View {
             idealWidth: Double(ideal), shownWidth: Double(shownNameWidth))
     }
 
+    /// 가로세로 비가 2:1을 넘는 이미지(로고·배너)는 가운데만 잘리면 알아볼 수 없어 전체를 맞춰 넣는다.
+    private static func thumbnailMode(for size: NSSize) -> ContentMode {
+        max(size.width, size.height) > 2 * min(size.width, size.height) ? .fit : .fill
+    }
+
     private var publishesFullName: Bool {
         guard isNameTruncated else { return false }
         if let preview = DownloadsShelf.previewHoveredURL { return preview == url }
@@ -219,7 +224,7 @@ struct DownloadsShelfRow: View {
                         // 칸 크기로 먼저 맞춘 뒤 자른다. 자르기를 먼저 하면 넓은 이미지가 칸 밖(파일 이름 위)까지 그려진다.
                         Image(nsImage: thumbnail)
                             .resizable()
-                            .aspectRatio(contentMode: .fill)
+                            .aspectRatio(contentMode: Self.thumbnailMode(for: thumbnail.size))
                             .frame(width: DS.notchRowIconSize, height: DS.notchRowIconSize)
                             .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                     } else {

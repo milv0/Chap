@@ -1,6 +1,6 @@
 import Foundation
 
-/// 앱 대표 색 선택지 (Settings → General → Accent Color). rawValue가 config JSON에 저장된다.
+/// 앱 대표 색 선택지 (Settings → Appearance → Accent Color). rawValue가 config JSON에 저장된다.
 /// 선언 순서가 설정 화면의 점 순서다. 기본은 지금까지 쓰던 Chap 블루.
 ///
 /// 대표 색은 버튼·선택 표시·노치 아이콘·Keep Awake처럼 앱이 강조하는 자리만 물들인다.

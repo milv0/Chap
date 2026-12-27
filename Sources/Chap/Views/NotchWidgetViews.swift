@@ -5,6 +5,8 @@ struct NotchWidgetPalette {
     let primary: Color
     let secondary: Color
     let accent: Color
+    /// 강조 글자색. 어두운 바탕에서는 밝은 대표 색이다.
+    let accentText: Color
     /// 섹션 제목·아이콘 색.
     let heading: Color
     let textShadowOpacity: Double

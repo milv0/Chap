@@ -10,6 +10,7 @@ counterparts. App source remains authoritative.
 | Accent | `#3664FF` (default; user-selectable) | `DS.accent` | Selection, primary actions, active controls |
 | Accent soft | `rgba(54, 100, 255, 0.08)` | `DS.accentSoft` | Selected and hover backgrounds |
 | Accent surface | `rgba(54, 100, 255, 0.12)` | `DS.accentSurface` | Emphasized fields and soft feature surfaces |
+| Accent text | `#3664FF` light / `#89A3FF` dark | `DS.accentText`, `palette.accentText` | Accent-colored text; the lighter shade keeps small text readable on dark surfaces |
 | Accent light | `#89A3FF` | `DS.accentLight` | Notch section icons on dark surfaces (dark Glass/Custom) |
 | Danger | `#EB4444` | `DS.danger` | Destructive and error states |
 | On-accent text | `#FFFFFF` | Primary button styling | Text and symbols on the accent color |

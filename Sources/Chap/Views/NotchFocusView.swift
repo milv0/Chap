@@ -186,7 +186,8 @@ struct NotchFocusAwakeBody: View {
                 FocusDialInner(isHovered: isCenterHovered, hoverTint: DS.accent.opacity(0.10)) {
                     FocusDialCenterLabel(
                         value: "\(dialHours)h", caption: KeepAwakePolicy.focusDialOnLabel,
-                        valueSize: 20, valueColor: palette.primary, captionColor: DS.accent)
+                        valueSize: 20, valueColor: palette.primary, captionColor: palette.accentText
+                    )
                 }
             }
             .buttonStyle(FocusPressStyle())

@@ -47,7 +47,7 @@ struct NotchFocusTimerBody: View {
                     FocusDialCenterLabel(
                         value: TimerPolicy.dialLabel(length: chosenLength),
                         caption: TimerPolicy.dialStartLabel, valueSize: 20,
-                        valueColor: palette.primary, captionColor: DS.accent)
+                        valueColor: palette.primary, captionColor: palette.accentText)
                 }
             }
             .buttonStyle(FocusPressStyle())
