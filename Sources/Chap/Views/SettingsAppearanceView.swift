@@ -3,11 +3,33 @@ import SwiftUI
 
 // MARK: - Appearance Tab
 
-/// Settings > Appearance 탭. 꾸미기만 모은다: 대표 색, 노치 도커 모양(Glass·Custom), 노치 빛.
+/// Settings > Appearance 탭. 꾸미기만 모은다: 대표 색, 노치 도커 모양(Glass·Custom), 노치 빛, 메뉴 막대.
 /// 노치 칸·띠 아이콘처럼 무엇이 보이는지는 Notch 탭, 앱 동작은 General 탭에 있다.
 struct AppearanceSettingsView: View {
     @ObservedObject var vm: SettingsViewModel
     let onSave: () -> Void
+
+    /// 메뉴 섹션 하나의 표시 여부. 끄면 hiddenMenuLaunchTypes에 들어가고 ⌥ 키는 그대로 동작한다.
+    private func menuSectionBinding(_ type: LaunchType) -> Binding<Bool> {
+        Binding(
+            get: { !vm.hiddenMenuLaunchTypes.contains(type) },
+            set: { isShown in
+                if isShown {
+                    vm.hiddenMenuLaunchTypes.remove(type)
+                } else {
+                    vm.hiddenMenuLaunchTypes.insert(type)
+                }
+                onSave()
+            })
+    }
+
+    private static func menuSectionName(_ type: LaunchType) -> String {
+        switch type {
+        case .url: return "URL"
+        case .app: return "App"
+        case .finder: return "Finder"
+        }
+    }
 
     var body: some View {
         SettingsFormPage {
@@ -39,6 +61,33 @@ struct AppearanceSettingsView: View {
                 SettingsSectionHeader(
                     title: "Notch Glow", systemImage: "sparkles",
                     note: "A moment of light around the notch. It never stays lit.")
+            }
+
+            Section {
+                SettingsToggleRow(
+                    title: "Wag With CPU",
+                    subtitle: "The busier your Mac, the faster Chap's tail.",
+                    help: "Checks CPU and memory every 2 seconds. Chap rests below 10% CPU "
+                        + "unless memory is nearly full. "
+                        + "No permission needed; nothing is recorded.",
+                    isOn: $vm.statusBarSealCPU
+                )
+                .onChange(of: vm.statusBarSealCPU) { _, _ in onSave() }
+
+                SettingsRow(
+                    title: "Menu Sections",
+                    subtitle: "Hidden sections stay launchable with their ⌥ keys."
+                ) {
+                    HStack(spacing: 14) {
+                        ForEach(LaunchType.allCases, id: \.self) { type in
+                            Toggle(Self.menuSectionName(type), isOn: menuSectionBinding(type))
+                        }
+                    }
+                    .toggleStyle(.checkbox)
+                    .fixedSize()
+                }
+            } header: {
+                SettingsSectionHeader(title: "Menu Bar", systemImage: "menubar.rectangle")
             }
         }
     }

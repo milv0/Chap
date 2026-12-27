@@ -177,7 +177,7 @@ struct QAView: View {
             [
                 (
                     "노치에서 JSON 정리나 Base64 변환을 할 수 있나요?",
-                    "Settings → Notch → Slots에서 Text Tools를 칸에 놓으세요. 노치의 입력칸에 시각이나 JSON을 붙여 넣으면(⌘V) 바꾼 결과를 보여 주고, 결과 줄을 누르면 복사됩니다. 시각은 고른 시간대별 시각과 유닉스 초로(`2026 1226 05:00`처럼 띄어 써도 읽습니다), 유닉스 시간은 날짜로, JSON은 정리본과 한 줄 압축본으로 바꿉니다. 시간대는 Settings → Tools → Text Tools에서 고릅니다. 인터넷을 쓰지 않고 아무것도 저장하지 않습니다."
+                    "Settings → Notch → Slots에서 Text Tools를 칸에 놓으세요. 노치의 입력칸에 시각이나 JSON을 붙여 넣으면(⌘V) 바꾼 결과를 보여 주고, 결과 줄을 누르면 복사됩니다. 시각은 고른 시간대별 시각과 유닉스 초로(`2026 1226 05:00`처럼 띄어 써도 읽습니다), 유닉스 시간은 날짜로, JSON은 정리본과 한 줄 압축본으로 바꿉니다. 시간대는 Settings → Notch → Text Tools에서 고릅니다. 인터넷을 쓰지 않고 아무것도 저장하지 않습니다."
                 )
             ]
         ),
@@ -232,7 +232,7 @@ struct QAView: View {
                 ),
                 (
                     "메뉴 막대 물범이 꼬리를 흔들어요.",
-                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다. 2초마다 CPU만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 한가할 때는 느리게, Mac이 아주 바쁠 때(75% 이상)만 가장 빠르게 몸을 들썩입니다. Settings → Tools → Menu Bar에서 물범 아이콘을 고른 뒤 켜고 끌 수 있습니다."
+                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다. 2초마다 CPU만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 한가할 때는 느리게, Mac이 아주 바쁠 때(75% 이상)만 가장 빠르게 몸을 들썩입니다. Settings → Appearance → Menu Bar에서 물범 아이콘을 고른 뒤 켜고 끌 수 있습니다."
                 ),
                 (
                     "Quick Note는 언제 저장되나요?",
@@ -309,7 +309,7 @@ struct QAView: View {
                 ),
                 (
                     "메뉴에 있는 사이트 목록을 줄이고 싶어요.",
-                    "Settings → Tools → Menu Bar의 Menu Sections에서 URL/App/Finder 체크를 끄면 그 타입의 메뉴 섹션을 숨길 수 있습니다."
+                    "Settings → Appearance → Menu Bar의 Menu Sections에서 URL/App/Finder 체크를 끄면 그 타입의 메뉴 섹션을 숨길 수 있습니다."
                 ),
                 (
                     "섹션을 숨기면 그 사이트들은 단축키로도 실행 안 되나요?",
@@ -489,7 +489,7 @@ struct QAView: View {
             [
                 (
                     "Can I format JSON or decode Base64 from the notch?",
-                    "Place Text Tools in a slot in Settings → Notch → Slots. Paste a time or JSON into its field in the notch (⌘V) and Chap lists conversions; click one to copy it. A time shows in the zones you pick and as Unix seconds (even loosely written, like `2026 1226 05:00`), Unix time becomes a date, and JSON comes out pretty or on one line. Pick time zones in Settings → Tools → Text Tools. It never goes online and keeps nothing."
+                    "Place Text Tools in a slot in Settings → Notch → Slots. Paste a time or JSON into its field in the notch (⌘V) and Chap lists conversions; click one to copy it. A time shows in the zones you pick and as Unix seconds (even loosely written, like `2026 1226 05:00`), Unix time becomes a date, and JSON comes out pretty or on one line. Pick time zones in Settings → Notch → Text Tools. It never goes online and keeps nothing."
                 )
             ]
         ),
@@ -544,7 +544,7 @@ struct QAView: View {
                 ),
                 (
                     "The seal in the menu bar is wagging its tail.",
-                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU. It checks only CPU, every 2 seconds, needs no permission, and records nothing. It moves slowly when your Mac is quiet and fastest only when it's very busy (75% and up). With the seal icon picked, turn it on or off in Settings → Tools → Menu Bar."
+                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU. It checks only CPU, every 2 seconds, needs no permission, and records nothing. It moves slowly when your Mac is quiet and fastest only when it's very busy (75% and up). With the seal icon picked, turn it on or off in Settings → Appearance → Menu Bar."
                 ),
                 (
                     "When does Quick Note save?",
@@ -621,7 +621,7 @@ struct QAView: View {
                 ),
                 (
                     "How do I shorten the menu's site list?",
-                    "In Settings → Tools → Menu Bar, uncheck URL, App, or Finder under Menu Sections to hide that launch type's section from the menu."
+                    "In Settings → Appearance → Menu Bar, uncheck URL, App, or Finder under Menu Sections to hide that launch type's section from the menu."
                 ),
                 (
                     "If I hide a section, do those sites lose their shortcuts too?",

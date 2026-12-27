@@ -3,9 +3,8 @@ import SwiftUI
 
 // MARK: - Tools Tab
 
-/// Settings > Tools 탭. 노치 없이도 쓰는 기능(⌥ 단축키·메뉴바로 여는 것)의 설정: Center Window, Quick Note,
-/// Cover Screens, 그리고 메뉴 막대(물범 꼬리·메뉴 섹션).
-/// 노치에서만 쓰는 기능(Mirror, Screenshots 선반 폴더 등)은 Notch 탭에 둔다. 빈 섹션은 만들지 않는다.
+/// Settings > Tools 탭. ⌥ 단축키로 여는 기능의 설정: Center Window, Quick Note, Cover Screens.
+/// 노치에서만 쓰는 기능(Mirror, Text Tools 시간대 등)은 Notch 탭, 메뉴 막대는 Appearance 탭에 둔다.
 struct ToolsSettingsView: View {
     static let flushPendingSave = Notification.Name("ChapToolsFlushPendingSave")
     static let discardPendingSave = Notification.Name("ChapToolsDiscardPendingSave")
@@ -59,28 +58,6 @@ struct ToolsSettingsView: View {
     private func reveal(_ url: URL) {
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         NSWorkspace.shared.open(url)
-    }
-
-    /// 메뉴 섹션 하나의 표시 여부. 끄면 hiddenMenuLaunchTypes에 들어가고 ⌥ 키는 그대로 동작한다.
-    private func menuSectionBinding(_ type: LaunchType) -> Binding<Bool> {
-        Binding(
-            get: { !vm.hiddenMenuLaunchTypes.contains(type) },
-            set: { isShown in
-                if isShown {
-                    vm.hiddenMenuLaunchTypes.remove(type)
-                } else {
-                    vm.hiddenMenuLaunchTypes.insert(type)
-                }
-                onSave()
-            })
-    }
-
-    private static func menuSectionName(_ type: LaunchType) -> String {
-        switch type {
-        case .url: return "URL"
-        case .app: return "App"
-        case .finder: return "Finder"
-        }
     }
 
     var body: some View {
@@ -197,43 +174,6 @@ struct ToolsSettingsView: View {
                     note: "A cover, not a lock: no password. "
                         + "Use macOS Lock Screen (⌃⌘Q) to secure your Mac.")
             }
-
-            Section {
-                TextToolsTimeZonesRow(identifiers: $vm.textToolsTimeZones)
-                    .onChange(of: vm.textToolsTimeZones) { _, _ in onSave() }
-            } header: {
-                SettingsSectionHeader(
-                    title: "Text Tools", systemImage: "textformat",
-                    note: "For the Text Tools slot in the notch. Paste a time there to see it here."
-                )
-            }
-
-            Section {
-                SettingsToggleRow(
-                    title: "Wag With CPU",
-                    subtitle: "The busier your Mac, the faster Chap's tail.",
-                    help: "Checks CPU and memory every 2 seconds. Chap rests below 10% CPU "
-                        + "unless memory is nearly full. "
-                        + "No permission needed; nothing is recorded.",
-                    isOn: $vm.statusBarSealCPU
-                )
-                .onChange(of: vm.statusBarSealCPU) { _, _ in onSave() }
-
-                SettingsRow(
-                    title: "Menu Sections",
-                    subtitle: "Hidden sections stay launchable with their ⌥ keys."
-                ) {
-                    HStack(spacing: 14) {
-                        ForEach(LaunchType.allCases, id: \.self) { type in
-                            Toggle(Self.menuSectionName(type), isOn: menuSectionBinding(type))
-                        }
-                    }
-                    .toggleStyle(.checkbox)
-                    .fixedSize()
-                }
-            } header: {
-                SettingsSectionHeader(title: "Menu Bar", systemImage: "menubar.rectangle")
-            }
         }
         .onReceive(NotificationCenter.default.publisher(for: Self.flushPendingSave)) { _ in
             commitMessage()
@@ -243,85 +183,5 @@ struct ToolsSettingsView: View {
             messageSave = nil
         }
         .onDisappear { commitMessage() }
-    }
-}
-
-// MARK: - Text Tools Time Zones
-
-/// Text Tools가 시간을 보여 줄 시간대(최대 4개). 고른 순서대로 결과에 나온다. 노치에서는 바꾸지 않고 여기서만 고른다.
-private struct TextToolsTimeZonesRow: View {
-    @Binding var identifiers: [String]
-
-    private var canAdd: Bool { identifiers.count < TextToolsTimeZones.maximumCount }
-
-    var body: some View {
-        SettingsRow(
-            title: "Time Zones",
-            subtitle: "A pasted time shows in each, in this order.",
-            help: "Up to \(TextToolsTimeZones.maximumCount). A time without a zone is read as UTC."
-        ) {
-            HStack(spacing: 6) {
-                ForEach(identifiers, id: \.self) { id in
-                    chip(id)
-                }
-                if canAdd { addMenu }
-            }
-            .fixedSize()
-        }
-    }
-
-    private func chip(_ id: String) -> some View {
-        let label =
-            TimeZone(identifier: id).map { TextInspector.zoneLabel($0, includesCity: true) } ?? id
-        return HStack(spacing: 4) {
-            Text(label)
-                .font(.system(size: 12))
-            Button {
-                identifiers.removeAll { $0 == id }
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundColor(DS.textTertiary)
-            }
-            .buttonStyle(.plain)
-            .help("Remove \(label)")
-            .accessibilityLabel("Remove \(label)")
-        }
-        .padding(.horizontal, 8)
-        .frame(height: 24)
-        .background(Capsule().fill(DS.accentSoft))
-        .overlay(Capsule().strokeBorder(DS.border, lineWidth: 0.5))
-    }
-
-    private var addMenu: some View {
-        Menu {
-            Button("UTC") { add("UTC") }
-                .disabled(identifiers.contains("UTC"))
-            Divider()
-            ForEach(TextToolsTimeZones.groupedChoices(), id: \.region) { group in
-                Menu(group.region) {
-                    ForEach(group.identifiers, id: \.self) { id in
-                        Button(Self.menuTitle(id)) { add(id) }
-                            .disabled(identifiers.contains(id))
-                    }
-                }
-            }
-        } label: {
-            Label("Add", systemImage: "plus")
-        }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        .help("Add a time zone")
-    }
-
-    private func add(_ id: String) {
-        identifiers = TextToolsTimeZones.normalized(identifiers + [id])
-    }
-
-    /// 메뉴 이름: "Seoul — KST".
-    private static func menuTitle(_ id: String) -> String {
-        let city = id.split(separator: "/").dropFirst().joined(separator: " / ")
-            .replacingOccurrences(of: "_", with: " ")
-        let abbreviation = TimeZone(identifier: id)?.abbreviation() ?? ""
-        return abbreviation.isEmpty ? city : "\(city) — \(abbreviation)"
     }
 }

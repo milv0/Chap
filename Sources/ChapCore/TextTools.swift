@@ -36,7 +36,7 @@ public enum TextInspector {
     }
 
     /// 판별한다. 비어 있으면 빈 배열.
-    /// - Parameter timeZones: 시간을 보여 줄 시간대(Settings → Tools → Text Tools). 비어 있으면 UTC.
+    /// - Parameter timeZones: 시간을 보여 줄 시간대(Settings → Notch → Text Tools). 비어 있으면 UTC.
     public static func inspect(_ input: String, timeZones: [TimeZone]) -> [Inspection] {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return [] }
@@ -264,7 +264,7 @@ public enum TextInspector {
 
 // MARK: - Time Zone Choices
 
-/// Settings → Tools → Text Tools의 시간대. 시간대 ID(`Asia/Seoul`)로 저장한다.
+/// Settings → Notch → Text Tools의 시간대. 시간대 ID(`Asia/Seoul`)로 저장한다.
 public enum TextToolsTimeZones {
     public static let maximumCount = 4
     /// 처음: 이 Mac의 시간대와 UTC.
