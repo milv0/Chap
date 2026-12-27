@@ -177,7 +177,7 @@ struct QAView: View {
             [
                 (
                     "노치에서 JSON 정리나 Base64 변환을 할 수 있나요?",
-                    "Settings → Notch → Slots에서 Text Tools를 칸에 놓으세요. 노치의 입력칸에 시각이나 JSON을 붙여 넣으면(⌘V) 바꾼 결과를 보여 주고, 결과 줄을 누르면 복사됩니다. 시각은 고른 시간대별 시각과 유닉스 초로(`2026 1226 05:00`처럼 띄어 써도 읽습니다), 유닉스 시간은 날짜로, JSON은 정리본과 한 줄 압축본으로 바꿉니다. 시간대는 Settings → Notch → Text Tools에서 고릅니다. 인터넷을 쓰지 않고 아무것도 저장하지 않습니다."
+                    "Settings → Notch → Dock에서 Text Tools를 칸에 놓으세요. 노치의 입력칸에 시각이나 JSON을 붙여 넣으면(⌘V) 바꾼 결과를 보여 주고, 결과 줄을 누르면 복사됩니다. 시각은 고른 시간대별 시각과 유닉스 초로(`2026 1226 05:00`처럼 띄어 써도 읽습니다), 유닉스 시간은 날짜로, JSON은 정리본과 한 줄 압축본으로 바꿉니다. 시간대는 Settings → Notch → Text Tools에서 고릅니다. 인터넷을 쓰지 않고 아무것도 저장하지 않습니다."
                 )
             ]
         ),
@@ -232,7 +232,7 @@ struct QAView: View {
                 ),
                 (
                     "메뉴 막대 물범이 꼬리를 흔들어요.",
-                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다. 2초마다 CPU만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 한가할 때는 느리게, Mac이 아주 바쁠 때(75% 이상)만 가장 빠르게 몸을 들썩입니다. Settings → Appearance → Menu Bar에서 물범 아이콘을 고른 뒤 켜고 끌 수 있습니다."
+                    "Wag With CPU를 켜 둔 상태입니다. RunCat처럼 Mac이 바쁠수록 Chap이 꼬리를 빨리 흔들고, CPU가 10% 아래면 쉽니다(메모리가 거의 찼을 때는 빼고요). 2초마다 CPU와 메모리 사용량만 재고, 권한이 필요 없고 아무것도 기록하지 않습니다. 한가할 때는 느리게, Mac이 아주 바쁠 때(75% 이상)만 가장 빠르게 몸을 들썩입니다. Settings → Appearance → Menu Bar에서 켜고 끌 수 있습니다."
                 ),
                 (
                     "Quick Note는 언제 저장되나요?",
@@ -252,7 +252,7 @@ struct QAView: View {
                 ),
                 (
                     "노치 위젯 칸은 어떻게 바꾸나요?",
-                    "Notch 탭 Slots에 있는 6칸에 위젯을 드래그하세요. 앞 두 칸은 Screenshots(1번)·Downloads(2번) 자리로 고정되어 있어 옮길 수 없고, 눌러서 켜고 끄기만 합니다(접으면 노치 왼쪽 띠 아이콘이 되므로 펼쳐지는 자리도 왼쪽입니다). 나머지 네 칸에 Launchers, Apps, Keep Awake(화면 깨워 두기와 Timer를 한 다이얼에서 전환), To-do, System 중 넷을 놓습니다. 위젯이 다섯이라 남는 하나는 Add 줄에 있고, 끌어다 놓으면 그 칸의 위젯과 자리를 바꿉니다. Launchers는 Sites·Finder 목록을 한 칸에 두고 제목 줄 아이콘, 제목 줄 빈 자리 클릭, 트랙패드 두 손가락 가로 스와이프로 바꿔 봅니다(마지막 탭을 기억합니다). Apps는 앱 아이콘 격자입니다. 고른 탭 이름은 눌러도 아무 일이 없고, 마우스를 올리면 뒤에 보이는 ›를 눌러야 그 설정이 열립니다. 예전 Sites·Finder·Workspaces 칸은 같은 자리에서 Launchers·Apps로 바뀝니다. 슬롯의 context menu와 VoiceOver actions로도 배치하거나 비울 수 있습니다."
+                    "Settings → Notch → Dock에 있는 6칸에 위젯을 드래그하세요. 앞 두 칸은 Screenshots(1번)·Downloads(2번) 자리로 고정되어 있어 옮길 수 없고, 눌러서 켜고 끄기만 합니다(접으면 노치 왼쪽 띠 아이콘이 되므로 펼쳐지는 자리도 왼쪽입니다). 나머지 네 칸에 Launchers, Apps, Keep Awake(화면 깨워 두기와 Timer를 한 다이얼에서 전환), To-do, Text Tools 중 넷을 놓습니다. 위젯이 다섯이라 남는 하나는 Add 줄에 있고, 끌어다 놓으면 그 칸의 위젯과 자리를 바꿉니다. Launchers는 Sites·Finder 목록을 한 칸에 두고 제목 줄 아이콘, 제목 줄 빈 자리 클릭, 트랙패드 두 손가락 가로 스와이프로 바꿔 봅니다(마지막 탭을 기억합니다). Apps는 앱 아이콘 격자입니다. 고른 탭 이름은 눌러도 아무 일이 없고, 마우스를 올리면 뒤에 보이는 ›를 눌러야 그 설정이 열립니다. 예전 Sites·Finder·Workspaces 칸은 같은 자리에서 Launchers·Apps로 바뀝니다. 슬롯의 context menu와 VoiceOver actions로도 배치하거나 비울 수 있습니다."
                 ),
                 (
                     "Custom과 Glass의 차이는?",
@@ -489,7 +489,7 @@ struct QAView: View {
             [
                 (
                     "Can I format JSON or decode Base64 from the notch?",
-                    "Place Text Tools in a slot in Settings → Notch → Slots. Paste a time or JSON into its field in the notch (⌘V) and Chap lists conversions; click one to copy it. A time shows in the zones you pick and as Unix seconds (even loosely written, like `2026 1226 05:00`), Unix time becomes a date, and JSON comes out pretty or on one line. Pick time zones in Settings → Notch → Text Tools. It never goes online and keeps nothing."
+                    "Place Text Tools in a slot in Settings → Notch → Dock. Paste a time or JSON into its field in the notch (⌘V) and Chap lists conversions; click one to copy it. A time shows in the zones you pick and as Unix seconds (even loosely written, like `2026 1226 05:00`), Unix time becomes a date, and JSON comes out pretty or on one line. Pick time zones in Settings → Notch → Text Tools. It never goes online and keeps nothing."
                 )
             ]
         ),
@@ -544,7 +544,7 @@ struct QAView: View {
                 ),
                 (
                     "The seal in the menu bar is wagging its tail.",
-                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU. It checks only CPU, every 2 seconds, needs no permission, and records nothing. It moves slowly when your Mac is quiet and fastest only when it's very busy (75% and up). With the seal icon picked, turn it on or off in Settings → Appearance → Menu Bar."
+                    "That's Wag With CPU. Like RunCat, Chap wags faster the busier your Mac is, and rests below 10% CPU unless memory is nearly full. It checks only CPU and memory use, every 2 seconds, needs no permission, and records nothing. It moves slowly when your Mac is quiet and fastest only when it's very busy (75% and up). Turn it on or off in Settings → Appearance → Menu Bar."
                 ),
                 (
                     "When does Quick Note save?",
@@ -564,7 +564,7 @@ struct QAView: View {
                 ),
                 (
                     "How do I arrange the notch slots?",
-                    "Settings → Notch → Slots has six slots. The first two are fixed to Screenshots (slot 1) and Downloads (slot 2); you can't move them, only click to turn each on or off (a folded shelf becomes an icon left of the notch, so its slot stays on the left). The other four take four of Launchers, Apps, Keep Awake (switches between keeping the screen awake and a Timer on one dial), To-do, and System. With five widgets, the one left over waits in the Add row; drag it onto a slot to swap it in. Launchers holds the Sites and Finder lists (Apps is a grid of app icons); switch with the icons in its title, a click on the empty part of the title row, or a two-finger swipe on the trackpad (Chap remembers the last one). The current tab's name doesn't open anything; point at it and click the › beside it to open its settings. Older Sites, Finder, and Workspaces slots become Launchers and Apps in place. Drag widgets in, or use a slot's context menu or VoiceOver actions."
+                    "Settings → Notch → Dock has six slots. The first two are fixed to Screenshots (slot 1) and Downloads (slot 2); you can't move them, only click to turn each on or off (a folded shelf becomes an icon left of the notch, so its slot stays on the left). The other four take four of Launchers, Apps, Keep Awake (switches between keeping the screen awake and a Timer on one dial), To-do, and Text Tools. With five widgets, the one left over waits in the Add row; drag it onto a slot to swap it in. Launchers holds the Sites and Finder lists (Apps is a grid of app icons); switch with the icons in its title, a click on the empty part of the title row, or a two-finger swipe on the trackpad (Chap remembers the last one). The current tab's name doesn't open anything; point at it and click the › beside it to open its settings. Older Sites, Finder, and Workspaces slots become Launchers and Apps in place. Drag widgets in, or use a slot's context menu or VoiceOver actions."
                 ),
                 (
                     "What is the difference between Custom and Glass?",

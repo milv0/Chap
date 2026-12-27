@@ -41,7 +41,7 @@ struct SizePresetGrid: View {
             // 가장 긴 "Comfortable"도 칸 안쪽에 여유가 남는 크기.
             Text(tile.label)
                 .font(.system(size: 10))
-                .foregroundColor(isSelected ? DS.accent : DS.textSecondary)
+                .foregroundColor(isSelected ? DS.accentText : DS.textSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity)

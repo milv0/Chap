@@ -175,7 +175,7 @@ struct NotchTodoView: View {
             Button("Undo", action: undoClear)
                 .buttonStyle(.plain)
                 .font(DS.notchMeta.weight(.semibold))
-                .foregroundColor(DS.accent)
+                .foregroundColor(palette.accentText)
                 .frame(height: 16)
                 .padding(.trailing, 6)
                 .help("Bring the cleared to-dos back")
@@ -193,7 +193,7 @@ struct NotchTodoView: View {
                     Button("Clear", action: clearCompleted)
                         .buttonStyle(.plain)
                         .font(DS.notchMeta.weight(.semibold))
-                        .foregroundColor(DS.accent)
+                        .foregroundColor(palette.accentText)
                         .accessibilityLabel("Clear \(completedCount) finished to-dos")
                         .help("Clear finished to-dos. You can undo right after.")
                         .transition(.opacity)
@@ -297,7 +297,7 @@ struct NotchTodoView: View {
         HStack(spacing: 6) {
             Image(systemName: "plus")
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundColor(isAddHovered || isAdding ? DS.accent : palette.secondary)
+                .foregroundColor(isAddHovered || isAdding ? palette.accentText : palette.secondary)
                 .frame(width: DS.notchRowIconSize, height: DS.notchRowIconSize)
             if isAdding {
                 TextField("Add a to-do", text: $draft)
@@ -310,7 +310,8 @@ struct NotchTodoView: View {
             } else {
                 Text("Add to-do")
                     .font(DS.notchRowName)
-                    .foregroundColor(isAddHovered ? DS.accent : palette.secondary.opacity(0.7))
+                    .foregroundColor(
+                        isAddHovered ? palette.accentText : palette.secondary.opacity(0.7))
                 Spacer(minLength: 0)
             }
         }
@@ -345,7 +346,7 @@ struct NotchTodoView: View {
             Text("Nothing on your plate.")
                 .font(DS.notchMeta)
                 .foregroundColor(palette.secondary)
-            capsuleButton("Add to-do", tint: DS.accent, fill: DS.accent.opacity(0.12)) {
+            capsuleButton("Add to-do", tint: palette.accentText, fill: DS.accent.opacity(0.12)) {
                 beginAdding()
             }
             .help("Add a to-do")
@@ -376,7 +377,7 @@ struct NotchTodoView: View {
                 }
                 .help("Back to the list")
                 // 다 끝내고 비우는 건 마무리라 되돌리기를 남기지 않는다. 다시 보고 싶으면 Back.
-                capsuleButton("Clear", tint: DS.accent, fill: DS.accent.opacity(0.12)) {
+                capsuleButton("Clear", tint: palette.accentText, fill: DS.accent.opacity(0.12)) {
                     clearCompleted(undoable: false)
                 }
                 .help("Clear finished to-dos")

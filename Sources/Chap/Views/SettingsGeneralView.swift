@@ -66,7 +66,7 @@ struct GeneralSettingsView: View {
                     SettingsSectionHeader(
                         title: "Launching", systemImage: "arrow.up.forward.app",
                         note:
-                            "Per-site keys live in Launchers; Quick Note and Cover Screens keys in Tools."
+                            "Launcher keys are in Launchers; Center Window, Quick Note, and Cover Screens keys in Tools."
                     )
                 }
             }

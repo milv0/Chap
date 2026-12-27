@@ -212,7 +212,7 @@ struct SettingsView: View {
                                 Text(typeSectionTitle(type))
                                     .fontWeight(isFocusedSection ? .semibold : .regular)
                                     .foregroundColor(
-                                        isFocusedSection ? DS.accent : DS.textSecondary)
+                                        isFocusedSection ? DS.accentText : DS.textSecondary)
                                 Text(
                                     "(\(SiteCountLimitPolicy.count(of: type, in: vm.sites))"
                                         + "/\(SiteCountLimitPolicy.limit(for: type)))"

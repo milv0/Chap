@@ -28,6 +28,17 @@ enum DS {
     /// 진한 액센트보다 부드럽게 읽힌다.
     static var accentLight: Color { Color(nsColor: nsColor(hex: accentChoice.lightHex)) }
 
+    /// 글자에 쓰는 대표 색. 진한 액센트는 어두운 바탕의 작은 글자로 읽기 어려워(블루 약 3.5:1)
+    /// 다크에서만 밝은 변형을 쓴다. 면·테두리·다이얼은 `accent` 그대로다.
+    static var accentText: Color {
+        let base = accentNSColor
+        let light = nsColor(hex: accentChoice.lightHex)
+        return Color(
+            nsColor: NSColor(name: nil) { appearance in
+                appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? light : base
+            })
+    }
+
     /// "#RRGGBB"를 sRGB NSColor로. 형식이 틀리면 기본 블루.
     static func nsColor(hex: String) -> NSColor {
         let rgb =

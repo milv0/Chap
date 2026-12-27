@@ -158,9 +158,9 @@ extension NotchSettingsView {
         Section {
             SettingsRow(
                 title: "Show",
-                subtitle: "Unfolds beside the notch for a moment, then tucks away.",
+                subtitle: "Shows briefly, then tucks away.",
                 help: "Charging: when you plug in or unplug a MacBook. Screenshots and Downloads: "
-                    + "when a new file lands in a shelf you placed in Slots. Click a file to see it "
+                    + "when a new file lands in a shelf you placed in the dock. Click a file to see it "
                     + "in Finder. Trackpad volume and brightness also show here."
             ) {
                 HStack(spacing: 14) {
@@ -472,7 +472,7 @@ extension NotchSettingsView {
         } header: {
             SettingsSectionHeader(
                 title: "Text Tools", systemImage: "textformat",
-                note: "For the Text Tools slot in the notch. Paste a time there to see it here."
+                note: "Zones for the times you paste in the notch."
             )
         }
     }

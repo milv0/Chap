@@ -24,7 +24,7 @@ struct SidebarItem: View {
         HStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 12))
-                .foregroundColor(isSelected ? DS.accent : DS.textSecondary)
+                .foregroundColor(isSelected ? DS.accentText : DS.textSecondary)
                 .frame(width: 20)
             Text(name)
                 .font(DS.bodyFont)
@@ -34,7 +34,7 @@ struct SidebarItem: View {
             if let badge {
                 Text(badge)
                     .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                    .foregroundColor(DS.accent)
+                    .foregroundColor(DS.accentText)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
                     .background(DS.accent.opacity(0.1))
@@ -275,14 +275,14 @@ struct MinimapSwiftUI: View {
                             if usesBadge {
                                 Text(label)
                                     .font(.system(size: 8, weight: .bold))
-                                    .foregroundColor(selected ? DS.accent : DS.textSecondary)
+                                    .foregroundColor(selected ? DS.accentText : DS.textSecondary)
                                     .frame(width: 16, height: 16)
                                     .background(DS.surfaceBg.opacity(0.9))
                                     .clipShape(Circle())
                             } else {
                                 Text(label)
                                     .font(.system(size: 8))
-                                    .foregroundColor(selected ? DS.accent : DS.textTertiary)
+                                    .foregroundColor(selected ? DS.accentText : DS.textTertiary)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
                                     .padding(3)
@@ -381,7 +381,7 @@ struct MinimapSwiftUI: View {
                     .overlay(alignment: .topLeading) {
                         Text(screen.localizedName)
                             .font(.system(size: 8))
-                            .foregroundColor(DS.accent)
+                            .foregroundColor(DS.accentText)
                             .lineLimit(1)
                             .padding(5)
                     }
@@ -396,7 +396,7 @@ struct MinimapSwiftUI: View {
                         if windowSize.width >= 54, windowSize.height >= 28 {
                             Text(windowLabel)
                                 .font(.system(size: 7, weight: .semibold))
-                                .foregroundColor(DS.accent)
+                                .foregroundColor(DS.accentText)
                                 .lineLimit(1)
                                 .padding(3)
                         }

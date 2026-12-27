@@ -476,6 +476,12 @@ struct NotchLauncherPanelView: View {
         return usesDarkCustomForeground ? .black.opacity(0.87) : .white.opacity(0.95)
     }
 
+    /// 강조 글자색("On", "Add to-do"). 제목 아이콘과 같은 기준으로 어두운 바탕에서 밝은 대표 색을 쓴다.
+    private var accentTextForeground: Color {
+        let dark = usesSemanticGlass ? colorScheme == .dark : !usesDarkCustomForeground
+        return dark ? DS.accentLight : accentForeground
+    }
+
     /// Glass 재질 위에는 시스템 vibrancy가 대비를 담당하므로 검정 그림자를
     /// 넣지 않는다. 비-Glass에서만 기존 윤곽 보정을 유지한다.
     private var textShadowOpacity: Double {
@@ -831,6 +837,7 @@ struct NotchLauncherPanelView: View {
             primary: primaryForeground,
             secondary: secondaryForeground,
             accent: accentForeground,
+            accentText: accentTextForeground,
             heading: headingForeground,
             textShadowOpacity: textShadowOpacity,
             hoverBackground: rowHoverBackground,

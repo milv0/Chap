@@ -151,7 +151,8 @@ struct QuickNoteWindowContent: View {
     }
 
     private static let palette = NotchWidgetPalette(
-        primary: .primary, secondary: .secondary, accent: DS.accent, heading: .secondary,
+        primary: .primary, secondary: .secondary, accent: DS.accent,
+        accentText: DS.accentText, heading: .secondary,
         textShadowOpacity: 0, hoverBackground: Color.primary.opacity(0.08),
         subtleSurface: Color.primary.opacity(0.12))
 
