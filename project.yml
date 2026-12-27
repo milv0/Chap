@@ -36,8 +36,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mingyupark.Chap
-        MARKETING_VERSION: "2.35.2"
-        CURRENT_PROJECT_VERSION: "141"
+        MARKETING_VERSION: "2.35.3"
+        CURRENT_PROJECT_VERSION: "142"
         GENERATE_INFOPLIST_FILE: true
         CODE_SIGN_IDENTITY: "-"
         INFOPLIST_KEY_LSUIElement: true
