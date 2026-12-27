@@ -46,8 +46,8 @@ Sources/
 │   ├── AppMainMenu.swift          ← 숨은 Edit 메뉴: ⌘Z·⇧⌘Z·⌘X·⌘C·⌘V·⌘A를 텍스트 칸(Quick Note·설정·To-do)에 전달
 │   ├── Info.plist                 ← 앱 Info.plist 소스 (project.yml에서 사용)
 │   ├── NotchActivity/             ← 노치 양옆으로 잠깐 펼쳐지는 알림 (노치 있는 화면·도커 접힘·가림막 없음일 때만)
-│   │   ├── NotchActivityController.swift ← 한 번에 하나씩 보여 주는 창·펼침/접힘·차례(NotchActivityQueue)·파일 알림 클릭 시 Finder
-│   │   ├── NotchActivityView.swift ← 배지 두 쪽을 붙인 검정 섬(노치 높이 그대로 양옆으로만), 왼쪽 날개 아이콘·이름 / 오른쪽 값
+│   │   ├── NotchActivityController.swift ← 한 번에 하나씩 보여 주는 창·펼침/접힘·차례(NotchActivityQueue)·파일 알림 호버 중 멈춤과 Open/Show in Finder
+│   │   ├── NotchActivityView.swift ← 배지 두 쪽을 붙인 검정 섬(날개 폭은 내용에 맞춤, 노치는 늘 가운데), 왼쪽 아이콘·이름 / 오른쪽 값, 파일 알림 호버 단추
 │   │   └── PowerSourceWatcher.swift ← 전원 연결·분리 감지(IOPSNotificationCreateRunLoopSource, 공개 API, 폴링 없음)
 │   ├── TrackpadEdges/             ← Settings → Trackpad 가장자리 음량·밝기 (비공개 API는 이 폴더에만)
 │   │   ├── MultitouchSource.swift ← MultitouchSupport dlopen, 손가락 프레임 콜백(값만 복사), 못 쓰면 기능만 꺼짐
@@ -220,7 +220,7 @@ Tests/ChapCoreTests/               ← 유닛 테스트
     ├── NotchContrastPolicyTests.swift
     ├── StatusBarSymbolImageTests.swift
     ├── ShellRemovalMigrationTests.swift
-    ├── NotchActivityTests.swift   ← 노치 활동 차례·전원 변화·설정 디코딩·Keep Awake 배지 문구
+    ├── NotchActivityTests.swift   ← 노치 활동 차례·호버로 미루기·전원 변화·설정 디코딩
     └── TrackpadEdgeRecognizerTests.swift ← 가장자리 판정·값 계산·설정 디코딩·손가락 배열 읽기
 Scripts/                            ← 릴리스·공증·appcast 스크립트
 ├── release.sh                     ← 릴리스 진입점 (기본 read-only preflight, --publish 시 실제 배포)
@@ -376,8 +376,7 @@ Config 모델 필드:
   띠 아이콘 Mirror·Quick Note·Cover Screens는 Notch → Notch Strip의 Show Icons 줄 체크박스 3개로 표시 여부를 정한다. 세 체크박스는 서로 독립적으로 켜고 끄며, 바꿀 때 새 아이콘 상태의 노치를 2.5초 보여준다. 카메라 권한이 거부됐을 때만 아래 행에 권한 안내를 보인다.
   Notch 탭의 Notch Activity(Show: Charging·Screenshots·Downloads 체크박스)는 노치 양옆으로 잠깐 펼쳐지는 알림을 정한다.
   스크린샷·다운로드는 그 선반이 칸에 놓여 있을 때만 알린다(놓이지 않은 선반의 폴더는 열지 않는다). 트랙패드 음량·밝기 막대도
-  노치에 보일 수 있으면 노치 양옆에, 아니면(노치 없는 화면·도커 열림) 예전처럼 떠 있는 막대로. 노치 왼쪽 배지는 타이머가 없으면
-  Keep Awake 남은 시간(번개 + 3h·45m)을 보여 준다.
+  노치에 보일 수 있으면 노치 양옆에, 아니면(노치 없는 화면·도커 열림) 예전처럼 떠 있는 막대로.
   Notch는 Dock(잠금 표시한 고정 선반 2칸 + 위젯 4칸의 단일 6칸 rail, CPU, Memory & Storage, Screenshot Folder), Notch Strip(Mirror·Quick Note·Cover Screens 아이콘 표시 체크박스 한 줄) 설정을 제공한다. 노치 런처는 늘 켜져 있어 켜고 끄는 줄이 없다(2.31).
   Glass 재질은 늘 Regular(Clear는 배경에 따라 글자가 안 읽혀 없앴다)이고 appearance(System/Light/Dark)만
   고른다. appearance 변경 시 메인 도커를 2.5초 프리뷰로 펼쳐 즉시 확인한다.

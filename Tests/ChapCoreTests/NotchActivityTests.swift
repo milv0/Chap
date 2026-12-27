@@ -163,21 +163,31 @@ struct NotchActivitySettingsTests {
     }
 }
 
-@Suite("Keep Awake badge label")
-struct KeepAwakeBadgeLabelTests {
-    private let now = Date(timeIntervalSince1970: 0)
+@Suite("Notch activity hover")
+struct NotchActivityHoverTests {
+    private let start = Date(timeIntervalSince1970: 1_000)
 
-    @Test(
-        "short enough to sit beside the notch",
-        arguments: [
-            (TimeInterval(2700), "45m"),
-            (TimeInterval(3570), "1h"),
-            (TimeInterval(3660), "2h"),
-            (TimeInterval(10800), "3h"),
-            (TimeInterval(0), "0m"),
-        ])
-    func badgeLabel(seconds: TimeInterval, label: String) {
-        #expect(
-            KeepAwakePolicy.badgeLabel(until: now.addingTimeInterval(seconds), now: now) == label)
+    @Test("hovering keeps an activity up until later, but never shortens it")
+    func extendCurrent() {
+        var queue = NotchActivityQueue()
+        queue.push(.download(URL(fileURLWithPath: "/tmp/a.zip")), now: start)
+
+        queue.extendCurrent(until: start.addingTimeInterval(10))
+        let extended = queue.currentEnds
+        queue.extendCurrent(until: start.addingTimeInterval(1))
+
+        #expect(extended == start.addingTimeInterval(10))
+        #expect(queue.currentEnds == start.addingTimeInterval(10))
     }
+
+    @Test("extending with nothing showing does nothing")
+    func extendEmpty() {
+        var queue = NotchActivityQueue()
+
+        queue.extendCurrent(until: start)
+
+        #expect(queue.current == nil)
+        #expect(queue.currentEnds == nil)
+    }
+
 }

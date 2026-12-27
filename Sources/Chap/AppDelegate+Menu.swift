@@ -33,7 +33,6 @@ extension AppDelegate {
             // 깨어난 직후라 사운드·HUD·노치 빛 없이 메뉴와 상태 아이콘만 되돌린다.
             break
         }
-        notchLauncher.updateTimerBadge()
         buildMenu()
         updateStatusIcon(accessible: accessibilityController.isAccessible)
     }
@@ -401,10 +400,6 @@ extension AppDelegate {
         }
         notchLauncher.timerEndProvider = { [weak self] in
             self?.chapTimer.endDate
-        }
-        notchLauncher.keepAwakeEndProvider = { [weak self] in
-            guard let self, self.keepAwake.isActive else { return nil }
-            return self.keepAwake.sessionEnd
         }
         notchLauncher.onPanelShown = { [weak self] in self?.notchActivity.dismissAll() }
         NotchTextToolsView.timeZoneIdentifiersProvider = { [weak self] in

@@ -186,12 +186,8 @@ struct QAView: View {
             [
                 (
                     "노치 양옆으로 잠깐 뭔가 펼쳐졌다 사라져요.",
-                    "노치 활동입니다. 전원을 꽂거나 뺄 때, 노치 칸에 놓인 선반에 새 스크린샷이나 다운로드가 들어올 때, 트랙패드 가장자리로 음량·밝기를 바꿀 때 노치 양옆으로 잠깐 펼쳐져 알려 주고 다시 접힙니다. 스크린샷·다운로드 알림을 누르면 Finder에서 그 파일을 보여 줍니다. 도커가 열려 있거나 노치가 없는 화면에서는 나오지 않습니다. 권한이 필요 없고, Settings → Notch → Notch Activity에서 종류별로 끌 수 있습니다."
-                ),
-                (
-                    "노치 왼쪽에 번개와 시간이 보여요.",
-                    "Keep Awake가 켜져 있다는 표시이고, 숫자는 남은 시간입니다(3h, 45m). 타이머가 돌고 있으면 그 자리에 타이머 남은 시간이 먼저 보입니다. 마우스를 올리면 도커가 열립니다."
-                ),
+                    "노치 활동입니다. 전원을 꽂거나 뺄 때, 노치 칸에 놓인 선반에 새 스크린샷이나 다운로드가 들어올 때, 트랙패드 가장자리로 음량·밝기를 바꿀 때 노치 양옆으로 잠깐 펼쳐져 알려 주고 다시 접힙니다. 스크린샷·다운로드 알림에 마우스를 올리면 Open·Show in Finder 단추가 나오고, 올려 둔 동안은 사라지지 않습니다. 도커가 열려 있거나 노치가 없는 화면에서는 나오지 않습니다. 권한이 필요 없고, Settings → Notch → Notch Activity에서 종류별로 끌 수 있습니다."
+                )
             ]
         ),
         (
@@ -502,12 +498,8 @@ struct QAView: View {
             [
                 (
                     "Something unfolds beside the notch for a moment.",
-                    "That's Notch Activity. When you plug in or unplug, when a new screenshot or download lands in a shelf you placed in the notch, or when you change volume or brightness from the trackpad edge, the notch unfolds for a moment to show it, then tucks away. Click a screenshot or download to see it in Finder. It doesn't appear while the dock is open or on a screen without a notch. No permission is needed; turn each kind off in Settings → Notch → Notch Activity."
-                ),
-                (
-                    "There's a bolt and a time left of the notch.",
-                    "Keep Awake is on, and the number is the time left (3h, 45m). If a timer is running, its time shows there instead. Point at it to open the dock."
-                ),
+                    "That's Notch Activity. When you plug in or unplug, when a new screenshot or download lands in a shelf you placed in the notch, or when you change volume or brightness from the trackpad edge, the notch unfolds for a moment to show it, then tucks away. Point at a screenshot or download for Open and Show in Finder; it stays while you point at it. It doesn't appear while the dock is open or on a screen without a notch. No permission is needed; turn each kind off in Settings → Notch → Notch Activity."
+                )
             ]
         ),
         (
