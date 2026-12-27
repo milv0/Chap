@@ -164,6 +164,8 @@ struct NotchLauncherPanelView: View {
     /// 그림자 확산(radius 9, y 4)이 이 여백 안에서 완전히 소멸해야
     /// 창 가장자리에 그림자 경계선이 생기지 않는다.
     static let shadowPadding: CGFloat = NotchGeometry.shadowPadding
+    /// 다크 Glass 아래에 까는 검정 막의 불투명도.
+    static let darkGlassTint: Double = 0.22
     /// 패널 실루엣. 상단 모서리는 바깥으로 흐르는 오목 곡선이라
     /// 노치 도크가 상단바에서 빠져나온 것처럼 라인이 이어진다.
     private var panelShape: AnyShape {
@@ -220,6 +222,11 @@ struct NotchLauncherPanelView: View {
                         NotchDockStyle.liquidGlassLayer(
                             shape: GlassCornerBridgeShape(
                                 radius: NotchGeometry.dockFlareRadius))
+                        // 다크 Glass는 뒤 배경(밝은 배경화면)이 비쳐 회색이 되면 보조 글자가 묻힌다.
+                        // 얇은 검정 막을 깔아 어떤 배경에서도 어두운 바탕을 지킨다.
+                        if colorScheme == .dark {
+                            panelShape.fill(Color.black.opacity(Self.darkGlassTint))
+                        }
                     } else {
                         GlassCornerBridgeShape(radius: NotchGeometry.dockFlareRadius)
                             .fill(panelFill)
@@ -449,7 +456,7 @@ struct NotchLauncherPanelView: View {
     }
 
     private var secondaryForeground: Color {
-        if usesSemanticGlass { return .secondary }
+        if usesSemanticGlass { return NotchGlassForeground.secondary(colorScheme) }
         return usesDarkCustomForeground
             ? .black.opacity(0.65)
             : .white.opacity(
@@ -485,7 +492,7 @@ struct NotchLauncherPanelView: View {
     /// 섹션 제목·아이콘: 본문색 62%. 기본 보조 회색보다 밝은 Glass 위에서 또렷하다.
     /// Custom은 배경 대비 정책의 보조 불투명도를 그대로 쓴다.
     private var headingForeground: Color {
-        usesSemanticGlass ? Color.primary.opacity(0.62) : secondaryForeground
+        usesSemanticGlass ? NotchGlassForeground.heading(colorScheme) : secondaryForeground
     }
 
     /// 제목 아이콘: 연한 대표 블루. 어두운 바탕(Glass 다크·검정 Custom)은 밝은 블루를 쓴다.

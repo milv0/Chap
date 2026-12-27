@@ -32,7 +32,7 @@ struct NotchDownloadsShelfView: View {
     }
 
     private var tertiary: Color {
-        if usesSemanticForeground { return .secondary }
+        if usesSemanticForeground { return NotchGlassForeground.secondary(colorScheme) }
         return usesDarkCustomForeground
             ? .black.opacity(0.5)
             : .white.opacity(
@@ -41,7 +41,7 @@ struct NotchDownloadsShelfView: View {
 
     /// 다른 칸 제목과 같은 색 (Glass: 본문색 62%).
     private var headingColor: Color {
-        if usesSemanticForeground { return Color.primary.opacity(0.62) }
+        if usesSemanticForeground { return NotchGlassForeground.heading(colorScheme) }
         return usesDarkCustomForeground
             ? .black.opacity(0.65)
             : .white.opacity(
@@ -216,9 +216,11 @@ struct DownloadsShelfRow: View {
             HStack(spacing: 6) {
                 Group {
                     if let thumbnail {
+                        // 칸 크기로 먼저 맞춘 뒤 자른다. 자르기를 먼저 하면 넓은 이미지가 칸 밖(파일 이름 위)까지 그려진다.
                         Image(nsImage: thumbnail)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
+                            .frame(width: DS.notchRowIconSize, height: DS.notchRowIconSize)
                             .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                     } else {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))

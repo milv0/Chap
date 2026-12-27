@@ -145,3 +145,17 @@ struct NotchStripShelfIcon: View {
         .accessibilityLabel("Show \(title)")
     }
 }
+
+/// Glass 도커의 보조 글자색. 시스템 보조 회색은 다크 유리 위에서 너무 옅어(뒤 배경이 비치면 더 묻힌다)
+/// 다크에서만 본문색 비율로 올린다. 라이트는 시스템 값을 그대로 쓴다.
+enum NotchGlassForeground {
+    /// 날짜·안내 같은 보조 글자.
+    static func secondary(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.primary.opacity(0.72) : .secondary
+    }
+
+    /// 칸 제목.
+    static func heading(_ scheme: ColorScheme) -> Color {
+        Color.primary.opacity(scheme == .dark ? 0.78 : 0.62)
+    }
+}

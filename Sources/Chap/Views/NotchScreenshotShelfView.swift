@@ -89,7 +89,8 @@ struct NotchScreenshotShelfView: View {
                     .lineLimit(1)
                     .fixedSize()
                     .foregroundColor(
-                        usesSemanticForeground ? .secondary : customTertiary
+                        usesSemanticForeground
+                            ? NotchGlassForeground.secondary(colorScheme) : customTertiary
                     )
                     .padding(.horizontal, 6)
                     .padding(.vertical, 4)
@@ -112,7 +113,7 @@ struct NotchScreenshotShelfView: View {
 
     /// 다른 칸 제목과 같은 색 (Glass: 본문색 62%).
     private var headingColor: Color {
-        usesSemanticForeground ? Color.primary.opacity(0.62) : customSecondary
+        usesSemanticForeground ? NotchGlassForeground.heading(colorScheme) : customSecondary
     }
 
     @Environment(\.colorScheme) private var colorScheme
@@ -135,7 +136,10 @@ struct NotchScreenshotShelfView: View {
             // 호버 시에만 Finder로 이동한다는 단서를 보여준다.
             Image(systemName: "chevron.right")
                 .font(.system(size: 8, weight: .bold))
-                .foregroundColor(usesSemanticForeground ? .secondary : customSecondary)
+                .foregroundColor(
+                    usesSemanticForeground
+                        ? NotchGlassForeground.secondary(colorScheme) : customSecondary
+                )
                 .opacity(isHeaderHovered ? 1 : 0)
         }
         .shadow(
@@ -158,9 +162,9 @@ struct NotchScreenshotShelfView: View {
                 url: url,
                 primaryForeground: usesSemanticForeground ? .primary : customPrimary,
                 secondaryForeground: usesSemanticForeground
-                    ? .secondary : customTertiary,
+                    ? NotchGlassForeground.secondary(colorScheme) : customTertiary,
                 borderForeground: usesSemanticForeground
-                    ? .secondary.opacity(0.45)
+                    ? NotchGlassForeground.secondary(colorScheme).opacity(0.45)
                     : (usesDarkCustomForeground
                         ? .black.opacity(0.15) : .white.opacity(0.15)),
                 textShadowOpacity: usesSemanticForeground || usesDarkCustomForeground
