@@ -90,6 +90,12 @@ public struct NotchActivityQueue: Equatable, Sendable {
         return true
     }
 
+    /// 지금 보이는 것을 이 시각까지 남긴다(마우스가 올라갔다 나갔을 때). 이미 더 늦게 끝나면 그대로.
+    public mutating func extendCurrent(until date: Date) {
+        guard current != nil else { return }
+        currentEnds = max(currentEnds ?? date, date)
+    }
+
     /// 모두 치운다(도커가 열리거나 화면이 바뀔 때).
     public mutating func clear() {
         current = nil

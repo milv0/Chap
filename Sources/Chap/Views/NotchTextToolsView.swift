@@ -70,8 +70,8 @@ struct NotchTextToolsView: View {
                 if input.isEmpty || rows.isEmpty {
                     Text(
                         input.isEmpty
-                            ? "Results show up here. Click one to copy."
-                            : "Not a time or JSON. Try 2026-12-26 05:00 UTC."
+                            ? "Click a result to copy."
+                            : "Not a time or JSON."
                     )
                     .font(DS.notchMeta)
                     .foregroundColor(palette.secondary.opacity(0.8))
@@ -148,10 +148,13 @@ struct NotchTextToolsView: View {
         }
         .padding(.horizontal, 6)
         .frame(height: NotchAppIconTile.listRowHeight)
-        .background(
-            RoundedRectangle(cornerRadius: DS.radiusSmall, style: .continuous)
-                .fill(palette.subtleSurface)
-        )
+        // 채운 상자 대신 밑줄 하나: 도커의 다른 칸처럼 가볍게 보이고, 입력 중이면 액센트로 바뀐다.
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(isFocused ? palette.accent.opacity(0.7) : palette.subtleSurface)
+                .frame(height: 1)
+                .padding(.horizontal, 4)
+        }
         .contentShape(Rectangle())
         .onTapGesture { isFocused = true }
     }

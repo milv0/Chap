@@ -253,12 +253,20 @@ struct NotchRenderTool {
                 .power(PowerState(isPluggedIn: true, isCharging: true, percent: 82))
             ),
             (
+                "notch-activity-plugged-full",
+                .power(PowerState(isPluggedIn: true, isCharging: false, percent: 100))
+            ),
+            (
                 "notch-activity-battery",
                 .power(PowerState(isPluggedIn: false, isCharging: false, percent: 64))
             ),
             ("notch-activity-screenshot", .screenshot(screenshot)),
             (
                 "notch-activity-download",
+                .download(URL(fileURLWithPath: "/tmp/Quarterly Report Final v3.pdf"))
+            ),
+            (
+                "notch-activity-download-hover",
                 .download(URL(fileURLWithPath: "/tmp/Quarterly Report Final v3.pdf"))
             ),
         ]
@@ -269,7 +277,9 @@ struct NotchRenderTool {
             let model = NotchActivityModel()
             model.activity = activity
             model.isExpanded = true
-            let size = NotchActivityView.size(notchWidth: notch.width, notchHeight: notch.height)
+            model.isHovered = name.hasSuffix("-hover")
+            let size = NotchActivityView.size(
+                notchWidth: notch.width, notchHeight: notch.height, hasActions: true)
             let view = ZStack(alignment: .top) {
                 Color(white: 0.85)
                 UnevenRoundedRectangle(
@@ -284,17 +294,6 @@ struct NotchRenderTool {
             .frame(width: size.width + 40, height: size.height + 16)
             try Self.renderPNG(view).write(to: directory.appendingPathComponent("\(name).png"))
         }
-        // Keep Awake만 켜져 있을 때의 왼쪽 배지.
-        let frame = NotchLauncherPolicy.timerBadgeFrame(
-            notchRect: CGRect(origin: .zero, size: notch))
-        let badge = ZStack(alignment: .topLeading) {
-            Color(white: 0.85)
-            NotchTimerBadgeView(endDate: Date().addingTimeInterval(2.5 * 3600), kind: .keepAwake)
-                .frame(width: frame.width, height: frame.height)
-        }
-        .frame(width: frame.width + 20, height: 48)
-        try Self.renderPNG(badge).write(
-            to: directory.appendingPathComponent("notch-keep-awake-badge.png"))
     }
 
     /// 닫히는 검정 띠 위로 타이머 배지를 먼저 올린 중간 프레임. 배지가

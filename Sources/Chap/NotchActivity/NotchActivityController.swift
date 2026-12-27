@@ -21,6 +21,8 @@ final class NotchActivityController {
     private static let level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 2)
     /// 접히는 애니메이션이 끝난 뒤 창을 내리는 시간.
     private static let collapseDuration: TimeInterval = 0.35
+    /// 마우스가 나간 뒤 남아 있는 시간.
+    private static let lingerAfterHover: TimeInterval = 1.5
 
     /// 알림을 보여 준다.
     /// - Returns: 노치에 보였으면 true. 노치가 없거나 도커가 열려 있으면 false(호출자가 다른 방법을 쓴다).
@@ -53,14 +55,17 @@ final class NotchActivityController {
         collapseWork?.cancel()
         collapseWork = nil
         let notch = NotchLauncherController.notchRect(on: screen)
-        let size = NotchActivityView.size(notchWidth: notch.width, notchHeight: notch.height)
+        let hasActions = queue.current.map(NotchActivityView.hasActions) ?? false
+        let size = NotchActivityView.size(
+            notchWidth: notch.width, notchHeight: notch.height, hasActions: hasActions)
         let frame = NSRect(
             x: notch.midX - size.width / 2, y: notch.maxY - size.height,
             width: size.width, height: size.height)
         let window = window ?? makeWindow(notchWidth: notch.width, notchHeight: notch.height)
         window.setFrame(frame, display: false)
         // 음량·밝기·전원은 클릭을 메뉴 막대에 넘긴다. 파일 알림만 누를 수 있다.
-        window.ignoresMouseEvents = !(queue.current.map(Self.isClickable) ?? false)
+        window.ignoresMouseEvents = !hasActions
+        model.isHovered = false
         model.activity = queue.current
         window.orderFrontRegardless()
         self.window = window
@@ -72,11 +77,18 @@ final class NotchActivityController {
 
     private func makeWindow(notchWidth: CGFloat, notchHeight: CGFloat) -> NSWindow {
         let window = NotchAuxiliaryWindow.make(frame: .zero, level: Self.level)
+        model.onHoverChange = { [weak self] hovering in self?.hoverChanged(hovering) }
+        model.onOpen = { [weak self] url in
+            NSWorkspace.shared.open(url)
+            self?.finishNow()
+        }
+        model.onReveal = { [weak self] url in
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+            self?.finishNow()
+        }
         let hosting = NSHostingView(
             rootView: NotchActivityView(
-                model: model, notchWidth: notchWidth, notchHeight: notchHeight
-            )
-            .onTapGesture { [weak self] in self?.openCurrentFile() })
+                model: model, notchWidth: notchWidth, notchHeight: notchHeight))
         window.contentView = hosting
         return window
     }
@@ -117,18 +129,22 @@ final class NotchActivityController {
             deadline: .now() + (animated ? Self.collapseDuration : 0), execute: work)
     }
 
-    private func openCurrentFile() {
-        switch queue.current {
-        case .screenshot(let url), .download(let url):
-            NSWorkspace.shared.activateFileViewerSelecting([url])
-            queue.clear()
-            collapse(animated: true)
-        default:
-            break
+    /// 마우스가 올라가 있는 동안은 사라지지 않는다. 나가면 잠깐 뒤(1.5초) 이어서 사라진다.
+    private func hoverChanged(_ hovering: Bool) {
+        if hovering {
+            advanceTimer?.invalidate()
+            advanceTimer = nil
+        } else {
+            queue.extendCurrent(until: Date().addingTimeInterval(Self.lingerAfterHover))
+            scheduleAdvance()
         }
     }
 
-    private static func isClickable(_ activity: NotchActivity) -> Bool {
-        activity.kind == .screenshot || activity.kind == .download
+    /// 단추를 누른 뒤: 바로 접는다.
+    private func finishNow() {
+        queue.clear()
+        advanceTimer?.invalidate()
+        advanceTimer = nil
+        collapse(animated: true)
     }
 }
