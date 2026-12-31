@@ -64,6 +64,14 @@ enum ScreenshotShelf {
             .appendingPathComponent("Desktop", isDirectory: true)
     }
 
+    /// macOS가 화면 녹화 파일에 남기는 표시. 이름은 언어마다 달라 쓰지 않고, 이 표시로 일반 동영상과 가른다.
+    private static let recordingAttribute = "com.apple.metadata:kMDItemIsScreenRecording"
+
+    private static func isScreenRecording(_ url: URL) -> Bool {
+        ScreenshotShelfPolicy.isMovie(fileName: url.lastPathComponent)
+            && getxattr(url.path, recordingAttribute, nil, 0, 0, 0) >= 0
+    }
+
     /// 폴더 스캔과 per-file stat을 utility queue에서 수행한다. 겹친 요청은 같은 snapshot을 받는다.
     static func recentScreenshotsAsync(completion: @escaping ([URL]) -> Void) {
         scanner.request(scan: recentScreenshotsSynchronously) { snapshot in
@@ -80,8 +88,11 @@ enum ScreenshotShelf {
                 options: [.skipsHiddenFiles])
         else { return Snapshot(files: [], newest: nil) }
 
+        let recordings = Set(entries.filter(isScreenRecording).map(\.lastPathComponent))
         let files = entries.filter {
-            ScreenshotShelfPolicy.isCandidate(fileName: $0.lastPathComponent)
+            ScreenshotShelfPolicy.isCandidate(
+                fileName: $0.lastPathComponent,
+                isScreenRecording: recordings.contains($0.lastPathComponent))
         }.map { url in
             (
                 name: url.lastPathComponent,
@@ -89,10 +100,10 @@ enum ScreenshotShelf {
                     .contentModificationDate ?? .distantPast
             )
         }
-        let selected = ScreenshotShelfPolicy.shelfSelection(files: files)
+        let selected = ScreenshotShelfPolicy.shelfSelection(files: files, recordings: recordings)
         return Snapshot(
             files: selected.map { folder.appendingPathComponent($0) },
-            newest: ScreenshotShelfPolicy.newestDate(files: files)
+            newest: ScreenshotShelfPolicy.newestDate(files: files, recordings: recordings)
         )
     }
 }

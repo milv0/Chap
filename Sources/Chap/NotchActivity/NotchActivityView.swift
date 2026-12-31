@@ -148,8 +148,8 @@ struct NotchActivityView: View {
             // 꽂혀 있지만 충전하지 않으면(가득 참·최적화 충전) 글자 없이 아이콘만.
             let left = powerTitle(state).map(label) ?? 22
             return (left, state.percent == nil ? 0 : width("100%", size: 12, weight: .semibold) + 4)
-        case .screenshot:
-            return (label("Screenshot"), width("Saved", size: 12, weight: .medium))
+        case .screenshot(let url):
+            return (label(captureTitle(url)), width("Saved", size: 12, weight: .medium))
         case .download(let url):
             return (
                 label("Downloaded"),
@@ -161,6 +161,12 @@ struct NotchActivityView: View {
     private static func width(_ text: String, size: CGFloat, weight: NSFont.Weight) -> CGFloat {
         let font = NSFont.systemFont(ofSize: size, weight: weight)
         return ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    /// 스크린샷 폴더에 새로 온 파일의 이름표. 화면 녹화는 따로 부른다.
+    private static func captureTitle(_ url: URL) -> String {
+        ScreenshotShelfPolicy.isMovie(fileName: url.lastPathComponent)
+            ? "Recording" : "Screenshot"
     }
 
     private static func powerTitle(_ state: PowerState) -> String? {
@@ -189,9 +195,13 @@ struct NotchActivityView: View {
             .font(.system(size: 12, weight: .semibold))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Self.powerTitle(state) ?? "Power Adapter")
-        case .screenshot:
-            Label("Screenshot", systemImage: "camera.viewfinder")
-                .font(.system(size: 12, weight: .semibold))
+        case .screenshot(let url):
+            Label(
+                Self.captureTitle(url),
+                systemImage: ScreenshotShelfPolicy.isMovie(fileName: url.lastPathComponent)
+                    ? "record.circle" : "camera.viewfinder"
+            )
+            .font(.system(size: 12, weight: .semibold))
         case .download:
             Label("Downloaded", systemImage: "arrow.down.circle.fill")
                 .font(.system(size: 12, weight: .semibold))

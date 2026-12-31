@@ -13,25 +13,45 @@ public enum ScreenshotShelfPolicy {
         "png", "jpg", "jpeg", "heic", "tiff", "gif",
     ]
 
-    /// 숨김 파일이 아니고 이미지 확장자인 파일만 선반 후보다.
-    public static func isCandidate(fileName: String) -> Bool {
+    /// 화면 녹화로 취급할 수 있는 동영상 확장자.
+    public static let movieExtensions: Set<String> = ["mov", "mp4"]
+
+    /// 동영상 파일 이름인지. 선반에는 이 가운데 macOS가 화면 녹화로 표시한 파일만 오른다.
+    public static func isMovie(fileName: String) -> Bool {
+        guard !fileName.hasPrefix(".") else { return false }
+        return movieExtensions.contains((fileName as NSString).pathExtension.lowercased())
+    }
+
+    /// 숨김 파일이 아닌 이미지, 또는 화면 녹화로 확인된 동영상만 선반 후보다.
+    public static func isCandidate(fileName: String, isScreenRecording: Bool = false) -> Bool {
         guard !fileName.hasPrefix(".") else { return false }
         let ext = (fileName as NSString).pathExtension.lowercased()
         return imageExtensions.contains(ext)
+            || (isScreenRecording && isMovie(fileName: fileName))
     }
 
     /// 후보만 남겨 수정 시각 최신순으로 정렬하고 최대 개수로 자른다.
-    public static func shelfSelection(files: [(name: String, modified: Date)]) -> [String] {
+    /// `recordings`는 화면 녹화로 확인된 파일 이름이다.
+    public static func shelfSelection(
+        files: [(name: String, modified: Date)], recordings: Set<String> = []
+    ) -> [String] {
         files
-            .filter { isCandidate(fileName: $0.name) }
+            .filter {
+                isCandidate(fileName: $0.name, isScreenRecording: recordings.contains($0.name))
+            }
             .sorted { $0.modified > $1.modified }
             .prefix(maxItems)
             .map(\.name)
     }
 
     /// 선반에 오를 스크린샷 중 가장 새로 찍은 시각. 없으면 nil.
-    public static func newestDate(files: [(name: String, modified: Date)]) -> Date? {
-        files.filter { isCandidate(fileName: $0.name) }
+    public static func newestDate(
+        files: [(name: String, modified: Date)], recordings: Set<String> = []
+    ) -> Date? {
+        files
+            .filter {
+                isCandidate(fileName: $0.name, isScreenRecording: recordings.contains($0.name))
+            }
             .map(\.modified)
             .filter { $0 != .distantPast }
             .max()
