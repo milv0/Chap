@@ -135,7 +135,13 @@ struct NotchRenderTool {
             for site in config.sites where site.launchType == .app {
                 if let path = site.appPath { _ = await AppIconLoader.icon(forAppPath: path) }
             }
-            for url in shots { _ = await ThumbnailLoader.image(for: url, maxPixelSize: 96) }
+            for url in shots {
+                if ScreenshotShelfPolicy.isMovie(fileName: url.lastPathComponent) {
+                    _ = await ThumbnailLoader.movieImage(for: url, maxPixelSize: 96)
+                } else {
+                    _ = await ThumbnailLoader.image(for: url, maxPixelSize: 96)
+                }
+            }
             // 캐시가 비워질 수 있으니 그리기 직전에 한 번 더 채운다.
             for site in config.sites where site.launchType == .app {
                 if let path = site.appPath { _ = await AppIconLoader.icon(forAppPath: path) }

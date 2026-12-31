@@ -186,6 +186,10 @@ private struct ScreenshotShelfRow: View {
     @State private var modified: Date?
     @State private var isHovered = false
 
+    private var isRecording: Bool {
+        ScreenshotShelfPolicy.isMovie(fileName: url.lastPathComponent)
+    }
+
     init(
         url: URL, primaryForeground: Color, secondaryForeground: Color,
         borderForeground: Color, textShadowOpacity: Double, hoverBackground: Color
@@ -214,7 +218,7 @@ private struct ScreenshotShelfRow: View {
                             .resizable()
                             .aspectRatio(contentMode: .fill)
                     } else {
-                        Image(systemName: "photo")
+                        Image(systemName: isRecording ? "video" : "photo")
                             .foregroundColor(secondaryForeground)
                     }
                 }
@@ -224,6 +228,16 @@ private struct ScreenshotShelfRow: View {
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
                         .strokeBorder(borderForeground, lineWidth: 0.5)
                 )
+                // 화면 녹화는 재생 표시로 스크린샷과 구분한다. 어떤 장면 위에서도 보이게 검정 원을 깐다.
+                .overlay {
+                    if isRecording, thumbnail != nil {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 6, weight: .bold))
+                            .foregroundColor(.white)
+                            .frame(width: 13, height: 13)
+                            .background(Circle().fill(Color.black.opacity(0.6)))
+                    }
+                }
 
                 // 썸네일과 시각 사이를 비워 시각을 행의 오른쪽 끝에 붙인다.
                 Spacer(minLength: 6)
@@ -249,12 +263,17 @@ private struct ScreenshotShelfRow: View {
         // 드래그로 파일을 다른 앱/Finder에 떨어뜨릴 수 있다.
         .onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider() }
         .help(url.lastPathComponent)
-        .accessibilityLabel("Open screenshot \(url.lastPathComponent)")
+        .accessibilityLabel(
+            "Open \(isRecording ? "screen recording" : "screenshot") \(url.lastPathComponent)"
+        )
         .task(id: url) {
             modified =
                 (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
                 .contentModificationDate
-            thumbnail = await ThumbnailLoader.image(for: url, maxPixelSize: 96)
+            thumbnail =
+                isRecording
+                ? await ThumbnailLoader.movieImage(for: url, maxPixelSize: 96)
+                : await ThumbnailLoader.image(for: url, maxPixelSize: 96)
         }
     }
 }

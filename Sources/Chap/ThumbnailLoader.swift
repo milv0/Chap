@@ -1,3 +1,4 @@
+import AVFoundation
 import AppKit
 
 /// 노치 파일 썸네일 공용 로더.
@@ -19,6 +20,22 @@ enum ThumbnailLoader {
             (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
             .contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
         return cache.object(forKey: "\(url.path)|\(modified)|\(maxPixelSize)" as NSString)
+    }
+
+    /// 화면 녹화의 첫 장면 썸네일. 못 읽으면 nil. 이미지와 같은 키로 캐시한다.
+    @MainActor
+    static func movieImage(for url: URL, maxPixelSize: Int) async -> NSImage? {
+        if let cached = cachedImage(for: url, maxPixelSize: maxPixelSize) { return cached }
+        let modified =
+            (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
+            .contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
+        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: maxPixelSize, height: maxPixelSize)
+        guard let frame = try? await generator.image(at: .zero).image else { return nil }
+        let image = NSImage(cgImage: frame, size: .zero)
+        cache.setObject(image, forKey: "\(url.path)|\(modified)|\(maxPixelSize)" as NSString)
+        return image
     }
 
     /// 이미지 파일이면 다운샘플 썸네일, 아니면 nil.

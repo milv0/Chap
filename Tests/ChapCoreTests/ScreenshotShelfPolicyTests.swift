@@ -20,6 +20,30 @@ struct ScreenshotShelfPolicyTests {
         #expect(ScreenshotShelfPolicy.isCandidate(fileName: ".hidden.png") == false)
     }
 
+    @Test("movies qualify only when marked as screen recordings")
+    func screenRecordingsQualify() {
+        #expect(ScreenshotShelfPolicy.isCandidate(fileName: "rec.mov", isScreenRecording: true))
+        #expect(!ScreenshotShelfPolicy.isCandidate(fileName: "rec.mov", isScreenRecording: false))
+        #expect(!ScreenshotShelfPolicy.isCandidate(fileName: "a.txt", isScreenRecording: true))
+        #expect(!ScreenshotShelfPolicy.isCandidate(fileName: ".rec.mov", isScreenRecording: true))
+    }
+
+    @Test("selection mixes recordings with screenshots by date and skips other movies")
+    func selectionIncludesRecordings() {
+        let base = Date(timeIntervalSince1970: 1_000_000)
+        let files = [
+            (name: "shot.png", modified: base),
+            (name: "rec.mov", modified: base.addingTimeInterval(10)),
+            (name: "trip.mov", modified: base.addingTimeInterval(20)),
+        ]
+
+        let selected = ScreenshotShelfPolicy.shelfSelection(files: files, recordings: ["rec.mov"])
+        let newest = ScreenshotShelfPolicy.newestDate(files: files, recordings: ["rec.mov"])
+
+        #expect(selected == ["rec.mov", "shot.png"])
+        #expect(newest == base.addingTimeInterval(10))
+    }
+
     @Test("selection returns newest first capped at the limit")
     func selectionNewestFirstCapped() {
         let base = Date(timeIntervalSince1970: 1_000_000)
